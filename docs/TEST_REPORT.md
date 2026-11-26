@@ -47,5 +47,6 @@ Conclusions:
 | 9 | Simulator runtimes | `xcrun simctl list runtimes`, `simctl runtime list` | ❌ none installed (0 disk images). The iOS runtime must be downloaded |
 | 10 | Disk | `df -h /System/Volumes/Data` | 103 GiB free (89 % used). Xcode.app 4.8 GB, the .xip 2.7 GB is still in Downloads |
 | 11 | Commit identity | `git log --format` | ✅ author and committer are `…@users.noreply.github.com` |
-| 12 | Secret / PII scan | see AI_WORKFLOW TASK 003 | recorded below |
+| 12 | Secret / PII scan (all history) | `git log --all -p` + grep for key/token/private-key patterns, personal mail domains, local paths, the global git email | ✅ 0 matches. Only identity: noreply address and the public GitHub handle |
+| 14 | Public repo | `gh repo create --public --push`, `gh repo view` | ✅ https://github.com/JesuisJ/metro-pocket, PUBLIC, main, license=mit, local HEAD == origin/main (293742c) |
 | 13 | PRIM API real request | — | ⏳ Not run (no API key) |
