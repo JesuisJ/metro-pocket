@@ -77,3 +77,8 @@ Claude Code: 파일 생성/수정, 실행, 테스트, Git 및 문서 관리.
 - 변경 파일: LICENSE, README.md, docs/API_RESEARCH.md, docs/TEST_REPORT.md, docs/ROADMAP.md, docs/AI_WORKFLOW.md
 - 차단 요소: PRIM 키 없음. 약관 원문을 직접 읽지 못함. 쿼터 수치가 출처마다 다름
 - 배운 AI 활용 기술: 출처를 직접 못 읽었을 때 "확인 / 검색 요약 / 미확인"을 구분해서 기록한다. 서로 다른 출처가 충돌하면 보수적인 값으로 설계한다
+
+### 2026-11-26 / 추가 요구사항 — README 한국어화
+- 사용자 지시: README를 한국어로 바꾸고 11개 항목을 포함한다. AI 실험 프로젝트라는 점을 명시하고, 미구현 기능은 "개발 예정"으로 표시한다. CLAUDE.md에 규칙을 추가하고 commit 및 push한다
+- 변경 파일: README.md, CLAUDE.md (README 규칙 섹션), docs/AI_WORKFLOW.md
+- 검증: push 전에 전체 이력의 비밀정보와 개인정보를 다시 검사했다

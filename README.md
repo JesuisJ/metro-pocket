@@ -1,61 +1,124 @@
 # Métro Pocket
 
-> 🚧 **Work in progress — no app code yet.** This repository currently contains planning documents only.
+> 🚧 **개발 초기 단계입니다.** 이 저장소에는 현재 기획 문서와 조사 결과만 있습니다. 앱 코드는 아직 작성되지 않았습니다.
 
-Métro Pocket is a retro LCD-green pixel companion that tells you **the last ride home** and **when to leave**, using real Paris / Île-de-France transit data. A small original pixel monster (working name *Mochi*) reacts to how much time you have left.
+## 프로젝트 소개
+
+Métro Pocket은 파리와 일드프랑스(Île-de-France)의 실제 교통 데이터를 이용해 **집에 갈 수 있는 마지막 교통편**과 **권장 출발 시각**을 알려주는 레트로 LCD 픽셀 동반자 앱입니다. 작은 픽셀 몬스터(가칭 *Mochi*)가 남은 시간에 따라 표정과 행동을 바꿉니다.
 
 *Métro Pocket est un compagnon pixel rétro (écran LCD vert) qui indique le dernier trajet pour rentrer chez soi et l'heure de départ conseillée, à partir des données réelles d'Île-de-France Mobilités.*
 
-## Goals
+## 제작 목적 및 배경
 
-- **Five native apps**, one per OS. No shared web view, Electron or Flutter UI.
-- **Real transit data first.** DEMO mode is always clearly labelled, and unverified data is never shown as fact.
-- **French / English**, three screens (Setup, Main, Route detail).
+- **AI 활용 실험 프로젝트입니다.** Product Owner(사용자)는 코드를 직접 작성하지 않습니다. 기획, 디자인, 개발, 테스트, 문서화, 프로젝트 관리를 모두 AI에게 맡기고, 사용자는 제품 결정, 결과 검수, 권한 승인만 담당합니다.
+- 주된 목표는 AI에게 업무를 맡기고, 결과를 검수하고, 반복해서 개선하는 능력을 기르는 것입니다.
+- 아이디어는 스마트 교통 키링 레퍼런스에서 출발했습니다. 여기에 "막차", "실시간 교통", "귀가 도우미"를 합쳤습니다.
 
-## Platforms
+## 주요 기능
 
-| OS | Language | UI | Status |
-|---|---|---|---|
-| macOS | Swift | SwiftUI | Not started |
-| iOS | Swift | SwiftUI | Not started |
-| Android | Kotlin | Jetpack Compose | Not started |
-| Linux | C | GTK 4 / CMake | Not started |
-| Windows | C# | WinUI 3 | Not started |
+모든 기능이 **개발 예정**입니다. 실제로 구현하고 검증한 기능은 아직 없습니다.
 
-## Repository layout (planned)
+| 기능 | 우선순위 | 상태 |
+|---|---|---|
+| 집 주소 검색 및 기기 내 저장, 현재 위치 또는 수동 출발지 | P0 | 개발 예정 |
+| 마지막 귀가 가능 경로, 다음 교통편 탐색 | P0 | 개발 예정 |
+| 권장 출발 시각, 남은 시간, 몬스터 상태 변화 | P0 | 개발 예정 |
+| 실제 데이터 연결, 명시적인 DEMO 모드 | P0 | 개발 예정 |
+| 3개 화면: 초기 설정, 메인, 경로 상세 | P0 | 개발 예정 |
+| 프랑스어 / 영어 전환 | P0 | 개발 예정 |
+| 캐릭터 반복 애니메이션, 대체 경로 | P1 | 개발 예정 |
+| 즐겨찾기, 알림, 커스터마이징 | P2 | 개발 예정 |
+
+API를 쓸 수 없을 때는 데모 데이터를 실제 정보처럼 보여주지 않습니다. 확인되지 않은 막차 정보는 "추정 / 미확인"으로 표시합니다.
+
+## 디자인 콘셉트
+
+- 1990년대 초기 다마고치 감성, LCD 그린, 독자적인 단순 픽셀 몬스터. 기존 캐릭터와 로고는 복제하지 않습니다.
+- 임시 색상: Shell `#E5E3D7`, LCD `#B8C79B`, Secondary `#879E72`, Pixel secondary `#526B43`, Primary `#293C27`
+- 몬스터 상태: `IDLE`, `READY`, `RUN`, `DEADLINE_PASSED`, `MISSED`, `UNKNOWN`. 상태를 색상만으로 구분하지 않습니다.
+- 디자인 시안 3개를 만들 예정입니다: **Physical Device**, **Full LCD**, **Modern Retro**. 최종 선택은 사용자가 합니다. 시안은 아직 제작 전입니다.
+
+자세한 내용: [docs/DESIGN.md](docs/DESIGN.md)
+
+## 지원 플랫폼 및 기술 스택
+
+5개 OS를 각각 네이티브로 구현합니다. Flutter, Electron, 웹뷰처럼 여러 OS가 같은 UI 코드를 쓰는 방식은 사용하지 않습니다.
+
+| OS | 언어 | UI |
+|---|---|---|
+| macOS | Swift | SwiftUI |
+| iOS | Swift | SwiftUI |
+| Android | Kotlin | Jetpack Compose |
+| Linux | C | GTK 4 / CMake |
+| Windows | C# | WinUI 3 |
+
+## 프로젝트 디렉터리 구조
 
 ```
-apps/{macos,ios,android,linux,windows}/   native apps
-shared/{assets,design-tokens,translations,api-contracts,test-fixtures}/
-docs/                                      product, design, architecture, roadmap, AI log
+metro-pocket/
+├── apps/                     # 플랫폼별 네이티브 앱 (예정)
+│   ├── macos/  ios/  android/  linux/  windows/
+├── shared/                   # 공통 자산과 명세 (예정, UI 코드는 공유하지 않음)
+│   ├── assets/  design-tokens/  translations/  api-contracts/  test-fixtures/
+├── docs/                     # 기획 및 기록 문서 (작성됨)
+│   ├── PRD.md  DESIGN.md  ARCHITECTURE.md  ROADMAP.md
+│   ├── AI_WORKFLOW.md  TEST_REPORT.md  API_RESEARCH.md
+├── CLAUDE.md                 # Claude Code 작업 지침
+├── .env.example              # 환경 변수 예시 (키 값 없음)
+└── LICENSE
 ```
 
-Shared folders contain assets, specs and test data only. No UI code is shared between platforms.
+현재는 `docs/`, `CLAUDE.md`, `.env.example`, `LICENSE`만 있습니다.
 
-## Documentation
+## 개발 진행 상황
 
-- [Product requirements](docs/PRD.md)
-- [Design specification](docs/DESIGN.md)
-- [Architecture](docs/ARCHITECTURE.md)
-- [Roadmap](docs/ROADMAP.md)
-- [AI workflow log](docs/AI_WORKFLOW.md)
-- [Test report](docs/TEST_REPORT.md)
-- [Transit API research](docs/API_RESEARCH.md)
+| OS | 구현 | 빌드 | 실행 | 실제 API |
+|---|---|---|---|---|
+| macOS | 미착수 | 미검증 | 미검증 | 미검증 |
+| iOS | 미착수 | 미검증 | 미검증 | 미검증 |
+| Android | 미착수 | 미검증 | 미검증 | 미검증 |
+| Linux | 미착수 | 미검증 | 미검증 | 미검증 |
+| Windows | 미착수 | 미검증 | 미검증 | 미검증 |
 
-## Configuration
+완료한 준비 작업:
+- 기획 문서
+- 개발 환경 조사
+- Swift Command Line Tools로 SwiftUI 빌드 가능 여부 시험 (앱 코드 아님)
+- GitHub 저장소 공개
+- 교통 API 문서 조사 (실제 요청은 아직 안 함)
 
-Copy `.env.example` to `.env` and add your own PRIM API key. `.env` is git-ignored. Never commit keys, home addresses or location data.
+자세한 일정과 검증 증거: [docs/ROADMAP.md](docs/ROADMAP.md), [docs/TEST_REPORT.md](docs/TEST_REPORT.md)
 
-## How this project is built
+## 설치 및 실행 방법
 
-This is an AI-delegation exercise. A human Product Owner makes product decisions and reviews results. Claude Code writes, builds, tests and documents all code. See [docs/AI_WORKFLOW.md](docs/AI_WORKFLOW.md).
+> 아직 실행할 수 있는 앱이 없습니다. 플랫폼별 빌드 및 실행 방법은 구현 후 이 섹션에 추가할 예정입니다.
 
-## Data sources
+환경 변수 준비 (예정):
 
-Planned: [Île-de-France Mobilités PRIM](https://prim.iledefrance-mobilites.fr/) (Navitia journeys / places / departures, Prochains Passages). See [docs/API_RESEARCH.md](docs/API_RESEARCH.md). No real API request has been made yet.
+```bash
+cp .env.example .env
+# .env 파일의 PRIM_API_KEY= 뒤에 본인의 PRIM API 키를 입력합니다.
+```
 
-Transit data © Île-de-France Mobilités, provided under its own licence (Licence Mobilités / per-API terms). The attribution wording is still to be confirmed.
+`.env`는 Git에서 제외됩니다. API 키, 집 주소, 위치 정보는 절대 commit하지 마세요.
 
-## License
+## AI 활용 개발 방식
 
-Code and documentation: [MIT](LICENSE). The MIT licence does **not** cover third-party transit data.
+| 역할 | 담당 |
+|---|---|
+| Product Owner (사용자) | 제품 결정, 화면 검수, 업무 지시, 권한 승인 |
+| ChatGPT | 기획, 프롬프트 설계, 결과 분석 |
+| Claude Code | 파일 생성·수정, 빌드, 테스트, Git, 문서 관리 |
+
+작업 순서: 계획 → 작은 단위 구현 → 실제 테스트 → 실패 분석 및 수정 → 결과 보고 → 사용자 검수.
+실행하지 않은 테스트는 성공으로 기록하지 않습니다. 모든 작업 기록은 [docs/AI_WORKFLOW.md](docs/AI_WORKFLOW.md)에 남깁니다.
+
+## 교통 데이터 출처
+
+사용할 데이터: [Île-de-France Mobilités PRIM](https://prim.iledefrance-mobilites.fr/) (Navitia journeys / places / departures, Prochains Passages). 조사 결과는 [docs/API_RESEARCH.md](docs/API_RESEARCH.md)에 있습니다. **실제 API 요청은 아직 하지 않았습니다.**
+
+교통 데이터 © Île-de-France Mobilités. 이 데이터는 IDFM 자체 라이선스(Licence Mobilités / API별 이용 약관)를 따릅니다. 정확한 출처 표기 문구는 아직 확인 중입니다.
+
+## 라이선스
+
+코드와 문서: [MIT](LICENSE). MIT 라이선스는 외부 교통 데이터에는 **적용되지 않습니다.**
