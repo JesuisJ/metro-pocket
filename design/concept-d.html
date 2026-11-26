@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concept D — Retro Pocket · Métro Pocket</title>
+<link rel="stylesheet" href="assets/tokens.css">
+<style>
+  body { background: #D9D6C8; color: var(--px-1); font-family: var(--font-body); font-size: 16px; line-height: 1.4; }
+  p { margin: 0; }
+  time, .stats dd, .tl-time { font-variant-numeric: tabular-nums; }
+  sup.d1 { font-size: 10px; font-weight: 700; margin-left: 1px; vertical-align: super; line-height: 0; }
+
+  /* Preview frame (simulates device widths in standalone mode) */
+  #app { display: flex; justify-content: center; padding: 16px; overflow-x: auto; }
+  .embed #app { padding: 0; }
+  .frame { width: 390px; min-height: 844px; flex: none; background: var(--shell); border: 1px solid var(--shell-dark); container-type: inline-size; display: flex; }
+  [data-vw="m320"] .frame { width: 320px; min-height: 640px; }
+  [data-vw="m430"] .frame { width: 430px; min-height: 932px; }
+  [data-vw="d800"] .frame { width: 800px; min-height: 600px; }
+  [data-vw="d1280"] .frame { width: 1280px; min-height: 800px; }
+  [data-vw="compact"] .frame, [data-vw="hw"] .frame { width: 420px; min-height: 600px; background: #CFCBBB; }
+  [data-vw="fluid"] .frame { width: 100%; min-height: 100vh; border: 0; }
+  .embed .frame { width: 100%; min-height: 100vh; border: 0; }
+
+  .app { display: flex; flex-direction: column; width: 100%; min-height: 100%; }
+
+  /* Top bar */
+  .top { display: flex; align-items: center; gap: 8px; padding: 8px 12px; }
+  .logo { font-family: var(--font-pixel); font-weight: 700; font-size: 20px; white-space: nowrap; }
+  .clock { font-family: var(--font-digit); font-size: 11px; margin-left: auto; white-space: nowrap; overflow-wrap: normal; }
+  .demo-chip { font: 700 12px/1 var(--font-body); letter-spacing: 1px; background: var(--px-1); color: var(--lcd); padding: 5px 8px; border-radius: 999px; white-space: nowrap; }
+  .icon-btn { width: 44px; height: 44px; border-radius: 12px; border: 2px solid var(--shell-dark); background: var(--paper); display: grid; place-items: center; cursor: pointer; color: var(--px-1); flex: none; }
+  .px-ico { width: 20px; height: 20px; display: block; }
+  .px-ico rect { fill: currentColor; }
+  .tabs-top, .mini-btn { display: none; }
+  button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid var(--alert); outline-offset: 2px; }
+
+  .main { flex: 1; padding: 0 12px 12px; }
+  .home-grid, .cards, .stack { display: grid; gap: 10px; }
+
+  /* Device + LCD (A + B) */
+  .device { background: var(--shell); border: 2px solid var(--shell-dark); border-radius: 22px; padding: 8px; }
+  .bezel { background: var(--shell-ink); border-radius: 14px; padding: 8px; }
+  .lcd { background: var(--lcd); border-radius: 6px; padding: 24px 10px 10px; display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; align-items: center; position: relative; --m-f: var(--lcd-hi); --m-s: var(--lcd-2); }
+  .lcd-demo { position: absolute; top: 5px; right: 8px; font: 700 10px/1 var(--font-body); letter-spacing: 1px; background: var(--px-1); color: var(--lcd); padding: 3px 5px; border-radius: 3px; }
+  .mochi-wrap { width: 112px; }
+  .mochi-wrap svg { width: 100%; height: auto; }
+  .lcd-info { min-width: 0; }
+  .bubble { font-family: var(--font-pixel); font-weight: 600; font-size: 16px; line-height: 1.2; background: var(--lcd-hi); border: 2px solid var(--px-1); border-radius: 8px; padding: 4px 8px; margin-bottom: 6px; position: relative; display: inline-block; max-width: 100%; }
+  .bubble::before { content: ''; position: absolute; left: -8px; top: 9px; border: 6px solid transparent; border-left: 0; border-right: 8px solid var(--px-1); }
+  .cd-label { font-size: 13px; font-weight: 600; }
+  .cd { display: flex; align-items: baseline; gap: 6px; line-height: 1.05; }
+  .cd-num { font-family: var(--font-digit); font-size: 40px; }
+  .cd-unit { font-size: 16px; font-weight: 700; }
+  .leave-by { margin-top: 6px; font-size: 14px; }
+  .leave-by b { font-size: 16px; }
+  .leave-by .sm { font-size: 12px; }
+  .device-note { margin: 8px 2px 0; font-size: 14px; background: var(--paper); border-left: 4px solid var(--alert); padding: 6px 10px; border-radius: 6px; }
+
+  /* Cards (C) */
+  .card { background: var(--paper); border: 2px solid var(--shell-dark); border-radius: 16px; padding: 12px; min-width: 0; }
+  .card-title { font-family: var(--font-pixel); font-weight: 600; font-size: 17px; margin: 0 0 6px; }
+  .od { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; font-weight: 600; }
+  .od .arrow { color: var(--px-2); }
+  .line-chip { font: 700 13px/1 var(--font-body); background: var(--px-1); color: var(--lcd); padding: 4px 7px; border-radius: 6px; white-space: nowrap; display: inline-block; }
+  .line-chip.rer { background: var(--px-2); color: var(--paper); }
+  .chips { display: flex; gap: 6px; align-items: center; margin-bottom: 8px; }
+  .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 10px; }
+  .stats dt { font-size: 12px; color: var(--px-2); }
+  .stats dd { margin: 0; font-weight: 700; font-size: 20px; }
+  .btn { min-height: 44px; width: 100%; border: 0; border-radius: 12px; background: var(--px-1); color: var(--lcd); font-weight: 700; font-size: 15px; cursor: pointer; padding: 0 14px; }
+  .btn.ghost { background: transparent; color: var(--px-1); border: 2px solid var(--px-1); width: auto; }
+  .btn:disabled { opacity: .55; cursor: not-allowed; }
+  .is-gone .stats dd, .is-gone .chips { text-decoration: line-through; opacity: .75; }
+  .muted { color: var(--px-2); font-size: 14px; margin-top: 6px; }
+  .next-main { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .next-min { font-size: 24px; font-weight: 800; }
+  .badge { font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; border: 2px solid var(--px-1); background: var(--lcd); }
+  .badge.no { background: var(--paper); border-color: var(--alert); color: var(--alert); }
+  .walk { display: flex; gap: 6px; align-items: center; margin: 6px 0; font-size: 14px; }
+
+  /* Mock train track (simulated) */
+  .track { position: relative; height: 54px; margin-top: 8px; background: var(--lcd); border-radius: 10px; overflow: hidden; }
+  .rail { position: absolute; left: 6%; right: 6%; top: 22px; border-top: 3px dotted var(--px-1); }
+  .stop { position: absolute; top: 16px; transform: translateX(-50%); display: grid; justify-items: center; }
+  .stop i { width: 12px; height: 12px; background: var(--lcd); border: 3px solid var(--px-1); }
+  .stop.me i { background: var(--px-1); }
+  .stop em { font-style: normal; font-size: 10px; margin-top: 3px; white-space: nowrap; }
+  .stop.me em { font-weight: 700; }
+  .train { position: absolute; top: 3px; left: var(--to); transform: translateX(-50%); color: var(--px-1); }
+  .train .px-ico { width: 18px; height: 18px; background: var(--lcd); }
+  @media (prefers-reduced-motion: no-preference) { .train { animation: drive 6s steps(24) infinite; } }
+  @keyframes drive { from { left: var(--from); } to { left: var(--to); } }
+  .sim { font-size: 12px; color: var(--px-2); margin-top: 4px; }
+
+  /* Route strip (desktop home only) */
+  .strip-card { display: none; }
+  .strip { display: flex; gap: 4px; margin: 4px 0 6px; }
+  .seg-x { min-width: 0; display: grid; gap: 4px; }
+  .seg-x .bar { height: 26px; border-radius: 6px; display: flex; align-items: center; gap: 4px; padding: 0 6px; background: var(--lcd-hi); border: 2px dotted var(--px-2); overflow: hidden; font-weight: 700; font-size: 13px; white-space: nowrap; }
+  .seg-x.pt .bar { background: var(--px-1); color: var(--lcd); border: 2px solid var(--px-1); }
+  .seg-x.rer .bar { background: var(--px-2); color: var(--paper); border-color: var(--px-2); }
+  .seg-x .px-ico { width: 16px; height: 16px; flex: none; }
+  .seg-x small { font-size: 12px; color: var(--px-2); white-space: nowrap; }
+  /* Route timeline */
+  .timeline { list-style: none; margin: 0; padding: 0; }
+  .timeline li { display: grid; grid-template-columns: 54px 30px minmax(0, 1fr); gap: 8px; position: relative; padding: 5px 0; }
+  .timeline li::before { content: ''; position: absolute; left: 76px; top: 0; bottom: 0; border-left: 3px dotted var(--px-2); }
+  .timeline li.pt::before { border-left: 4px solid var(--px-1); left: 75px; }
+  .timeline li:first-child::before { top: 50%; }
+  .timeline li.end::before { bottom: 50%; }
+  .tl-time { font-weight: 700; padding-top: 3px; white-space: nowrap; }
+  .tl-ico { display: grid; place-items: center; align-self: start; padding-top: 2px; }
+  .tl-ico .px-ico { width: 24px; height: 24px; padding: 3px; background: var(--paper); position: relative; z-index: 1; }
+  .node .tl-ico .px-ico { background: var(--lcd); border: 2px solid var(--px-1); border-radius: 4px; }
+  .tl-body b { display: block; }
+  .tl-body > span { font-size: 14px; color: var(--px-2); display: block; }
+  .leg .tl-body b { font-weight: 600; font-size: 15px; }
+  .xfer .tl-body { background: var(--lcd-hi); border-radius: 8px; padding: 6px 8px; }
+  .warn-box { background: var(--shell); border-left: 4px solid var(--alert); padding: 6px 10px; margin-top: 8px; border-radius: 6px; }
+
+  /* Settings */
+  .field { margin-bottom: 16px; }
+  .field label, .field .lbl { display: block; font-weight: 700; font-size: 14px; margin-bottom: 6px; }
+  .field input[type=text] { min-height: 44px; border-radius: 10px; border: 2px solid var(--shell-dark); background: #FFF; padding: 8px 12px; width: 100%; }
+  .inline { display: flex; gap: 8px; flex-wrap: wrap; }
+  .inline input { flex: 1 1 240px; min-width: 0; }
+  .hint { font-size: 13px; color: var(--px-2); margin-top: 6px; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 44px; font-weight: 700; font-size: 14px; }
+  .switch { width: 52px; height: 30px; border-radius: 999px; border: 2px solid var(--px-1); background: var(--shell-dark); position: relative; cursor: pointer; flex: none; }
+  .switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--px-1); }
+  .switch[aria-checked="true"] { background: var(--lcd); }
+  .switch[aria-checked="true"]::after { left: 25px; }
+  .seg { display: inline-flex; border: 2px solid var(--px-1); border-radius: 12px; overflow: hidden; }
+  .seg button { border: 0; background: transparent; min-height: 44px; padding: 6px 16px; cursor: pointer; font-weight: 700; }
+  .seg button[aria-pressed="true"] { background: var(--px-1); color: var(--lcd); }
+  .src-row { display: flex; gap: 8px; align-items: center; font-weight: 600; flex-wrap: wrap; }
+  .toast { min-height: 1.3em; font-size: 14px; margin-top: 8px; }
+
+  /* Bottom navigation (mobile) */
+  .tabs-bottom { display: flex; position: sticky; bottom: 0; background: var(--paper); border-top: 2px solid var(--shell-dark); }
+  .tab { flex: 1; min-height: 56px; display: grid; justify-items: center; align-content: center; gap: 2px; border: 0; background: none; cursor: pointer; font-size: 12px; color: var(--px-2); }
+  .tab[aria-current="page"] { color: var(--px-1); font-weight: 700; }
+  .tab[aria-current="page"] .px-ico { background: var(--lcd); box-shadow: 0 0 0 4px var(--lcd); border-radius: 4px; }
+
+  @container (max-width: 359px) {
+    .mochi-wrap { width: 88px; }
+    .cd-num { font-size: 34px; }
+    .logo { font-size: 16px; }
+    .clock { font-size: 9px; }
+    .top { gap: 6px; }
+    .bubble { font-size: 15px; }
+    .stats dd { font-size: 18px; }
+  }
+  /* Desktop (C layout + larger LCD) */
+  @container (min-width: 720px) {
+    .top { padding: 12px 20px; gap: 12px; }
+    .tabs-top { display: flex; gap: 4px; order: 1; margin-left: 12px; }
+    .clock { order: 2; } .top .demo-chip { order: 3; } .mini-btn { display: grid; order: 4; } .gear { display: none; }
+    .tabs-top .tab { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border-radius: 10px; font-size: 14px; flex: none; }
+    .tabs-top .tab[aria-current="page"] { background: var(--paper); }
+    .tabs-top .tab[aria-current="page"] .px-ico { box-shadow: none; }
+    .tabs-bottom { display: none; }
+    .main { padding: 0 20px 20px; }
+    .home-grid { grid-template-columns: minmax(300px, 360px) minmax(0, 1fr); align-items: start; max-width: 1180px; margin: 0 auto; }
+    .stack { max-width: 820px; margin: 0 auto; }
+    .stack.narrow { max-width: 640px; }
+    .home-grid .lcd { grid-template-columns: 1fr; justify-items: center; text-align: center; padding: 18px 14px; }
+    .home-grid .mochi-wrap { width: 190px; }
+    .home-grid .lcd-info { display: grid; justify-items: center; }
+    .home-grid .bubble::before { left: 50%; top: -10px; margin-left: -6px; border: 6px solid transparent; border-top: 0; border-bottom: 8px solid var(--px-1); }
+    .home-grid .cd-num { font-size: 60px; }
+  }
+  @container (min-width: 1100px) {
+    .home-grid { grid-template-columns: 400px minmax(0, 1fr); }
+    .cards { grid-template-columns: 1fr 1fr; }
+    .strip-card { display: block; grid-column: 1 / -1; }
+  }
+
+  /* Compact mode (desktop mini window) */
+  .compact-stage, .hw-stage { width: 100%; display: grid; justify-items: center; align-content: center; gap: 14px; padding: 24px 16px; }
+  .win { width: 280px; background: var(--shell); border: 2px solid var(--shell-dark); border-radius: 20px; padding: 10px; }
+  .win-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .logo.sm { font-size: 15px; }
+  .device.mini { padding: 0; border: 0; }
+  .device.mini .lcd { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+  .device.mini .mochi-wrap { width: 100px; }
+  .device.mini .bubble::before { display: none; }
+  .device.mini .cd-num { font-size: 36px; }
+  .mini-next { margin-top: 6px; font-size: 14px; display: flex; gap: 6px; align-items: center; justify-content: center; font-weight: 600; }
+  .expand { margin-top: 10px; }
+  .caption { font-size: 13px; color: var(--shell-ink); max-width: 320px; text-align: center; }
+
+  /* Hardware reference (128×64, 2 colours) */
+  .hw-case { background: var(--shell); border: 2px solid var(--shell-dark); border-radius: 28px; padding: 18px 18px 12px; }
+  .hw-scale { width: 320px; height: 160px; }
+  .hw-screen { width: 128px; height: 64px; background: var(--lcd); display: flex; gap: 3px; padding: 2px 3px; font-family: var(--font-digit); font-size: 8px; line-height: 1; color: var(--px-1); transform: scale(2.5); transform-origin: top left; --m-f: var(--lcd); --m-s: var(--px-1); }
+  .hw-l { width: 50px; display: grid; justify-items: center; align-content: center; gap: 2px; }
+  .hw-l svg { width: 50px; height: auto; }
+  .hw-r { display: flex; flex-direction: column; gap: 4px; justify-content: center; }
+  .hw-big { font-size: 16px; }
+  .hw-demo { background: var(--px-1); color: var(--lcd); padding: 1px 2px; align-self: flex-start; }
+  .hw-btns { display: flex; justify-content: center; gap: 28px; margin-top: 12px; }
+  .hw-btns i { width: 28px; height: 28px; border-radius: 50%; background: var(--px-2); border: 3px solid var(--px-1); }
+  .hw-lbl { display: flex; justify-content: center; gap: 47px; font-size: 12px; color: var(--shell-ink); font-weight: 700; margin-top: 2px; }
+</style>
+</head>
+<body>
+<div id="mp-toolbar"></div>
+<div id="app"></div>
+<script src="assets/mochi-v2.js"></script>
+<script src="assets/concept-d.js"></script>
+</body>
+</html>

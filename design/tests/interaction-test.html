@@ -2,7 +2,7 @@
 const base = new URLSearchParams(location.search).get('base');
 const res = []; const ok = (n, c) => res.push((c ? 'PASS ' : 'FAIL ') + n);
 const wait = (ms) => new Promise(r => setTimeout(r, ms));
-function load(src) { return new Promise(r => { const f = document.createElement('iframe'); f.width = 390; f.height = 844; f.onload = () => r(f); f.src = base + '/' + src; document.body.appendChild(f); }); }
+function load(src, w = 390, h = 844) { return new Promise(r => { const f = document.createElement('iframe'); f.width = w; f.height = h; f.onload = () => r(f); f.src = base + '/' + src; document.body.appendChild(f); }); }
 const txt = (d) => d.body.innerText;
 const click = (d, sel) => { const e = d.querySelector(sel); if (!e) return false; e.click(); return true; };
 (async () => {
@@ -47,6 +47,68 @@ const click = (d, sel) => { const e = d.querySelector(sel); if (!e) return false
     ok(`no h-overflow ${c}/${sc}/${st}`, d.documentElement.scrollWidth <= 390);
     f.remove();
   }
+  // ───────── Concept D ─────────
+  const D = (q, w, h) => load('concept-d.html?embed=1&' + q, w, h).then(async (f) => { await wait(250); return f; });
+  f = await D('screen=home&state=READY'); d = f.contentDocument; let W = f.contentWindow.MPD;
+  // data consistency
+  ok('D legs are contiguous', W.LEGS.every((l, i) => i === 0 || W.LEGS[i - 1].arr === l.dep));
+  ok('D total = sum of legs = 34 min', W.LEGS.reduce((a, l) => a + l.arr - l.dep, 0) === 34 && W.ARR - W.ROUTE_DEP === 34);
+  ok('D recommended = route start - 5 min (00:07)', W.ROUTE_DEP - W.REC === 5 && W.hm(W.REC) === '00:07');
+  ok('D 23:49 -> 00:07 crosses midnight = 18 min', W.REC - W.NOW.READY === 18 && W.hm(W.NOW.READY) === '23:49');
+  for (const st of W.STATES) ok(`D state derived from data: ${st}`, W.deriveState(W.NOW[st]) === st);
+  ok('D READY countdown shows 18', d.querySelector('.cd-num').textContent.trim() === '18');
+  ok('D +1 tag on after-midnight times before midnight', !!d.querySelector('.leave-by sup.d1'));
+  ok('D recommended vs last boarding are distinct labels', /Pars avant/.test(txt(d)) && /Dernier M6/.test(txt(d)) && /Départ du trajet/.test(txt(d)));
+  ok('D train shown and labelled simulated', !!d.querySelector('.track .train') && /Position du train simulée/.test(txt(d)));
+  ok('D local fonts loaded (offline)', d.fonts.check('16px "Pixelify Sans"') && d.fonts.check('16px "Press Start 2P"') && [...d.styleSheets].every((ss) => !(ss.href || '').includes('googleapis')));
+  const ff = (sel) => getComputedStyle(d.querySelector(sel)).fontFamily;
+  ok('D pixel font on logo/bubble/countdown', /Pixelify/.test(ff('.logo')) && /Pixelify/.test(ff('.bubble')) && /Press Start/.test(ff('.cd-num')));
+  ok('D body font on small labels/stations/chips', !/Pixelify|Press Start/.test(ff('.demo-chip') + ff('.stats dt') + ff('.tabs-bottom .tab span') + ff('.line-chip') + ff('.stop em') + ff('.od span')));
+  click(d, '.tabs-bottom [data-go="route"]'); await wait(50);
+  ok('D bottom nav -> route timeline 11 rows', d.querySelectorAll('.timeline li').length === 11);
+  ok('D route total shows 34 min', /34/.test(d.querySelector('[data-total]').textContent));
+  ok('D route next-day note', /après minuit/.test(txt(d)));
+  click(d, '.gear'); await wait(50); ok('D gear -> settings', !!d.querySelector('.settings'));
+  ok('D address search honestly disabled', d.querySelector('.inline .btn').disabled && /non connectée/.test(txt(d)));
+  ok('D PRIM shown as not connected', /API PRIM : non connectée/.test(txt(d)));
+  click(d, '[data-toggle-loc]'); await wait(50); ok('D location off -> manual station input', !!d.getElementById('st'));
+  click(d, '[data-lang="en"]'); await wait(50); ok('D lang EN', d.documentElement.lang === 'en' && /Language/.test(txt(d)) && /Save/.test(txt(d)));
+  click(d, '[data-save]'); await wait(50); ok('D save feedback (demo)', /Saved on this device \(demo\)/.test(txt(d)));
+  f.remove();
+  f = await D('screen=home&state=RUN'); d = f.contentDocument;
+  ok('D RUN 00:01: 6 min, no +1 tag', d.querySelector('.cd-num').textContent.trim() === '6' && !d.querySelector('.leave-by sup.d1'));
+  f.remove();
+  f = await D('screen=home&state=DEADLINE_PASSED'); d = f.contentDocument;
+  ok('D DEADLINE: +2, check route, not "missed"', d.querySelector('.cd-num').textContent.trim() === '+2' && /Vérifie ton trajet/.test(txt(d)) && !/manqué/.test(txt(d)) && /peut-être encore possible/.test(txt(d)));
+  f.remove();
+  f = await D('screen=home&state=MISSED'); d = f.contentDocument;
+  ok('D MISSED: missed bubble, no train, service ended', /Dernier trajet manqué/.test(txt(d)) && !d.querySelector('.train') && /Service terminé/.test(txt(d)));
+  f.remove();
+  f = await D('screen=home&state=UNKNOWN'); d = f.contentDocument;
+  ok('D UNKNOWN: no times anywhere on home', d.querySelector('.cd-num').textContent.trim() === '--' && !d.querySelector('main time') && !d.querySelector('.train'));
+  click(d, '.tabs-bottom [data-go="route"]'); await wait(50); ok('D UNKNOWN route: message, no timeline', !d.querySelector('.timeline') && /données indisponibles/i.test(txt(d)));
+  f.remove();
+  f = await D('view=compact&state=READY'); d = f.contentDocument;
+  ok('D compact: mochi, countdown, leave-by, next, expand', !!d.querySelector('.win .monster') && d.querySelector('.win .cd-num').textContent.trim() === '18' && /Pars avant/.test(txt(d)) && /dans 5 min/.test(txt(d)) && !!d.querySelector('.expand'));
+  click(d, '.expand'); await wait(50); ok('D compact -> expand returns to app', !!d.querySelector('.app .device'));
+  click(d, '.mini-btn'); await wait(50); ok('D mini button -> compact', !!d.querySelector('.win'));
+  f.remove();
+  f = await D('view=hw&state=RUN'); d = f.contentDocument;
+  ok('D hardware 128x64 reference renders with DEMO', !!d.querySelector('.hw-screen') && /DEMO/.test(txt(d)));
+  f.remove();
+  for (const [w, h] of [[320, 640], [390, 844], [430, 932], [800, 600], [1280, 800]]) for (const sc of ['home', 'route', 'settings']) for (const st of ['READY', 'DEADLINE_PASSED', 'MISSED', 'UNKNOWN']) for (const lg of ['fr', 'en']) {
+    if ((st !== 'READY' && sc === 'settings') || (lg === 'en' && st !== 'DEADLINE_PASSED')) continue;
+    f = await D(`screen=${sc}&state=${st}&lang=${lg}`, w, h); d = f.contentDocument;
+    const id = `${w}/${sc}/${st}/${lg}`;
+    ok(`D DEMO visible ${id}`, /DEMO/.test(txt(d)));
+    ok(`D no h-overflow ${id}`, d.documentElement.scrollWidth <= w);
+    const over = [...d.querySelectorAll('.bubble, .cd, .stats dd, .line-chip, .tab span, .logo, .clock, .demo-chip')].filter((e) => e.offsetParent && e.scrollWidth > e.clientWidth + 1);
+    ok(`D no clipped text ${id}`, over.length === 0);
+    if (w < 720) ok(`D bottom nav present ${id}`, getComputedStyle(d.querySelector('.tabs-bottom')).display !== 'none');
+    else ok(`D top tabs present ${id}`, getComputedStyle(d.querySelector('.tabs-top')).display !== 'none');
+    f.remove();
+  }
+  f = await D('view=compact&state=MISSED', 420, 600); d = f.contentDocument; ok('D compact MISSED no overflow + DEMO', d.documentElement.scrollWidth <= 420 && /DEMO/.test(txt(d))); f.remove();
   document.title = 'DONE';
   const pre = document.createElement('pre'); pre.id = 'out'; pre.textContent = res.join('\n'); document.body.appendChild(pre);
 })().catch(e => { document.title = 'ERR'; const p = document.createElement('pre'); p.id = 'out'; p.textContent = 'ERROR ' + e.stack + '\n' + res.join('\n'); document.body.appendChild(p); });

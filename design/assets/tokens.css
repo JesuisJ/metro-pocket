@@ -1,6 +1,6 @@
 /* Métro Pocket — shared design tokens for the HTML design prototypes.
    Design-review only: final apps are native per platform. */
-@import url('https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=Press+Start+2P&display=swap');
+@import url('fonts.css'); /* local fonts, no network needed */
 
 :root {
   /* Base palette (DESIGN.md) */

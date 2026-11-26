@@ -19,6 +19,7 @@
   main { max-width: 1400px; margin: 0 auto; padding: 16px; }
   .grid { display: grid; gap: 16px; grid-template-columns: 1fr; }
   @media (min-width: 1100px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+  .card.featured { grid-column: 1 / -1; border-color: var(--px-2); border-width: 3px; }
   .card { background: #FFFDF6; border: 2px solid var(--shell-dark); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
   .card h2 { font-family: var(--font-pixel); font-size: 20px; margin: 0; }
   .card .one { margin: 0; color: var(--px-2); }
@@ -49,16 +50,24 @@
   <h1>Métro Pocket — 디자인 시안 비교</h1>
   <p>디자인 검수용 HTML 프로토타입입니다. 최종 앱은 5개 플랫폼에서 각각 네이티브로 구현합니다.
      <span class="warn">DEMO</span> 모든 교통 정보는 가상 데이터입니다. 역 이름은 실제 지명이지만 시각과 운행 정보는 지어낸 값입니다.</p>
-  <p><b>최종 디자인은 Product Owner가 선택합니다.</b> 아래 컨트롤로 세 시안을 같은 조건에서 비교해 보세요.</p>
+  <p><b>선택된 방향: Concept D — Retro Pocket</b> (A·B·C 통합안). 최종 승인 상태: <span class="warn">Pending Review</span>. A·B·C는 비교용으로 보존했습니다.</p>
 </header>
 <div class="controls" role="toolbar" aria-label="비교 컨트롤">
   <span class="grp"><span class="lbl">화면</span><button data-k="screen" data-v="home">홈</button><button data-k="screen" data-v="route">경로 상세</button><button data-k="screen" data-v="settings">설정</button></span>
   <span class="grp"><label class="lbl" for="st">몬스터 상태</label><select id="st"></select></span>
   <span class="grp"><span class="lbl">언어</span><button data-k="lang" data-v="fr">FR</button><button data-k="lang" data-v="en">EN</button></span>
-  <span class="grp"><span class="lbl">크기</span><button data-k="vp" data-v="mobile">모바일 390</button><button data-k="vp" data-v="desktop">데스크톱 1280</button></span>
+  <span class="grp"><span class="lbl">크기</span><button data-k="vp" data-v="mobile">모바일 390</button><button data-k="vp" data-v="desktop">데스크톱 1280</button><button data-k="vp" data-v="compact">Compact (D)</button></span>
 </div>
 <main>
   <div class="grid">
+    <article class="card featured">
+      <h2>D · Retro Pocket <span class="warn">선택됨 · Pending Review</span></h2>
+      <p class="one">A의 기기 외관·하드웨어 구조 + B의 녹색 LCD·픽셀 카운트다운·말풍선 + C의 카드 정보 계층·가독성·반응형</p>
+      <div class="frame" data-src="concept-d.html" data-d="1"></div>
+      <a class="open" href="concept-d.html" target="_blank" rel="noopener">전체 화면으로 열기 ↗ (320/390/430/800/1280, Compact, 하드웨어 보기 지원)</a>
+      <div class="pc"><div><h3>통합한 점</h3><ul><li>3초 안에 읽히는 LCD 히어로: 남은 시간 + 권장 출발 시각</li><li>"권장 출발"과 "마지막 탑승 시각"을 따로 표시</li><li>Mock 열차가 움직이는 픽셀 선로 (시뮬레이션 표시)</li><li>데스크톱 Compact Mode, 128×64 하드웨어 참고안</li></ul></div>
+        <div><h3>남은 검토</h3><ul><li>실제 기기에서의 체감 가독성</li><li>실제 API가 열차 위치를 주는지 미검증 (주지 않으면 선로 애니메이션 제외)</li><li>네이티브 구현 시 컨테이너 크기별 배치 재현</li></ul></div></div>
+    </article>
     <article class="card">
       <h2>A · Physical Tamagotchi</h2>
       <p class="one">크림색 달걀형 기기 + 작은 LCD + 실제 버튼 3개(A ◀ / B OK / C ▶)</p>
@@ -86,7 +95,13 @@
   </div>
 
   <section class="box">
-    <h2>픽셀 몬스터 Mochi — 6개 상태</h2>
+    <h2>Mochi v2 (Concept D) — 6개 상태와 교통 소품</h2>
+    <p>같은 16×14 몸체를 유지하고 상태별 소품을 추가했습니다. IDLE 컵, READY 교통카드와 가방, RUN 배낭과 속도선, DEADLINE_PASSED 시계와 느낌표, MISSED 떨어뜨린 카드와 눈물, UNKNOWN 기다림 점. 자세한 설명은 DESIGN_REVIEW.md에 있습니다.</p>
+    <div class="monsters" id="mons-d"></div>
+  </section>
+
+  <section class="box">
+    <h2>픽셀 몬스터 Mochi v1 (A·B·C) — 6개 상태</h2>
     <p>16×14 픽셀 오리지널 캐릭터입니다. 새싹 안테나와 배의 "티켓" 무늬가 특징이고, 상태마다 2프레임 애니메이션이 있습니다. 상태는 색상이 아니라 표정, 동작, 소품, 문구로 구분합니다.</p>
     <div class="monsters" id="mons"></div>
   </section>
@@ -113,13 +128,14 @@
     <div class="sw" id="sw"></div>
   </section>
 </main>
-<footer>Métro Pocket design prototype · DEMO data only · 폰트: Pixelify Sans, Press Start 2P (Google Fonts, 인터넷 연결 필요, 연결이 없으면 monospace로 대체)</footer>
+<footer>Métro Pocket design prototype · DEMO data only · 폰트: Pixelify Sans, Press Start 2P (SIL OFL 1.1, assets/fonts에 로컬 포함, 인터넷 불필요)</footer>
 <script src="assets/core.js"></script>
+<script src="assets/mochi-v2.js"></script>
 <script>
   window.MP_RENDER = () => {};
   const KO = { IDLE: '30분 초과 · 여유', READY: '10~30분 · 준비', RUN: '10분 미만 · 서두름', DEADLINE_PASSED: '권장 출발 마감 경과 (막차는 아직일 수 있음)', MISSED: '실제 마지막 경로 이용 불가', UNKNOWN: '데이터 없음 · 시간 표시 안 함' };
   const st = { screen: 'home', state: 'READY', lang: 'fr', vp: 'mobile' };
-  const VP = { mobile: [390, 780], desktop: [1280, 800] };
+  const VP = { mobile: [390, 844], desktop: [1280, 800], compact: [420, 640] };
   const sel = document.getElementById('st');
   sel.innerHTML = MP.STATES.map((s) => `<option value="${s}">${s} — ${KO[s]}</option>`).join('');
   sel.value = st.state;
@@ -128,6 +144,7 @@
   const cs = getComputedStyle(document.documentElement);
   document.getElementById('sw').innerHTML = SW.map(([n, v]) => `<div><i style="background:var(${v})"></i>${n}<br><code>${cs.getPropertyValue(v).trim()}</code></div>`).join('');
 
+  document.getElementById('mons-d').innerHTML = MP.STATES.map((s) => `<div class="mon">${MochiV2.svg(s, 140)}<b>${s}</b><span>${KO[s]}</span></div>`).join('');
   const frames = [...document.querySelectorAll('.frame')];
   frames.forEach((f) => {
     const ifr = document.createElement('iframe');
@@ -137,9 +154,10 @@
     f.appendChild(ifr);
   });
   function layout() {
-    const [w, h] = VP[st.vp];
     frames.forEach((f) => {
       const ifr = f.querySelector('iframe');
+      const [w, h] = (st.vp === 'compact' && !f.dataset.d) ? VP.mobile : VP[st.vp];
+      f.style.maxWidth = w + 'px';
       const scale = Math.min(1, f.clientWidth / w);
       ifr.style.width = w + 'px'; ifr.style.height = h + 'px';
       ifr.style.transform = `scale(${scale})`;
@@ -148,7 +166,7 @@
   }
   function sync() {
     document.querySelectorAll('.controls button').forEach((b) => b.setAttribute('aria-pressed', String(st[b.dataset.k] === b.dataset.v)));
-    frames.forEach((f) => f.querySelector('iframe').contentWindow?.postMessage({ mp: { screen: st.screen, state: st.state, lang: st.lang } }, '*'));
+    frames.forEach((f) => f.querySelector('iframe').contentWindow?.postMessage({ mp: { screen: st.screen, state: st.state, lang: st.lang, vp: st.vp } }, '*'));
     layout();
   }
   document.querySelector('.controls').addEventListener('click', (e) => {
