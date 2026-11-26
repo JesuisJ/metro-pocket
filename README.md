@@ -24,7 +24,7 @@ Métro Pocket은 파리와 일드프랑스(Île-de-France)의 실제 교통 데�
 | 마지막 귀가 가능 경로, 다음 교통편 탐색 | P0 | 개발 예정 |
 | 권장 출발 시각, 남은 시간, 몬스터 상태 변화 | P0 | 개발 예정 |
 | 실제 데이터 연결, 명시적인 DEMO 모드 | P0 | 개발 예정 |
-| 3개 화면: 초기 설정, 메인, 경로 상세 | P0 | 개발 예정 |
+| 3개 화면: 초기 설정, 메인, 경로 상세 | P0 | 개발 예정 (디자인 프로토타입 완료) |
 | 프랑스어 / 영어 전환 | P0 | 개발 예정 |
 | 캐릭터 반복 애니메이션, 대체 경로 | P1 | 개발 예정 |
 | 즐겨찾기, 알림, 커스터마이징 | P2 | 개발 예정 |
@@ -36,8 +36,11 @@ API를 쓸 수 없을 때는 데모 데이터를 실제 정보처럼 보여주�
 - 1990년대 초기 다마고치 감성, LCD 그린, 독자적인 단순 픽셀 몬스터. 기존 캐릭터와 로고는 복제하지 않습니다.
 - 임시 색상: Shell `#E5E3D7`, LCD `#B8C79B`, Secondary `#879E72`, Pixel secondary `#526B43`, Primary `#293C27`
 - 몬스터 상태: `IDLE`, `READY`, `RUN`, `DEADLINE_PASSED`, `MISSED`, `UNKNOWN`. 상태를 색상만으로 구분하지 않습니다.
-- 디자인 시안 3개(**Physical Tamagotchi**, **Full LCD**, **Modern Retro**)를 HTML 프로토타입으로 만들었습니다: [design/index.html](design/index.html). **최종 선택은 사용자 검수 대기 중**입니다.
-  - 검수 결과: [design/DESIGN_REVIEW.md](design/DESIGN_REVIEW.md)
+- **선택된 디자인: Concept D — Retro Pocket** (A·B·C 통합안). 최종 승인 상태: **Pending Review**.
+  - 크림색 기기 안의 녹색 LCD에 Mochi, 말풍선, 픽셀 카운트다운을 두고, 아래 카드에 마지막 귀가 경로와 다음 교통편을 보여줍니다.
+  - 모바일(하단 탭), 데스크톱(상단 탭, 2단), Compact Mode(미니 창), 128×64 하드웨어 참고안을 디자인했습니다.
+  - 프로토타입: [design/concept-d.html](design/concept-d.html), 비교: [design/index.html](design/index.html), 검수: [design/DESIGN_REVIEW.md](design/DESIGN_REVIEW.md)
+  - 이전 시안 A(Physical Tamagotchi), B(Full LCD), C(Modern Retro)는 비교용으로 보존합니다.
   - HTML 프로토타입은 디자인 검증용이며, 실제 앱은 네이티브로 구현합니다.
 
 자세한 내용: [docs/DESIGN.md](docs/DESIGN.md)
@@ -88,8 +91,9 @@ metro-pocket/
 - 개발 환경 조사
 - Swift Command Line Tools로 SwiftUI 빌드 가능 여부 시험 (앱 코드 아님)
 - GitHub 저장소 공개, Issues 및 라벨 구성
-- Xcode 26.2 연결, iOS 26.3.1 시뮬레이터 런타임 설치 (부팅 검증은 아직 실패)
-- 디자인 시안 3개 HTML 프로토타입 (자동 테스트 73개 통과, 최종 선택 대기)
+- Xcode 26.2 연결, iOS 26.3.1 시뮬레이터 런타임 설치 및 홈 화면 부팅 확인
+- GitHub Project 보드: [Métro Pocket Development](https://github.com/users/JesuisJ/projects/1)
+- 디자인 시안 A·B·C와 선택안 D HTML 프로토타입 (자동 테스트 329개 통과, 네트워크 차단 상태에서 실행, 최종 승인 대기)
 - 교통 API 문서 조사 (실제 요청은 아직 안 함)
 
 자세한 일정과 검증 증거: [docs/ROADMAP.md](docs/ROADMAP.md), [docs/TEST_REPORT.md](docs/TEST_REPORT.md)
@@ -127,3 +131,5 @@ cp .env.example .env
 ## 라이선스
 
 코드와 문서: [MIT](LICENSE). MIT 라이선스는 외부 교통 데이터에는 **적용되지 않습니다.**
+
+픽셀 폰트 Pixelify Sans, Press Start 2P는 각 저작자의 SIL Open Font License 1.1을 따릅니다. 라이선스 파일은 [design/assets/fonts/](design/assets/fonts/)에 함께 들어 있습니다.

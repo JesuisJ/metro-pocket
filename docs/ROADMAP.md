@@ -15,15 +15,17 @@
 - [x] Xcode 26.2 설치 (사용자, ~/Downloads 위치)
 - [x] Xcode를 /Applications로 이동, `xcode-select` 전환 (사용자, TASK 003-B에서 검증)
 - [x] iOS 26.3.1 Universal 시뮬레이터 런타임 설치 (9.7 GB)
-- [ ] ⚠️ 시뮬레이터 부팅 검증 (#7): `Data Migration Failed`, Apple 로고 화면에서 멈춤. 재시도 필요
+- [x] 시뮬레이터 부팅 검증 (#7): 재부팅 후 홈 화면 표시와 Simulator.app 실행 확인 (TASK 005)
 - [x] GitHub Issues 및 라벨 생성 (TASK 003-B)
-- [ ] GitHub Project 생성 (`project` 권한 필요)
+- [x] GitHub Project "Métro Pocket Development" 생성, Issue 24개 연결 (TASK 005)
 - [x] 공식 API 조사 (docs/API_RESEARCH.md, TASK 003)
 - [ ] ⛔ PRIM 키 발급 (#21, Blocked: PRIM 사이트가 계속 새로고침됨, 나중에 진행)
 - [ ] ⛔ 첫 실제 API 요청 검증 (#22, Blocked)
 - [x] Mock 데이터 공급자 분리 설계 (#9, ARCHITECTURE.md). 구현은 플랫폼별 작업에서 진행
 - [x] 디자인 3안 HTML 프로토타입 제작 및 검수 (#8, TASK 004, design/index.html)
-- [ ] 최종 디자인 선택 (#10, 사용자)
+- [x] 디자인 방향 선택: Concept D — Retro Pocket (#10, PO)
+- [x] Concept D 프로토타입 제작 및 검수 (#24, 329 tests pass)
+- [ ] ⏳ Concept D 최종 승인 (Pending Review, PO). 승인 전에는 네이티브 구현을 시작하지 않음
 - [ ] macOS 네이티브 MVP 구현, 실행, 검수
 - [ ] iOS 구현 및 시뮬레이터 빌드/실행 시도
 - [ ] Git commit, 승인된 공개 push

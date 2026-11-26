@@ -8,7 +8,7 @@ Status terms: **Not started / Implemented / Built / Run verified**. A CI success
 | OS | Implementation | Build | Run | Real API |
 |---|---|---|---|---|
 | macOS | Not started | Not verified (SwiftUI CLT probe OK) | Not verified | Not verified |
-| iOS | Not started | Not verified | Not verified | Not verified |
+| iOS | Not started | Not verified (simulator boots to home screen) | Not verified | Not verified |
 | Android | Not started | Not verified | Not verified | Not verified |
 | Linux | Not started | Not verified | Not verified | Not verified |
 | Windows | Not started | Not verified | Not verified | Not verified |
@@ -73,3 +73,35 @@ Conclusions:
 | 4 | Horizontal overflow at 390 px | scrollWidth check in the tests (27 combinations) | ✅ none |
 | 5 | Contrast | WCAG formula | Primary/LCD 6.6:1 ✅. Pixel Secondary/LCD 3.3:1 ❌ for body text (decoration only) |
 | 6 | Manual check in a real desktop browser window | — | ⏳ Left to the PO review (opened `design/index.html` in the default browser) |
+
+## 2026-11-26 — TASK 005: GitHub Project, iOS simulator retry, Concept D
+
+### GitHub Project
+| # | Check | Command | Result |
+|---|---|---|---|
+| 1 | Token scope | `gh auth status` | ✅ `project` scope present |
+| 2 | Board | `gh project create`, `gh project link` | ✅ https://github.com/users/JesuisJ/projects/1 "Métro Pocket Development", linked to JesuisJ/metro-pocket |
+| 3 | Fields | GraphQL `updateProjectV2Field`, `gh project field-create` | ✅ Status = Todo / In Progress / Blocked / Done. Priority P0–P2. Platform macOS…Windows/Shared/General |
+| 4 | Items | `gh project item-add` + `item-edit` | ✅ 24 issues (23 existing + #24 Concept D), no duplicates. Initial status: Done 8 / In Progress 3 / Blocked 3 / Todo 10 |
+
+### iOS simulator retry (non-destructive only)
+| # | Check | Result |
+|---|---|---|
+| 1 | Logs | `CoreSimulator.log` shows repeated `SimError 402` for the **Apple Vision Pro** device type (unrelated to iPhone). No crash reports for the iPhone device |
+| 2 | Compatibility | Xcode 26.2 ships the iOS 26.2 simulator SDK. The installed runtime is iOS 26.3.1 (newer). Booting works (below). Building against 26.2 SDK onto a 26.3.1 runtime is **not yet tested** |
+| 3 | Reboot (device was cleanly shut down) | `simctl boot` → `bootstatus`: "Device already booted". `launchctl list` in the device shows `com.apple.SpringBoard` and `backboardd` running |
+| 4 | Home screen | ✅ `simctl io screenshot` at 23:29 shows the iOS home screen. Evidence: `docs/evidence/ios-simulator-home-2026-11-26.png` |
+| 5 | Simulator.app | `open -a Simulator` failed (name not found). `open /Applications/Xcode.app/Contents/Developer/Applications/Simulator.app` → process running ✅. Quit and shut down afterwards |
+| 6 | Erase / delete / extra downloads | Not done (needs PO approval) |
+Conclusion: the first boot's `Data Migration Failed` did not repeat. The simulator now reaches the home screen.
+
+### Concept D design prototype
+| # | Check | Command | Result |
+|---|---|---|---|
+| 1 | All interaction tests, **network blocked** | `sh design/tests/run.sh` | ✅ **329 PASS / 0 FAIL** (A·B·C 73 kept + D 256) |
+| 2 | First D run | same | ❌ 2 FAIL (location switch, save). Root cause: `data-view` on the preview frame was matched by the click handler. Fixed, then 329/329 |
+| 3 | Widths | 320×640, 390×844, 430×932, 800×600, 1280×800 + compact 420 | ✅ no horizontal overflow, no clipped key text, nav present (automated) |
+| 4 | Screenshots | `sh design/tests/run.sh shots` | ✅ 12 D screenshots + updated index, inspected visually |
+| 5 | Fonts offline | OFL check + cmap glyph check + `document.fonts.check` with network blocked | ✅ Pixelify Sans and Press Start 2P load locally. All French accents present (`→`, `⌂` missing in pixel fonts, so not used there) |
+| 6 | Mock data | tests | ✅ legs contiguous, total 34 min, recommended 00:07 = start − 5, 23:49 → 00:07 = 18 min |
+| 7 | Not tested | — | Manual check in a real desktop browser window, real phones, screen readers, Windows/Linux font rendering, real API data |
