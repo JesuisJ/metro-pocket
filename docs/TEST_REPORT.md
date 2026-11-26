@@ -105,3 +105,14 @@ Conclusion: the first boot's `Data Migration Failed` did not repeat. The simulat
 | 5 | Fonts offline | OFL check + cmap glyph check + `document.fonts.check` with network blocked | ✅ Pixelify Sans and Press Start 2P load locally. All French accents present (`→`, `⌂` missing in pixel fonts, so not used there) |
 | 6 | Mock data | tests | ✅ legs contiguous, total 34 min, recommended 00:07 = start − 5, 23:49 → 00:07 = 18 min |
 | 7 | Not tested | — | Manual check in a real desktop browser window, real phones, screen readers, Windows/Linux font rendering, real API data |
+
+## 2026-11-27 — TASK 005-B: final design fixes, push gate
+
+| # | Check | Command | Result |
+|---|---|---|---|
+| 1 | Full suite, network blocked | `sh design/tests/run.sh` | ✅ **343 PASS / 0 FAIL** (329 kept + 14 new) |
+| 2 | First run after changes | same | ❌ 1 FAIL. The test matched "Attrapable" inside the new rule sentence. Narrowed to the badge, then 343/343 |
+| 3 | New tests | — | separate margins (5 vs 2), catchStatus boundaries (5 ok / 4 tight / 3 = walk tight / 2 too late), IDLE shows Juste/Tight, READY Attrapable, rule text, +1 legend shown before midnight and hidden after, hardware EN "BY"/"END" and FR "AV", bottom nav inside viewport at 320/390/430 |
+| 4 | Regression found by screenshot | visual | 390 px bottom nav pushed off-screen (sticky broken by `overflow-x:auto`). Fixed and covered by test #3 |
+| 5 | Secret scan script | `sh scripts/secret-scan.sh` | ✅ CLEAN on the repo. **Negative control:** a planted fake `api_key` in a staged file → `FAILED`, exit 1. Removed → CLEAN |
+| 6 | Earlier false positive | — | `github.com/users/...` no longer matches (path check is now case-sensitive `/Users/`) |

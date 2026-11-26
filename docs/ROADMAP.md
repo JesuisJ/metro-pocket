@@ -25,7 +25,10 @@
 - [x] 디자인 3안 HTML 프로토타입 제작 및 검수 (#8, TASK 004, design/index.html)
 - [x] 디자인 방향 선택: Concept D — Retro Pocket (#10, PO)
 - [x] Concept D 프로토타입 제작 및 검수 (#24, 329 tests pass)
-- [ ] ⏳ Concept D 최종 승인 (Pending Review, PO). 승인 전에는 네이티브 구현을 시작하지 않음
+- [x] Concept D 최종 보완 및 **Approved** (2026-11-27, TASK 005-B, 343 tests pass)
+- [x] push 전 비밀정보 검사 스크립트 및 CLAUDE.md 규칙
+- [x] TASK 006 macOS MVP 계획 (docs/TASK006_MACOS_MVP_PLAN.md)
+- [ ] TASK 006: macOS 네이티브 MVP 구현 (#13, #11, #12)
 - [ ] macOS 네이티브 MVP 구현, 실행, 검수
 - [ ] iOS 구현 및 시뮬레이터 빌드/실행 시도
 - [ ] Git commit, 승인된 공개 push

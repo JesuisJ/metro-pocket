@@ -39,6 +39,12 @@ README.md는 한국어를 기본 언어로 유지한다. 기술 명칭, 프레�
 - 외부 요인으로 막힌 업무에는 `status: blocked` 라벨을 붙이고 Project 상태를 Blocked로 바꾼다. 차단 원인을 Issue에 적는다.
 - 라벨: `priority: P0/P1/P2`, `platform: macos/ios/android/linux/windows/shared`, `type: design/infra/docs/api/user-action`.
 
+## Push 전 비밀정보 검사 (필수)
+- 모든 push 전에 `sh scripts/secret-scan.sh`를 실행하고, 출력이 `SECRET SCAN: CLEAN`이고 종료 코드가 0인지 확인한 뒤에만 push한다.
+- 검사를 실행하지 않았거나, 결과를 확인하지 않았거나, `HIT`가 하나라도 나오면 **push를 중단**한다. 원인을 고치고 다시 검사한다. 오탐이면 근거를 보고서에 적는다.
+- 검사와 push를 확인 없이 한 명령으로 이어서 실행하지 않는다. 검사 결과를 본 다음 단계에서 push한다.
+- 검사 범위: 전체 Git 이력, staged 변경, 커밋된 이미지의 내장 텍스트, 커밋 작성자 이메일(noreply만 허용).
+
 ## 보고 형식 (한국어)
 - 완료한 작업 및 변경 파일
 - 실행한 명령/테스트와 실제 결과

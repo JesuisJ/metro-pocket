@@ -24,7 +24,7 @@ Métro Pocket은 파리와 일드프랑스(Île-de-France)의 실제 교통 데�
 | 마지막 귀가 가능 경로, 다음 교통편 탐색 | P0 | 개발 예정 |
 | 권장 출발 시각, 남은 시간, 몬스터 상태 변화 | P0 | 개발 예정 |
 | 실제 데이터 연결, 명시적인 DEMO 모드 | P0 | 개발 예정 |
-| 3개 화면: 초기 설정, 메인, 경로 상세 | P0 | 개발 예정 (디자인 프로토타입 완료) |
+| 3개 화면: 초기 설정, 메인, 경로 상세 | P0 | 개발 예정 (디자인 확정) |
 | 프랑스어 / 영어 전환 | P0 | 개발 예정 |
 | 캐릭터 반복 애니메이션, 대체 경로 | P1 | 개발 예정 |
 | 즐겨찾기, 알림, 커스터마이징 | P2 | 개발 예정 |
@@ -36,7 +36,7 @@ API를 쓸 수 없을 때는 데모 데이터를 실제 정보처럼 보여주�
 - 1990년대 초기 다마고치 감성, LCD 그린, 독자적인 단순 픽셀 몬스터. 기존 캐릭터와 로고는 복제하지 않습니다.
 - 임시 색상: Shell `#E5E3D7`, LCD `#B8C79B`, Secondary `#879E72`, Pixel secondary `#526B43`, Primary `#293C27`
 - 몬스터 상태: `IDLE`, `READY`, `RUN`, `DEADLINE_PASSED`, `MISSED`, `UNKNOWN`. 상태를 색상만으로 구분하지 않습니다.
-- **선택된 디자인: Concept D — Retro Pocket** (A·B·C 통합안). 최종 승인 상태: **Pending Review**.
+- **최종 디자인: Concept D — Retro Pocket** (A·B·C 통합안). 최종 승인 상태: **Approved (2026-11-27)**. 사양: [docs/DESIGN.md](docs/DESIGN.md)
   - 크림색 기기 안의 녹색 LCD에 Mochi, 말풍선, 픽셀 카운트다운을 두고, 아래 카드에 마지막 귀가 경로와 다음 교통편을 보여줍니다.
   - 모바일(하단 탭), 데스크톱(상단 탭, 2단), Compact Mode(미니 창), 128×64 하드웨어 참고안을 디자인했습니다.
   - 프로토타입: [design/concept-d.html](design/concept-d.html), 비교: [design/index.html](design/index.html), 검수: [design/DESIGN_REVIEW.md](design/DESIGN_REVIEW.md)
@@ -93,7 +93,9 @@ metro-pocket/
 - GitHub 저장소 공개, Issues 및 라벨 구성
 - Xcode 26.2 연결, iOS 26.3.1 시뮬레이터 런타임 설치 및 홈 화면 부팅 확인
 - GitHub Project 보드: [Métro Pocket Development](https://github.com/users/JesuisJ/projects/1)
-- 디자인 시안 A·B·C와 선택안 D HTML 프로토타입 (자동 테스트 329개 통과, 네트워크 차단 상태에서 실행, 최종 승인 대기)
+- 디자인 시안 A·B·C와 최종안 D HTML 프로토타입 (자동 테스트 343개 통과, 네트워크 차단 상태에서 실행, **Approved**)
+- push 전 비밀정보 자동 검사 스크립트 (`scripts/secret-scan.sh`)
+- 다음 단계: macOS 네이티브 MVP (Swift, SwiftUI, Mock 데이터) — 계획: [docs/TASK006_MACOS_MVP_PLAN.md](docs/TASK006_MACOS_MVP_PLAN.md)
 - 교통 API 문서 조사 (실제 요청은 아직 안 함)
 
 자세한 일정과 검증 증거: [docs/ROADMAP.md](docs/ROADMAP.md), [docs/TEST_REPORT.md](docs/TEST_REPORT.md)
