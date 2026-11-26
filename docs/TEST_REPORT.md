@@ -50,3 +50,26 @@ Conclusions:
 | 12 | Secret / PII scan (all history) | `git log --all -p` + grep for key/token/private-key patterns, personal mail domains, local paths, the global git email | ✅ 0 matches. Only identity: noreply address and the public GitHub handle |
 | 14 | Public repo | `gh repo create --public --push`, `gh repo view` | ✅ https://github.com/JesuisJ/metro-pocket, PUBLIC, main, license=mit, local HEAD == origin/main (293742c) |
 | 13 | PRIM API real request | — | ⏳ Not run (no API key) |
+
+## 2026-11-26 — TASK 003-B: Xcode / iOS simulator
+
+| # | Check | Command | Result |
+|---|---|---|---|
+| 1 | Xcode path / link | `xcode-select -p` | ✅ `/Applications/Xcode.app/Contents/Developer` (user moved Xcode and switched xcode-select) |
+| 2 | Version / license / first launch | `xcodebuild -version`, `-license check`, `-checkFirstLaunchStatus` | ✅ Xcode 26.2 (17C52), exit 0, exit 0 |
+| 3 | `.xip` installer | `mdfind -name Xcode_26.2_Universal.xip` | ⚠️ Not found anywhere (also not in Trash). Claude did not delete it |
+| 4 | iOS runtime download | `xcodebuild -downloadPlatform iOS -architectureVariant universal` | ✅ iOS 26.3.1 (23D8133) Universal, 9.7 GB, about 15 min (22:31–22:46), exit 0 |
+| 5 | Runtime / devices | `xcrun simctl runtime list`, `simctl list devices available` | ✅ Ready. iPhone 17 Pro, iPhone Air, iPad mini (A17 Pro) created automatically |
+| 6 | Boot iPhone 17 Pro | `simctl boot`, `simctl bootstatus -b`, `simctl io screenshot` | ⚠️ **Not verified.** The state became `Booted`, but `bootstatus` printed `Data Migration Failed`. After about 7.5 min the screen was still the Apple logo. Shut down afterwards |
+| 7 | Disk after install | `df -h /System/Volumes/Data` | 95 GiB free (90 % used) |
+
+## 2026-11-26 — TASK 004: design prototypes (HTML, design review only)
+
+| # | Check | Command | Result |
+|---|---|---|---|
+| 1 | Render 3 concepts × 3 screens, mobile 390×844 and desktop 1280×800 | `sh design/tests/run.sh shots` (headless Chrome, temp profile) | ✅ 19 screenshots in `design/screenshots/`, inspected visually |
+| 2 | JS errors on load | headless `--dump-dom` + stderr grep | ✅ none |
+| 3 | Interaction tests | `sh design/tests/run.sh` | ✅ **73 PASS / 0 FAIL** (after fixes; the first run had 3 FAIL, see DESIGN_REVIEW) |
+| 4 | Horizontal overflow at 390 px | scrollWidth check in the tests (27 combinations) | ✅ none |
+| 5 | Contrast | WCAG formula | Primary/LCD 6.6:1 ✅. Pixel Secondary/LCD 3.3:1 ❌ for body text (decoration only) |
+| 6 | Manual check in a real desktop browser window | — | ⏳ Left to the PO review (opened `design/index.html` in the default browser) |

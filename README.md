@@ -36,7 +36,9 @@ API를 쓸 수 없을 때는 데모 데이터를 실제 정보처럼 보여주�
 - 1990년대 초기 다마고치 감성, LCD 그린, 독자적인 단순 픽셀 몬스터. 기존 캐릭터와 로고는 복제하지 않습니다.
 - 임시 색상: Shell `#E5E3D7`, LCD `#B8C79B`, Secondary `#879E72`, Pixel secondary `#526B43`, Primary `#293C27`
 - 몬스터 상태: `IDLE`, `READY`, `RUN`, `DEADLINE_PASSED`, `MISSED`, `UNKNOWN`. 상태를 색상만으로 구분하지 않습니다.
-- 디자인 시안 3개를 만들 예정입니다: **Physical Device**, **Full LCD**, **Modern Retro**. 최종 선택은 사용자가 합니다. 시안은 아직 제작 전입니다.
+- 디자인 시안 3개(**Physical Tamagotchi**, **Full LCD**, **Modern Retro**)를 HTML 프로토타입으로 만들었습니다: [design/index.html](design/index.html). **최종 선택은 사용자 검수 대기 중**입니다.
+  - 검수 결과: [design/DESIGN_REVIEW.md](design/DESIGN_REVIEW.md)
+  - HTML 프로토타입은 디자인 검증용이며, 실제 앱은 네이티브로 구현합니다.
 
 자세한 내용: [docs/DESIGN.md](docs/DESIGN.md)
 
@@ -60,6 +62,7 @@ metro-pocket/
 │   ├── macos/  ios/  android/  linux/  windows/
 ├── shared/                   # 공통 자산과 명세 (예정, UI 코드는 공유하지 않음)
 │   ├── assets/  design-tokens/  translations/  api-contracts/  test-fixtures/
+├── design/                   # 디자인 시안 HTML 프로토타입, 스크린샷, 검수 문서 (작성됨)
 ├── docs/                     # 기획 및 기록 문서 (작성됨)
 │   ├── PRD.md  DESIGN.md  ARCHITECTURE.md  ROADMAP.md
 │   ├── AI_WORKFLOW.md  TEST_REPORT.md  API_RESEARCH.md
@@ -68,7 +71,7 @@ metro-pocket/
 └── LICENSE
 ```
 
-현재는 `docs/`, `CLAUDE.md`, `.env.example`, `LICENSE`만 있습니다.
+현재는 `design/`, `docs/`, `CLAUDE.md`, `.env.example`, `LICENSE`만 있습니다.
 
 ## 개발 진행 상황
 
@@ -84,7 +87,9 @@ metro-pocket/
 - 기획 문서
 - 개발 환경 조사
 - Swift Command Line Tools로 SwiftUI 빌드 가능 여부 시험 (앱 코드 아님)
-- GitHub 저장소 공개
+- GitHub 저장소 공개, Issues 및 라벨 구성
+- Xcode 26.2 연결, iOS 26.3.1 시뮬레이터 런타임 설치 (부팅 검증은 아직 실패)
+- 디자인 시안 3개 HTML 프로토타입 (자동 테스트 73개 통과, 최종 선택 대기)
 - 교통 API 문서 조사 (실제 요청은 아직 안 함)
 
 자세한 일정과 검증 증거: [docs/ROADMAP.md](docs/ROADMAP.md), [docs/TEST_REPORT.md](docs/TEST_REPORT.md)
@@ -115,7 +120,7 @@ cp .env.example .env
 
 ## 교통 데이터 출처
 
-사용할 데이터: [Île-de-France Mobilités PRIM](https://prim.iledefrance-mobilites.fr/) (Navitia journeys / places / departures, Prochains Passages). 조사 결과는 [docs/API_RESEARCH.md](docs/API_RESEARCH.md)에 있습니다. **실제 API 요청은 아직 하지 않았습니다.**
+사용할 데이터: [Île-de-France Mobilités PRIM](https://prim.iledefrance-mobilites.fr/) (Navitia journeys / places / departures, Prochains Passages). 조사 결과는 [docs/API_RESEARCH.md](docs/API_RESEARCH.md)에 있습니다. **실제 API 요청은 아직 하지 않았습니다.** PRIM 사이트 접속 문제로 API 키 발급이 보류되어 있습니다. 그동안 가상 데이터(DEMO)로 개발하며, 화면에 항상 DEMO로 표시합니다.
 
 교통 데이터 © Île-de-France Mobilités. 이 데이터는 IDFM 자체 라이선스(Licence Mobilités / API별 이용 약관)를 따릅니다. 정확한 출처 표기 문구는 아직 확인 중입니다.
 

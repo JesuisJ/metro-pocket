@@ -82,3 +82,23 @@ Claude Code: 파일 생성/수정, 실행, 테스트, Git 및 문서 관리.
 - 사용자 지시: README를 한국어로 바꾸고 11개 항목을 포함한다. AI 실험 프로젝트라는 점을 명시하고, 미구현 기능은 "개발 예정"으로 표시한다. CLAUDE.md에 규칙을 추가하고 commit 및 push한다
 - 변경 파일: README.md, CLAUDE.md (README 규칙 섹션), docs/AI_WORKFLOW.md
 - 검증: push 전에 전체 이력의 비밀정보와 개인정보를 다시 검사했다
+
+### 2026-11-26 / TASK 003-B & TASK 004 — 환경 마무리, GitHub 관리, 디자인 시안
+- 사용자 지시: Xcode/iOS 시뮬레이터 검증, GitHub Project/Issues 구성, PRIM 보류 및 Mock 설계, 문서 언어 규칙, 디자인 3안 HTML 프로토타입 제작. 앱 구현은 금지
+- AI 도구/모델: Claude Code 2.1.332, Claude Opus 5.5. 검증에는 로컬 Google Chrome headless를 사용(임시 프로필)
+- 결정:
+  - iOS 런타임은 Intel에서 실행되는 Universal 변형을 선택했다
+  - Issue 23개 생성. 실제 검증된 6개만 닫았다
+  - Mock/PRIM 공급자를 `TransitDataProvider` 인터페이스로 분리하고, `source` 필드로 DEMO를 강제 표시한다
+- 디자인:
+  - 공통 `core.js`(i18n, DEMO 시나리오, 몬스터 픽셀 생성기)와 시안별 HTML 3개, 비교용 `index.html`
+  - DEMO 시나리오는 자정을 넘는 귀가(00:07 권장, 00:12 막차)
+- 검수와 수정:
+  - 스크린샷을 직접 보고 버그 4건을 찾았다(합자로 인한 글자 깨짐, 노선 칩 글자색, 몬스터 배 패치, DEMO 칩 줄바꿈)
+  - 자동 테스트로 추가 결함 3건을 찾았다(그중 1건은 앞의 수정이 만든 회귀)
+  - 수정 후 73/73 통과
+- 실패/보류:
+  - 시뮬레이터 부팅 미검증(Data Migration Failed)
+  - GitHub Project 생성은 `project` 권한이 필요해서 대기
+  - Xcode `.xip`이 사라진 상태로 발견됐다(Claude가 삭제하지 않음)
+- 배운 AI 활용 기술: AI가 만든 UI는 스크린샷을 직접 보고 검수하고, 자동 상호작용 테스트로 회귀를 잡는다. 한 가지 수정(줄바꿈 금지)이 다른 화면을 깨뜨릴 수 있다
