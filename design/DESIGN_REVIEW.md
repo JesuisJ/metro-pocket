@@ -1,6 +1,6 @@
 # Métro Pocket — 디자인 시안 검수 (TASK 004)
 
-작성일: 2026-11-26. **PO 결정 (TASK 005): Concept D — Retro Pocket 선택. 최종 승인 상태: Pending Review.** A·B·C는 비교용으로 보존한다.
+작성일: 2026-11-26. **PO 결정: Concept D — Retro Pocket. 최종 승인 상태: Approved (2026-11-27, TASK 005-B).** A·B·C는 비교용으로 보존한다.
 
 이 HTML 프로토타입은 디자인 검증용이다. 최종 앱은 5개 플랫폼에서 각각 네이티브로 구현한다.
 모든 교통 정보는 **DEMO(가상 데이터)** 이다. 역 이름은 실제 지명이지만 시각, 운행, 막차 정보는 지어낸 값이다.
@@ -256,3 +256,24 @@
 - `concept-d-desktop.png` (1280×800), `concept-d-desktop-800.png`, `concept-d-desktop-route.png`
 - `concept-d-compact.png`, `concept-d-hardware.png`, `concept-d-character-states.png` (6개 상태 × 2프레임)
 - `concept-d-mobile-320-en-deadline.png`, `concept-d-mobile-430-missed.png`, `concept-d-mobile-unknown.png`
+
+
+---
+
+# TASK 005-B 최종 보완 (2026-11-27) → Approved
+- **탑승 가능 판단에 별도 여유를 둠:**
+  - 다음 열차 배지는 "여유 = 열차까지 남은 분 − 역까지 도보 분"으로 판단한다
+  - 여유 2분 이상: Attrapable/Catchable
+  - 0~1분: Juste/Tight (도보 시간과 열차 시간이 같은 경우 포함)
+  - 0분 미만: Trop tard/Too late
+  - 이 2분 여유는 권장 출발용 5분 여유와 따로 정의한다(`CATCH_MARGIN`과 `MARGIN`)
+  - 카드에 규칙 설명 한 줄을 붙였다. "Juste" 배지는 점선 테두리로 구분한다(색에만 의존하지 않음)
+  - 이전 버전에서는 IDLE 시나리오의 "3분 후 열차 / 도보 3분"이 Attrapable로 표시되었다 → 이제 **Juste**로 표시한다
+- **`+1` 설명:** 홈의 마지막 경로 카드에 "+1 = le lendemain (après minuit) / next day (after midnight)"를 추가했다. 경로 화면 설명과 툴팁은 그대로 유지한다.
+- **하드웨어 참고안 EN 수정:** EN 모드의 "AV"를 "BY"로, "FIN"을 "END"로 바꿨다(FR은 AV / FIN 유지).
+- **보완 중 발견하고 고친 문제:**
+  - 문구가 늘어 390px에서 하단 탭이 화면 밖으로 밀렸다. 원인은 미리보기 틀의 `overflow-x: auto`가 sticky 고정을 깨뜨린 것 → 넓은 데스크톱 미리보기에만 적용하도록 수정
+  - 하단 탭이 실제 화면 안에 보이는지 검사하는 테스트를 추가했다(320 / 390 / 430)
+- **테스트:** `sh design/tests/run.sh` → **343 PASS / 0 FAIL** (기존 329 + 추가 14, 네트워크 차단 상태)
+  - 첫 실행 1 FAIL: 테스트가 규칙 설명 문구 안의 "Attrapable" 단어를 잡은 것 → 배지 글자만 검사하도록 수정
+- 디자인, 색상, 배치, LCD, Mochi, Compact, 하드웨어 참고안은 그대로 유지했다.

@@ -30,7 +30,9 @@
       d_UNKNOWN: 'Données manquantes : aucune heure n’est affichée.',
       lastRide: 'Dernier trajet', here: 'Position actuelle', home: 'Maison',
       routeStart: 'Départ du trajet', lastBoard: 'Dernier {l}', arrival: 'Arrivée', seeRoute: 'Voir le trajet',
-      nextTitle: 'Prochain passage', walkTo: 'Marche {n} min jusqu’à la station', catchOk: 'Attrapable', catchNo: 'Trop juste',
+      nextTitle: 'Prochain passage', walkTo: 'Marche {n} min jusqu’à la station', catchOk: 'Attrapable', catchTight: 'Juste', catchNo: 'Trop tard',
+      catchRule: 'Attrapable = marche + {m} min de marge.', plusOne: '+1 = le lendemain (après minuit).',
+      hwBy: 'AV', hwEnd: 'FIN',
       then: 'Ensuite', simPos: 'Position du train simulée · DEMO', serviceEnded: 'Service terminé (DEMO)', noData: 'Données indisponibles',
       inMin: 'dans {n} min', min: 'min', dir: 'direction', stops: 'arrêts', stop1: 'arrêt',
       summary: 'Résumé', duration: 'Durée', transfers: '1 correspondance', walking: 'Marche', nextDay: 'Les heures marquées +1 sont après minuit (le lendemain).',
@@ -55,7 +57,9 @@
       d_UNKNOWN: 'Data missing: no time is shown.',
       lastRide: 'Last ride home', here: 'Current location', home: 'Home',
       routeStart: 'Route starts', lastBoard: 'Last {l}', arrival: 'Arrival', seeRoute: 'See route',
-      nextTitle: 'Next departure', walkTo: '{n}-min walk to the station', catchOk: 'Catchable', catchNo: 'Too tight',
+      nextTitle: 'Next departure', walkTo: '{n}-min walk to the station', catchOk: 'Catchable', catchTight: 'Tight', catchNo: 'Too late',
+      catchRule: 'Catchable = walk + {m}-min margin.', plusOne: '+1 = next day (after midnight).',
+      hwBy: 'BY', hwEnd: 'END',
       then: 'Then', simPos: 'Simulated train position · DEMO', serviceEnded: 'Service ended (DEMO)', noData: 'Data unavailable',
       inMin: 'in {n} min', min: 'min', dir: 'towards', stops: 'stops', stop1: 'stop',
       summary: 'Summary', duration: 'Duration', transfers: '1 transfer', walking: 'Walking', nextDay: 'Times marked +1 are after midnight (next day).',
@@ -74,7 +78,8 @@
 
   // ── MOCK scenario. Minutes from service-day midnight; ≥1440 means after midnight. ──
   const NOW = { IDLE: 1410, READY: 1429, RUN: 1441, DEADLINE_PASSED: 1449, MISSED: 1457, UNKNOWN: null };
-  const MARGIN = 5;
+  const MARGIN = 5;        // safety margin for the recommended departure (home screen countdown)
+  const CATCH_MARGIN = 2;  // separate margin for 'can I catch the next train?' (walk to station + this)
   const LEGS = [
     { kind: 'walk', from: 'here', to: 'Place d’Italie', dep: 1452, arr: 1455, dist: '220 m' },
     { kind: 'metro', line: 'M6', dir: 'Nation', from: 'Place d’Italie', to: 'Nation', dep: 1455, arr: 1470, stops: 9 },
@@ -99,10 +104,17 @@
     if (rem <= 30) return 'READY';
     return 'IDLE';
   }
+  // ok: arrive at the platform with ≥ CATCH_MARGIN min to spare; tight: 0..CATCH_MARGIN-1 spare; no: cannot reach in time.
+  function catchStatus(inMin, walk = WALK_TO_STATION) {
+    const spare = inMin - walk;
+    if (spare < 0) return 'no';
+    if (spare < CATCH_MARGIN) return 'tight';
+    return 'ok';
+  }
   function model() {
     const now = NOW[S.state];
     const known = now != null, state = deriveState(now), available = known && state !== 'MISSED';
-    const next = available ? M6_DEPS.filter((x) => x > now).slice(0, 2).map((x) => ({ t: x, inMin: x - now, catchable: x - now >= WALK_TO_STATION, last: x === LAST_BOARD })) : [];
+    const next = available ? M6_DEPS.filter((x) => x > now).slice(0, 2).map((x) => ({ t: x, inMin: x - now, catch: catchStatus(x - now), last: x === LAST_BOARD })) : [];
     return { now, known, state, available, rem: known ? REC - now : null, next };
   }
   // Time label; adds a "+1" day tag when the time is after midnight and "now" is still before midnight.
@@ -176,6 +188,7 @@
         <div><dt>${t('routeStart')}</dt><dd>${T(ROUTE_DEP, m.now)}</dd></div>
         <div><dt>${t('lastBoard', { l: 'M6' })}</dt><dd>${T(LAST_BOARD, m.now)}</dd></div>
         <div><dt>${t('arrival')}</dt><dd>${T(ARR, m.now)}</dd></div></dl>` : `<p class="muted">${t('noData')}</p>`}
+      ${m.known && m.now < 1440 ? `<p class="sim plus1">${t('plusOne')}</p>` : ''}
       <button type="button" class="btn" data-go="route">${t('seeRoute')}</button>
     </section>`;
   }
@@ -186,10 +199,11 @@
     else {
       const n = m.next[0], n2 = m.next[1];
       body = `<div class="next-main"><span class="next-min">${t('inMin', { n: n.inMin })}</span>
-          <span class="badge ${n.catchable ? 'ok' : 'no'}">${n.catchable ? t('catchOk') : t('catchNo')}</span></div>
+          <span class="badge ${n.catch}" data-catch="${n.catch}">${t({ ok: 'catchOk', tight: 'catchTight', no: 'catchNo' }[n.catch])}</span></div>
         <p class="walk">${ico('walk')}<span>${t('walkTo', { n: WALK_TO_STATION })}</span></p>
         ${track(n.inMin)}
-        ${n2 ? `<p class="muted">${t('then')} ${T(n2.t, m.now)} (${t('inMin', { n: n2.inMin })})</p>` : ''}`;
+        ${n2 ? `<p class="muted">${t('then')} ${T(n2.t, m.now)} (${t('inMin', { n: n2.inMin })})</p>` : ''}
+        <p class="sim">${t('catchRule', { m: CATCH_MARGIN })}</p>`;
     }
     return `<section class="card next">
       <h2 class="card-title">${t('nextTitle')}</h2>
@@ -289,8 +303,8 @@
       <div class="hw-scale"><div class="hw-screen" role="img" aria-label="128×64">
         <div class="hw-l">${mochi(m.state, 52)}<span>${short}</span></div>
         <div class="hw-r"><span class="hw-big">${cd.big}${cd.unit ? "'" : ''}</span>
-          <span>${m.known && m.state !== 'MISSED' ? 'AV ' + hm(REC) : '-- --'}</span>
-          <span>${n ? 'M6 ' + n.inMin + "'" : (m.known ? 'FIN' : '???')}</span><span class="hw-demo">DEMO</span></div>
+          <span>${m.known && m.state !== 'MISSED' ? t('hwBy') + ' ' + hm(REC) : '-- --'}</span>
+          <span>${n ? 'M6 ' + n.inMin + "'" : (m.known ? t('hwEnd') : '???')}</span><span class="hw-demo">DEMO</span></div>
       </div></div>
       <div class="hw-btns"><i></i><i></i><i></i></div><div class="hw-lbl"><span>A</span><span>B</span><span>C</span></div>
     </div><p class="caption">${t('hwCaption')}</p></div>`;
@@ -356,6 +370,6 @@
   });
   if (S.embed) document.documentElement.classList.add('embed');
   // Exposed for automated tests only.
-  window.MPD = { S, set, model, deriveState, LEGS, REC, ROUTE_DEP, ARR, LAST_BOARD, NOW, hm, STATES };
+  window.MPD = { S, set, model, deriveState, catchStatus, CATCH_MARGIN, MARGIN, LEGS, REC, ROUTE_DEP, ARR, LAST_BOARD, NOW, hm, STATES };
   render();
 })();

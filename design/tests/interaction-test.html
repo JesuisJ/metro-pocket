@@ -108,6 +108,38 @@ const click = (d, sel) => { const e = d.querySelector(sel); if (!e) return false
     else ok(`D top tabs present ${id}`, getComputedStyle(d.querySelector('.tabs-top')).display !== 'none');
     f.remove();
   }
+  // TASK 005-B additions
+  f = await D('screen=home&state=READY'); d = f.contentDocument; W = f.contentWindow.MPD;
+  ok('D margins are separate: recommended 5, catch 2', W.MARGIN === 5 && W.CATCH_MARGIN === 2);
+  ok('D catchStatus: 5 min ok, 4 tight, 3 (= walk) tight, 2 no', W.catchStatus(5) === 'ok' && W.catchStatus(4) === 'tight' && W.catchStatus(3) === 'tight' && W.catchStatus(2) === 'no');
+  ok('D READY next train 5 min = Attrapable', d.querySelector('[data-catch]').dataset.catch === 'ok' && /Attrapable/.test(d.querySelector('[data-catch]').textContent));
+  ok('D catch rule explained (2 min)', /marche \+ 2 min de marge/.test(txt(d)));
+  ok('D +1 legend on home before midnight', /\+1 = le lendemain/.test(txt(d)));
+  f.remove();
+  f = await D('screen=home&state=IDLE'); d = f.contentDocument;
+  ok('D IDLE next train 3 min = walk 3 -> Juste, not Attrapable', d.querySelector('[data-catch]').dataset.catch === 'tight' && /Juste/.test(d.querySelector('[data-catch]').textContent) && !/Attrapable/.test(d.querySelector('[data-catch]').textContent));
+  f.remove();
+  f = await D('screen=home&state=IDLE&lang=en'); d = f.contentDocument;
+  ok('D IDLE EN -> Tight', /Tight/.test(d.querySelector('[data-catch]').textContent) && /\+1 = next day/.test(txt(d)));
+  f.remove();
+  f = await D('screen=home&state=RUN'); d = f.contentDocument;
+  ok('D no +1 legend after midnight', !/\+1 = le lendemain/.test(txt(d)));
+  f.remove();
+  f = await D('view=hw&state=READY&lang=en'); d = f.contentDocument;
+  ok('D hardware EN uses BY, not AV', /BY 00:07/.test(txt(d)) && !/\bAV\b/.test(txt(d)));
+  f.remove();
+  f = await D('view=hw&state=READY&lang=fr'); d = f.contentDocument;
+  ok('D hardware FR uses AV', /AV 00:07/.test(txt(d)));
+  f.remove();
+  f = await D('view=hw&state=MISSED&lang=en'); d = f.contentDocument;
+  ok('D hardware EN MISSED shows END not FIN', /END/.test(txt(d)) && !/FIN/.test(txt(d)));
+  f.remove();
+  for (const [w, h] of [[320, 640], [390, 844], [430, 932]]) {
+    f = await D('screen=home&state=READY', w, h); d = f.contentDocument;
+    const r = d.querySelector('.tabs-bottom').getBoundingClientRect();
+    ok(`D bottom nav visible in viewport ${w}x${h}`, r.height > 40 && r.bottom <= h + 1 && r.top >= 0);
+    f.remove();
+  }
   f = await D('view=compact&state=MISSED', 420, 600); d = f.contentDocument; ok('D compact MISSED no overflow + DEMO', d.documentElement.scrollWidth <= 420 && /DEMO/.test(txt(d))); f.remove();
   document.title = 'DONE';
   const pre = document.createElement('pre'); pre.id = 'out'; pre.textContent = res.join('\n'); document.body.appendChild(pre);
