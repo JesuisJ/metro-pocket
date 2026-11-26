@@ -23,8 +23,21 @@ docs/PRD.md, DESIGN.md, ARCHITECTURE.md, ROADMAP.md, AI_WORKFLOW.md를 읽는다
 같은 오류가 반복되면 접근법을 바꾸고 차단 요소를 보고한다. 토큰 소모 자체보다 대안 제작, 검증, 리뷰에 적극적으로 사용한다.
 첫 macOS 앱 검수 후 나머지 플랫폼에 확장한다. 독립 작업 병렬화는 충돌 방지 계획이 있을 때만 한다.
 
+## 문서 언어 규칙
+- README.md, 기획 및 설계 문서, GitHub Issues, AI 작업 보고: 한국어
+- 코드, 변수명, 기술 명칭: 영어
+- Commit 메시지: 영어
+- 실제 앱 UI: 프랑스어 및 영어
+
 ## README 규칙
 README.md는 한국어를 기본 언어로 유지한다. 기술 명칭, 프레임워크 이름, 명령어는 영어 원문을 유지한다. 구현되지 않은 기능은 "개발 예정"으로 표시하고, 실제로 검증하지 않은 기능을 완료로 쓰지 않는다. 데이터 출처와 라이선스 섹션은 항상 유지한다.
+
+## GitHub Issue 및 Project 관리
+- 저장소: JesuisJ/metro-pocket. Project: "Métro Pocket Development".
+- 업무를 시작할 때 해당 Issue를 찾는다 (없으면 중복 확인 후 생성). Project 상태를 In Progress로 바꾼다.
+- 업무를 마치면 실제 검증 증거(TEST_REPORT 항목, commit)를 댓글로 남긴다. Issue를 닫고 Project 상태를 Done으로 바꾼다. 검증하지 않은 업무는 Done으로 처리하지 않는다.
+- 외부 요인으로 막힌 업무에는 `status: blocked` 라벨을 붙이고 Project 상태를 Blocked로 바꾼다. 차단 원인을 Issue에 적는다.
+- 라벨: `priority: P0/P1/P2`, `platform: macos/ios/android/linux/windows/shared`, `type: design/infra/docs/api/user-action`.
 
 ## 보고 형식 (한국어)
 - 완료한 작업 및 변경 파일

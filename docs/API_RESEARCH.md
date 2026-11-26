@@ -9,6 +9,14 @@
 
 > prim.iledefrance-mobilites.fr는 자동 페이지 읽기 요청에 **HTTP 403**을 돌려주었다. 그래서 PRIM 페이지 내용은 검색 엔진 요약과 다른 공식 출처(doc.navitia.io, transport.data.gouv.fr)로 확인했다. 브라우저 식별값을 바꿔 차단을 우회하는 방법은 쓰지 않았다.
 
+## 0. 현재 차단 상태 (2026-11-26)
+- **PRIM API 키 발급 보류.** 사용자 확인 결과, PRIM 사이트가 계속 새로고침되어 사용할 수 없다.
+  - Chrome, Safari, 시크릿 모드, 쿠키 삭제를 모두 시도했지만 해결되지 않았다.
+  - 기술 지원 문의와 키 발급은 나중에 진행한다. 지금은 PRIM 사이트에 대한 추가 조사, 문의, 인증 시도를 하지 않는다.
+- 그동안 **Mock 데이터로 개발한다** (ARCHITECTURE.md "데이터 공급자 분리" 참고). Mock 데이터는 화면에 항상 DEMO로 표시한다.
+- 실제 API 연결은 **미완료**다. 키 없이 연동 완료로 기록하지 않는다.
+- GitHub Issue: #21 (키 발급), #22 (실제 연결), #23 (출처 표기 문구). 모두 `status: blocked`.
+
 ## 1. API 키 발급
 - 🔎 PRIM 포털에서 계정을 만들고 로그인한 뒤, "Mes jetons d'authentification"(내 인증 토큰) 메뉴의 API 탭에서 키를 생성한다.
 - ✅ transport.data.gouv.fr: API를 쓰려면 "PRIM 포털 계정이 있어야 하고 로그인되어 있어야 한다"고 안내한다.

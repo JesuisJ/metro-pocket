@@ -41,6 +41,22 @@ docs/ 및 .github/workflows/, 루트 CLAUDE.md, README.md, .gitignore, .env.exam
 Native UI → 도메인 로직 → 교통 데이터 어댑터 → API 또는 명시적 데모 데이터.
 로컬 설정 저장과 OS 위치 서비스는 플랫폼별 구현. 초기에는 별도 서버 없음. 공개 배포 시 키 보호를 위한 프록시 검토.
 
+## 데이터 공급자 분리 (Mock ↔ 실제 API)
+PRIM 키 발급이 보류되어 Mock 데이터로 먼저 개발한다. 나중에 UI를 다시 쓰지 않고 실제 API로 바꿀 수 있게 다음처럼 설계한다.
+- 각 플랫폼은 같은 이름의 인터페이스를 둔다: `TransitDataProvider`
+  - `searchPlaces(query)`, `nearbyStops(coord)`, `journeys(from, to, datetime, represents)`, `departures(stopId)`
+- 구현체는 두 가지다.
+  - `MockTransitDataProvider`: `shared/test-fixtures/`의 JSON을 읽는다. 네트워크를 쓰지 않는다.
+  - `PrimTransitDataProvider`: Navitia와 PRIM을 호출한다. 키가 있을 때만 활성화된다.
+- 모든 응답(Journey, HomeStatus)에 `source` 필드(`demo` | `prim`)와 `fetchedAt`을 넣는다.
+  - UI는 `source == demo`이면 **항상 DEMO 배지**를 보여준다. 배지를 숨기는 설정은 만들지 않는다.
+- 선택 규칙:
+  - `.env`의 `METRO_POCKET_DEMO=1`이거나 `PRIM_API_KEY`가 비어 있으면 → Mock
+  - 그렇지 않으면 → PRIM
+  - PRIM 호출이 실패해도 Mock으로 몰래 전환하지 않는다. 오류나 오래된 데이터 상태를 그대로 보여준다.
+- 도메인 로직(막차 계산, 몬스터 상태)은 공급자와 상관없이 같은 코드 경로로 동작한다. Mock fixture로 테스트한다.
+- Mock 데이터의 역명과 노선명은 실제 파리 지명을 쓸 수 있다. 다만 시각과 운행 정보는 가상이며, 화면에 DEMO 표시로 실제 정보와 구분한다.
+
 ## 공통 데이터 계약 (초안)
 Journey: 출발/목적지, 출발/도착 ISO 8601 시각, 구간 목록, 데이터 출처, 갱신 시각, 예정/실시간 여부.
 Leg: 교통수단, 노선, 방향, 승하차 지점, 출발/도착 시각.

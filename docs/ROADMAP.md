@@ -13,10 +13,15 @@
 - [x] 환경 검사, Git 저장소 초기화, gh 설치, 첫 로컬 commit (TASK 002)
 - [x] GitHub 로그인 (사용자), noreply 작성자, MIT 라이선스, 공개 저장소 생성/첫 push (TASK 003)
 - [x] Xcode 26.2 설치 (사용자, ~/Downloads 위치)
-- [ ] Xcode를 /Applications로 이동, `xcode-select` 전환 (관리자 권한, 승인 필요), iOS 시뮬레이터 런타임 다운로드 (승인 필요)
+- [x] Xcode를 /Applications로 이동, `xcode-select` 전환 (사용자, TASK 003-B에서 검증)
+- [ ] iOS 시뮬레이터 런타임 설치 및 부팅 검증 (#7)
+- [x] GitHub Issues 및 라벨 생성 (TASK 003-B)
+- [ ] GitHub Project 생성 (`project` 권한 필요)
 - [x] 공식 API 조사 (docs/API_RESEARCH.md, TASK 003)
-- [ ] PRIM 키 발급 (사용자), 첫 실제 요청 검증
-- [ ] 디자인 3안 제작 및 사용자 선택
+- [ ] ⛔ PRIM 키 발급 (#21, Blocked: PRIM 사이트가 계속 새로고침됨, 나중에 진행)
+- [ ] ⛔ 첫 실제 API 요청 검증 (#22, Blocked)
+- [ ] Mock 데이터 공급자 구조로 개발 (#9)
+- [ ] 디자인 3안 제작 (#8, TASK 004) 및 사용자 선택 (#10)
 - [ ] macOS 네이티브 MVP 구현, 실행, 검수
 - [ ] iOS 구현 및 시뮬레이터 빌드/실행 시도
 - [ ] Git commit, 승인된 공개 push
