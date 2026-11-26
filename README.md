@@ -40,6 +40,7 @@ Shared folders contain assets, specs and test data only. No UI code is shared be
 - [Roadmap](docs/ROADMAP.md)
 - [AI workflow log](docs/AI_WORKFLOW.md)
 - [Test report](docs/TEST_REPORT.md)
+- [Transit API research](docs/API_RESEARCH.md)
 
 ## Configuration
 
@@ -51,8 +52,10 @@ This is an AI-delegation exercise. A human Product Owner makes product decisions
 
 ## Data sources
 
-Planned: [Île-de-France Mobilités PRIM](https://prim.iledefrance-mobilites.fr/) (Navitia, Prochains Passages). Terms of use and attribution will be checked and added before real data is used.
+Planned: [Île-de-France Mobilités PRIM](https://prim.iledefrance-mobilites.fr/) (Navitia journeys / places / departures, Prochains Passages). See [docs/API_RESEARCH.md](docs/API_RESEARCH.md). No real API request has been made yet.
+
+Transit data © Île-de-France Mobilités, provided under its own licence (Licence Mobilités / per-API terms). The attribution wording is still to be confirmed.
 
 ## License
 
-Not chosen yet.
+Code and documentation: [MIT](LICENSE). The MIT licence does **not** cover third-party transit data.

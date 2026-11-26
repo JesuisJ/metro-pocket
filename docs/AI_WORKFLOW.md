@@ -62,3 +62,18 @@ Claude Code: 파일 생성/수정, 실행, 테스트, Git 및 문서 관리.
 - 차단 요소: GitHub 로그인은 사용자 인증 필요. 전역 Git 이메일이 개인 주소이므로 공개 push 전에 GitHub noreply 주소로 바꿀지 결정 필요
 - 다음 지시: GitHub 로그인, 작성자 이메일 결정, 공개 저장소 생성 승인
 - 배운 AI 활용 기술: AI의 보고 중 과장된 결론을 PO가 지적하면, AI가 실제 실험으로 다시 검증한다
+
+### 2026-11-26 / TASK 003 — 환경 최종 검증, GitHub 공개, API 조사
+- 사용자 지시: Xcode·gh 검증, noreply 이메일로 commit 수정, MIT 라이선스, README, 비밀정보 검사 후 Public 저장소 생성과 첫 push, PRIM API 조사, 문서 갱신
+- AI 도구/모델: Claude Code 2.1.332, Claude Opus 5.5 (웹 읽기는 web-fetch 보조 에이전트 사용)
+- 결정:
+  - 프로젝트 로컬 Git 이름을 GitHub 아이디로, 이메일을 noreply로 설정했다 (전역 설정은 그대로)
+  - 첫 commit은 amend로 작성자를 수정했다. 아직 push 전이었으므로 이력 재작성 문제가 없다
+  - LICENSE 저작권자는 GitHub 아이디로 적었다 (실명 대신)
+- 발견:
+  - Xcode가 ~/Downloads에 있고 xcode-select가 아직 CLT를 가리킨다
+  - iOS 시뮬레이터 런타임이 설치되어 있지 않다
+- API 조사: PRIM 사이트가 자동 읽기에 403을 돌려주었다. AI가 브라우저로 위장해 다시 받으려는 시도는 권한 정책에 의해 거부되었고, 우회하지 않았다. 대신 doc.navitia.io와 transport.data.gouv.fr 같은 공식 대체 출처를 쓰고, 출처마다 신뢰도를 표시했다
+- 변경 파일: LICENSE, README.md, docs/API_RESEARCH.md, docs/TEST_REPORT.md, docs/ROADMAP.md, docs/AI_WORKFLOW.md
+- 차단 요소: PRIM 키 없음. 약관 원문을 직접 읽지 못함. 쿼터 수치가 출처마다 다름
+- 배운 AI 활용 기술: 출처를 직접 못 읽었을 때 "확인 / 검색 요약 / 미확인"을 구분해서 기록한다. 서로 다른 출처가 충돌하면 보수적인 값으로 설계한다

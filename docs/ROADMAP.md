@@ -11,9 +11,11 @@
 
 ## 11/27 금 09:00–13:00 — 첫 구현 (4h)
 - [x] 환경 검사, Git 저장소 초기화, gh 설치, 첫 로컬 commit (TASK 002)
-- [ ] GitHub 로그인 (사용자 인증 필요), 공개 저장소 생성/첫 push (사용자 승인 대기)
-- [ ] Xcode 설치 (사용자 진행 예정)
-- [ ] 공식 API 조사 및 실제 요청 검증 (키 필요 시 발급 안내)
+- [x] GitHub 로그인 (사용자), noreply 작성자, MIT 라이선스, 공개 저장소 생성/첫 push (TASK 003)
+- [x] Xcode 26.2 설치 (사용자, ~/Downloads 위치)
+- [ ] Xcode를 /Applications로 이동, `xcode-select` 전환 (관리자 권한, 승인 필요), iOS 시뮬레이터 런타임 다운로드 (승인 필요)
+- [x] 공식 API 조사 (docs/API_RESEARCH.md, TASK 003)
+- [ ] PRIM 키 발급 (사용자), 첫 실제 요청 검증
 - [ ] 디자인 3안 제작 및 사용자 선택
 - [ ] macOS 네이티브 MVP 구현, 실행, 검수
 - [ ] iOS 구현 및 시뮬레이터 빌드/실행 시도
