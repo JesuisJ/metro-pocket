@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concept A — Physical Tamagotchi · Métro Pocket</title>
+<link rel="stylesheet" href="assets/tokens.css">
+<style>
+  body { background: #D6D3C4; min-height: 100vh; font-family: var(--font-pixel); color: var(--px-1); }
+  .stage { min-height: calc(100vh - 44px); display: grid; place-items: center; padding: 24px 16px 32px; }
+  .embed .stage { min-height: 100vh; }
+
+  /* Device shell (egg) */
+  .device {
+    --w: 320px;
+    width: var(--w); aspect-ratio: 320 / 440; position: relative;
+    background: var(--shell);
+    border: 3px solid var(--shell-dark);
+    border-radius: 50% 50% 47% 47% / 40% 40% 60% 60%;
+    display: flex; flex-direction: column; align-items: center;
+    padding-top: 58px;
+  }
+  @media (min-width: 900px) { .device { --w: 400px; padding-top: 74px; } }
+  .loop { position: absolute; top: -26px; left: 50%; width: 34px; height: 34px; margin-left: -17px; border: 6px solid var(--shell-dark); border-radius: 50%; }
+  .brand { font-size: 13px; letter-spacing: 2px; color: var(--shell-ink); margin: 0 0 10px; font-weight: 600; }
+  .sticker { position: absolute; top: 18%; right: 9%; transform: rotate(12deg); background: var(--alert); color: #FFF; font-size: 11px; padding: 2px 6px; border-radius: 3px; letter-spacing: 1px; }
+
+  .bezel { background: #6F6C5D; padding: 10px; border-radius: 14px; width: 78%; }
+  .lcd {
+    background: var(--lcd); border-radius: 4px; aspect-ratio: 236 / 200; overflow: hidden;
+    display: flex; flex-direction: column; padding: 6px 8px; font-size: 12px; line-height: 1.3;
+    --m-f: var(--lcd); --m-s: var(--lcd-2);
+  }
+  @media (min-width: 900px) { .lcd { font-size: 14px; padding: 8px 10px; } }
+
+  .bar { display: flex; align-items: center; gap: 6px; border-bottom: 2px solid var(--px-1); padding-bottom: 3px; margin-bottom: 4px; }
+  .ico { width: 16px; height: 16px; display: block; opacity: .35; }
+  .ico.on { opacity: 1; }
+  .ico rect { fill: var(--px-1); }
+  .bar .clock { margin-left: auto; font-family: var(--font-digit); font-size: 8px; }
+  .demo { background: var(--px-1); color: var(--lcd); padding: 0 4px; font-size: 10px; letter-spacing: 1px; }
+
+  .home { display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; align-items: center; flex: 1; }
+  .home .lab { font-size: .82em; text-transform: uppercase; letter-spacing: .5px; }
+  .big { font-family: var(--font-digit); font-size: 1.9em; line-height: 1.1; }
+  .big small { font-family: var(--font-pixel); font-size: .45em; margin-left: 2px; }
+  .msg { grid-column: 1 / -1; background: var(--px-1); color: var(--lcd); text-align: center; padding: 1px 4px; font-weight: 600; }
+  .sub { grid-column: 1 / -1; font-size: .86em; }
+  .route ol { list-style: none; margin: 0; padding: 0; font-size: .92em; }
+  .route li { display: flex; gap: 6px; border-bottom: 1px dotted var(--px-2); padding: 1px 0; }
+  .route li b { font-family: var(--font-digit); font-size: .6em; padding-top: 3px; min-width: 4.3em; font-weight: 400; }
+  .route .hd { display: flex; justify-content: space-between; font-size: .85em; margin-bottom: 2px; }
+  .set ul { list-style: none; margin: 0; padding: 0; }
+  .set li { display: flex; gap: 6px; padding: 2px 0; }
+  .set li.sel::before { content: '▶'; } .set li:not(.sel)::before { content: '▶'; visibility: hidden; }
+  .set .hint { font-size: .78em; margin-top: 4px; border-top: 1px dotted var(--px-2); padding-top: 3px; }
+  .inv { background: var(--px-1); color: var(--lcd); padding: 0 3px; }
+  .strike { text-decoration: line-through; }
+
+  .btns { display: flex; gap: 22px; margin-top: 22px; align-items: flex-start; }
+  .btns button {
+    width: 46px; height: 46px; border-radius: 50%; border: 3px solid var(--px-1);
+    background: var(--px-2); cursor: pointer; display: block;
+  }
+  .btns button:active { background: var(--px-1); }
+  .btns button:focus-visible { outline: 3px solid var(--alert); outline-offset: 3px; }
+  .btns span { font-family: var(--font-body); display: block; text-align: center; font-size: 12px; color: var(--shell-ink); margin-top: 4px; }
+  .btns div:nth-child(2) { margin-top: 10px; }
+  .kbd { font-family: var(--font-body); font-size: 12px; color: var(--shell-ink); margin-top: 14px; text-align: center; }
+  .embed .kbd { display: none; }
+</style>
+</head>
+<body>
+<div id="mp-toolbar"></div>
+<main class="stage" id="app"></main>
+<script src="assets/core.js"></script>
+<script>
+  const ICON = {
+    home: ['...#...', '..###..', '.#####.', '#######', '.#...#.', '.#.#.#.', '.#####.'],
+    route: ['##.....', '##.....', '.#.....', '.####..', '....#..', '....##.', '....##.'],
+    settings: ['.#.#.#.', '#######', '.##.##.', '###.###', '.##.##.', '#######', '.#.#.#.'],
+  };
+  const ico = (k, on) => `<svg class="ico ${on ? 'on' : ''}" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true">${ICON[k].map((r, y) => [...r].map((c, x) => c === '#' ? `<rect x="${x}" y="${y}" width="1" height="1"/>` : '').join('')).join('')}</svg>`;
+  
+  window.MP_RENDER = ({ S, t, m, sprite, countdown, detail, SCREENS }) => {
+    const cd = countdown(m);
+    const bar = `<div class="bar">
+        ${SCREENS.map((s) => ico(s, S.screen === s)).join('')}
+        <span class="sr-only">${t(s2k(S.screen))}</span>
+        <span class="clock">${m.known ? m.now : '--:--'}</span><span class="demo">${t('demo')}</span></div>`;
+    let body = '';
+    if (S.screen === 'home') {
+      const rest = m.available
+        ? `${m.lines.join(' › ')} · ${t('arrShort')} ${m.arr}<br>${t('next')}: ${m.next.map((n) => n.time).join(' · ')}`
+        : m.state === 'MISSED' ? `<span class="strike">${m.lines.join(' › ')} ${m.last}</span>` : t('noData');
+      body = `<section class="home">
+          ${sprite(m.state, { size: S.screenW || 84 })}
+          <div><div class="lab">${cd.label}</div><div class="big">${cd.big}<small>${cd.unit}</small></div>
+          <div class="lab">${t('recShort')} ${m.known && m.state !== 'MISSED' ? m.rec : '--:--'}</div></div>
+          <div class="msg" role="status">${t(m.state)}</div>
+          <div class="sub">${rest}</div></section>`;
+    } else if (S.screen === 'route') {
+      const leg = (l) => l.kind === 'walk' ? `${t('walk')} ${l.dur} ${t('min')}` : l.kind === 'transfer' ? `${t('transfer')} ${l.dur} ${t('min')}` : `<span class="inv">${l.line}</span> › ${l.dir}`;
+      body = m.known ? `<section class="route"><div class="hd"><span>${t('from')} ${S.useLocation ? t('myLoc') : m.origin}</span><span>${t('lastShort')}</span></div><ol>
+          ${m.legs.map((l) => `<li><b>${l.dep}</b><span class="${m.state === 'MISSED' ? 'strike' : ''}">${leg(l)}</span></li>`).join('')}
+          <li><b>${m.arr}</b><span>${t('home')} ⌂</span></li></ol></section>`
+        : `<section class="route"><p>${t('dUnknown')}</p></section>`;
+    } else {
+      body = `<section class="set"><ul>
+          <li>${t('home')} : Vincennes ✓</li>
+          <li>${t('from')} : ${S.useLocation ? t('myLoc') : t('manualVal')}</li>
+          <li class="sel">${t('language')} : <span class="${S.lang === 'fr' ? 'inv' : ''}">FR</span> <span class="${S.lang === 'en' ? 'inv' : ''}">EN</span></li>
+          <li>${t('margin')}</li></ul>
+          <div class="hint">OK = FR/EN · ${S.lang === 'fr' ? 'adresse : app compagnon' : 'address: companion app'}</div></section>`;
+    }
+    const hint = { home: t('seeRoute'), route: t('back'), settings: 'FR/EN' }[S.screen];
+    document.getElementById('app').innerHTML = `
+      <div class="device">
+        <div class="loop" aria-hidden="true"></div>
+        <p class="brand">MÉTRO POCKET</p>
+        <span class="sticker" title="${t('demoNote')}">${t('demo')}</span>
+        <div class="bezel"><div class="lcd" aria-live="polite">${bar}${body}</div></div>
+        <div class="btns">
+          <div><button type="button" data-btn="A" aria-label="A ◀ ${t('sHome')}/${t('sRoute')}/${t('sSettings')}"></button><span>A ◀</span></div>
+          <div><button type="button" data-btn="B" aria-label="B OK — ${hint}"></button><span>B OK</span></div>
+          <div><button type="button" data-btn="C" aria-label="C ▶"></button><span>C ▶</span></div>
+        </div>
+      </div>
+      <p class="kbd">⌨ ← A · Enter B · → C &nbsp;|&nbsp; B : ${hint}</p>`;
+  };
+  function s2k(s) { return { home: 'sHome', route: 'sRoute', settings: 'sSettings' }[s]; }
+  function press(b) {
+    const S = MP.S, i = MP.SCREENS.indexOf(S.screen), n = MP.SCREENS.length;
+    if (b === 'A') MP.set({ screen: MP.SCREENS[(i + n - 1) % n] });
+    if (b === 'C') MP.set({ screen: MP.SCREENS[(i + 1) % n] });
+    if (b === 'B') {
+      if (S.screen === 'home') MP.set({ screen: 'route' });
+      else if (S.screen === 'route') MP.set({ screen: 'home' });
+      else MP.set({ lang: S.lang === 'fr' ? 'en' : 'fr' });
+    }
+  }
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-btn]'); if (b) press(b.dataset.btn); });
+  document.addEventListener('keydown', (e) => {
+    if (e.target.matches?.('select, input')) return;
+    if (e.key === 'ArrowLeft') press('A');
+    else if (e.key === 'ArrowRight') press('C');
+    else if (e.key === 'Enter' && !e.target.matches?.('button')) press('B');
+  });
+  MP.start();
+</script>
+</body>
+</html>

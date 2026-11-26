@@ -1,0 +1,53 @@
+<!doctype html><meta charset="utf-8"><body><script>
+const base = new URLSearchParams(location.search).get('base');
+const res = []; const ok = (n, c) => res.push((c ? 'PASS ' : 'FAIL ') + n);
+const wait = (ms) => new Promise(r => setTimeout(r, ms));
+function load(src) { return new Promise(r => { const f = document.createElement('iframe'); f.width = 390; f.height = 844; f.onload = () => r(f); f.src = base + '/' + src; document.body.appendChild(f); }); }
+const txt = (d) => d.body.innerText;
+const click = (d, sel) => { const e = d.querySelector(sel); if (!e) return false; e.click(); return true; };
+(async () => {
+  // Concept A: physical buttons + keyboard
+  let f = await load('concept-a.html?screen=home&state=READY'); let d = f.contentDocument; await wait(300);
+  ok('A home shows DEMO', /DEMO/.test(txt(d)));
+  ok('A home shows countdown 18', /18/.test(d.querySelector('.big').textContent));
+  click(d, '[data-btn="B"]'); await wait(50); ok('A B button opens route', !!d.querySelector('.route') && /Nation/.test(txt(d)));
+  click(d, '[data-btn="C"]'); await wait(50); ok('A C button -> settings', !!d.querySelector('.set'));
+  click(d, '[data-btn="B"]'); await wait(50); ok('A B on settings toggles EN', d.documentElement.lang === 'en' && /Language/.test(txt(d)));
+  click(d, '[data-btn="C"]'); await wait(50); ok('A C wraps to home', !!d.querySelector('.home'));
+  d.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true })); await wait(30); d.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })); await wait(30); d.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true })); await wait(50);
+  ok('A ArrowLeft -> settings', !!d.querySelector('.set'));
+  // toolbar state select
+  const s = d.getElementById('mp-state'); s.value = 'UNKNOWN'; s.dispatchEvent(new Event('change')); await wait(50);
+  click(d, '[data-set="screen:home"]'); await wait(50);
+  ok('A UNKNOWN shows no time', d.querySelector('.big').textContent.includes('--') && !/18/.test(d.querySelector('.big').textContent));
+  // Concept B
+  f = await load('concept-b.html?screen=home&state=RUN'); d = f.contentDocument; await wait(300);
+  ok('B RUN message', /Pars maintenant/.test(txt(d)));
+  click(d, 'nav [data-set="screen:route"]'); await wait(50); ok('B nav -> route timeline', d.querySelectorAll('ol.tl li').length === 5);
+  click(d, 'nav [data-set="screen:settings"]'); await wait(50);
+  const radios = d.querySelectorAll('input[type=radio]'); radios[1].checked = true; radios[1].dispatchEvent(new Event('change')); await wait(50);
+  ok('B manual station input appears', d.querySelectorAll('input[type=text]').length === 2);
+  click(d, '[data-set="lang:en"]'); await wait(50); ok('B lang EN', /language/i.test(txt(d)) && /Save/i.test(txt(d)) && d.documentElement.lang === 'en');
+  click(d, 'button[type=submit]'); await wait(50); ok('B save feedback', /Saved \(demo\)/.test(txt(d)));
+  // DEADLINE vs MISSED distinction
+  f = await load('concept-b.html?screen=home&state=DEADLINE_PASSED'); d = f.contentDocument; await wait(300);
+  ok('B DEADLINE does not claim missed', !/manqué/.test(txt(d)) && /peut-être encore possible/.test(txt(d)));
+  // Concept C
+  f = await load('concept-c.html?screen=home&state=IDLE&lang=en'); d = f.contentDocument; await wait(300);
+  ok('C IDLE EN message', /You have time!/.test(txt(d)) && /37/.test(d.querySelector('.big').textContent));
+  click(d, '.btn.full'); await wait(50); ok('C See route -> steps', d.querySelectorAll('ol.steps li').length === 6);
+  const chip = d.querySelector('ol.steps .line'); ok('C line chip readable colour', getComputedStyle(chip).color !== getComputedStyle(chip).backgroundColor);
+  click(d, '.tab[data-set="screen:settings"]'); await wait(50);
+  click(d, '.switch'); await wait(50); ok('C location switch off -> station input', !!d.getElementById('st'));
+  click(d, '#save'); await wait(50); ok('C save toast', /Saved \(demo\)/.test(txt(d)));
+  // DEMO everywhere
+  for (const c of ['a', 'b', 'c']) for (const sc of ['home', 'route', 'settings']) for (const st of ['READY', 'MISSED', 'UNKNOWN']) {
+    f = await load(`concept-${c}.html?embed=1&screen=${sc}&state=${st}`); d = f.contentDocument; await wait(120);
+    ok(`DEMO visible ${c}/${sc}/${st}`, /DEMO/.test(txt(d)));
+    ok(`no h-overflow ${c}/${sc}/${st}`, d.documentElement.scrollWidth <= 390);
+    f.remove();
+  }
+  document.title = 'DONE';
+  const pre = document.createElement('pre'); pre.id = 'out'; pre.textContent = res.join('\n'); document.body.appendChild(pre);
+})().catch(e => { document.title = 'ERR'; const p = document.createElement('pre'); p.id = 'out'; p.textContent = 'ERROR ' + e.stack + '\n' + res.join('\n'); document.body.appendChild(p); });
+</script>

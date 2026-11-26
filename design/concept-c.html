@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concept C — Modern Retro · Métro Pocket</title>
+<link rel="stylesheet" href="assets/tokens.css">
+<style>
+  body { background: var(--shell); color: var(--px-1); font-family: var(--font-body); font-size: 16px; line-height: 1.4; min-height: 100vh; }
+  .app { display: grid; grid-template-rows: auto 1fr auto; min-height: calc(100vh - 44px); }
+  .embed .app { min-height: 100vh; }
+  .topbar { display: flex; align-items: center; gap: 8px; padding: 12px 16px; }
+  .topbar h1 { font-family: var(--font-pixel); font-size: 22px; margin: 0; font-weight: 700; }
+  .chip-demo { margin-left: auto; background: var(--px-1); color: var(--lcd); font-family: var(--font-pixel); font-weight: 600; font-size: 13px; padding: 2px 10px; border-radius: 999px; letter-spacing: 1px; }
+  main { padding: 0 16px 16px; display: grid; gap: 16px; align-content: start; max-width: 1100px; width: 100%; }
+  .card { background: var(--paper); border: 2px solid var(--shell-dark); border-radius: 16px; padding: 16px; }
+  .card h2 { font-family: var(--font-pixel); font-size: 17px; margin: 0 0 8px; font-weight: 600; }
+  .muted { color: var(--px-2); font-size: 14px; }
+
+  .hero { background: var(--lcd); border-color: var(--px-2); display: grid; grid-template-columns: auto 1fr; gap: 12px 16px; align-items: center; --m-f: var(--lcd-hi); --m-s: var(--lcd-2); }
+  .status { display: inline-block; font-family: var(--font-pixel); font-weight: 700; font-size: 16px; background: var(--px-1); color: var(--lcd); padding: 2px 10px; border-radius: 8px; }
+  .lab { font-size: 14px; margin-top: 8px; }
+  .big { font-family: var(--font-pixel); font-size: 52px; font-weight: 700; line-height: 1; }
+  .big small { font-size: 22px; margin-left: 4px; }
+  .hero .detail { grid-column: 1 / -1; margin: 0; font-size: 14px; background: var(--lcd-hi); border-radius: 8px; padding: 8px 12px; }
+  .line { display: inline-block; font-family: var(--font-pixel); font-weight: 600; font-size: 14px; padding: 1px 8px; border-radius: 6px; background: var(--px-1); color: var(--lcd); }
+  .line.rer { background: var(--px-2); }
+  .ride { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 4px 0 12px; }
+  .times { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
+  .times b { font-family: var(--font-pixel); font-size: 24px; display: block; }
+  .times .arrow { color: var(--px-2); }
+  .times div:last-child { text-align: right; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 10px 16px; border-radius: 12px; border: 0; cursor: pointer; background: var(--px-1); color: var(--lcd); font-weight: 600; }
+  .btn.full { width: 100%; margin-top: 12px; }
+  .btn.ghost { background: transparent; color: var(--px-1); border: 2px solid var(--px-1); }
+  .btn:focus-visible, .tab:focus-visible, input:focus-visible, .switch:focus-visible { outline: 3px solid var(--alert); outline-offset: 2px; }
+  ul.next { list-style: none; margin: 0; padding: 0; }
+  ul.next li { display: flex; justify-content: space-between; padding: 8px 0; border-top: 1px solid var(--shell-dark); }
+  ul.next li:first-child { border-top: 0; }
+  ul.next b { font-family: var(--font-pixel); font-size: 18px; }
+  .src { font-size: 13px; color: var(--px-2); display: flex; gap: 6px; align-items: center; }
+  .strike { text-decoration: line-through; }
+
+  /* Route timeline */
+  .summary { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+  ol.steps { list-style: none; margin: 0; padding: 0; }
+  ol.steps li { display: grid; grid-template-columns: 52px 28px 1fr; gap: 10px; padding-bottom: 16px; position: relative; }
+  ol.steps li::before { content: ''; position: absolute; left: 75px; top: 28px; bottom: 0; width: 2px; background: var(--shell-dark); }
+  ol.steps li:last-child::before { display: none; }
+  ol.steps .tm { font-family: var(--font-pixel); font-weight: 600; padding-top: 3px; }
+  ol.steps .ic { width: 28px; height: 28px; border-radius: 50%; background: var(--lcd); border: 2px solid var(--px-2); display: grid; place-items: center; font-size: 13px; font-weight: 700; }
+  ol.steps .pt .ic { background: var(--px-1); color: var(--lcd); border-color: var(--px-1); }
+  ol.steps .xfer .body { background: var(--lcd-hi); border-radius: 8px; padding: 6px 10px; }
+  ol.steps .body b { display: block; }
+  ol.steps .body span { font-size: 14px; color: var(--px-2); }
+  ol.steps .body .line { color: var(--lcd); }
+
+  /* Settings */
+  .field { display: grid; gap: 6px; margin-bottom: 16px; }
+  .field label, .field .l { font-weight: 600; font-size: 14px; }
+  .field input[type=text] { min-height: 44px; border-radius: 10px; border: 2px solid var(--shell-dark); background: #FFF; padding: 8px 12px; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 44px; }
+  .switch { width: 52px; height: 30px; border-radius: 999px; border: 2px solid var(--px-1); background: var(--shell-dark); position: relative; cursor: pointer; flex: none; }
+  .switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--px-1); }
+  .switch[aria-checked="true"] { background: var(--lcd); }
+  .switch[aria-checked="true"]::after { left: 25px; }
+  .seg { display: inline-flex; border: 2px solid var(--px-1); border-radius: 12px; overflow: hidden; }
+  .seg button { border: 0; background: transparent; min-height: 40px; padding: 6px 16px; cursor: pointer; font-weight: 600; }
+  .seg button[aria-pressed="true"] { background: var(--px-1); color: var(--lcd); }
+  .toast { font-size: 14px; color: var(--px-2); min-height: 1.4em; margin: 8px 0 0; }
+
+  /* Tabs: bottom on mobile, side rail on desktop */
+  nav.tabs { display: flex; background: var(--paper); border-top: 2px solid var(--shell-dark); position: sticky; bottom: 0; }
+  .tab { flex: 1; background: none; border: 0; padding: 8px 4px; min-height: 56px; cursor: pointer; display: grid; justify-items: center; gap: 2px; font-size: 13px; color: var(--px-2); }
+  .tab svg { width: 22px; height: 22px; } .tab rect { fill: currentColor; }
+  .tab[aria-current="page"] { color: var(--px-1); font-weight: 700; }
+  .tab[aria-current="page"] svg { background: var(--lcd); border-radius: 6px; box-shadow: 0 0 0 4px var(--lcd); }
+  @media (min-width: 900px) {
+    .app { grid-template-columns: 220px 1fr; grid-template-rows: auto 1fr; }
+    .topbar { grid-column: 1 / -1; padding: 16px 24px; }
+    nav.tabs { grid-row: 2; grid-column: 1; flex-direction: column; border-top: 0; border-right: 2px solid var(--shell-dark); background: transparent; padding: 8px 12px; gap: 4px; position: static; }
+    .tab { grid-template-columns: 24px 1fr; justify-items: start; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 12px; font-size: 15px; min-height: 48px; }
+    .tab[aria-current="page"] { background: var(--paper); }
+    .tab[aria-current="page"] svg { box-shadow: none; }
+    main { grid-column: 2; padding: 0 24px 24px; }
+    main.home { grid-template-columns: 1.2fr 1fr; }
+    main.home .hero { grid-column: 1 / -1; }
+  }
+</style>
+</head>
+<body>
+<div id="mp-toolbar"></div>
+<div class="app">
+  <header class="topbar"><h1>Métro Pocket</h1><span class="chip-demo" id="demo"></span></header>
+  <main id="app"></main>
+  <nav class="tabs" id="nav" aria-label="Navigation"></nav>
+</div>
+<script src="assets/core.js"></script>
+<script>
+  const ICON = {
+    home: ['...#...', '..###..', '.#####.', '#######', '.#...#.', '.#.#.#.', '.#####.'],
+    route: ['##.....', '##.....', '.#.....', '.####..', '....#..', '....##.', '....##.'],
+    settings: ['.#.#.#.', '#######', '.##.##.', '###.###', '.##.##.', '#######', '.#.#.#.'],
+  };
+  const ico = (k) => `<svg viewBox="-1 -1 9 9" shape-rendering="crispEdges" aria-hidden="true">${ICON[k].map((r, y) => [...r].map((c, x) => c === '#' ? `<rect x="${x}" y="${y}" width="1" height="1"/>` : '').join('')).join('')}</svg>`;
+  let toast = '';
+  window.MP_RENDER = ({ S, t, m, sprite, countdown, detail, SCREENS }) => {
+    const cd = countdown(m);
+    document.getElementById('demo').textContent = t('demo');
+    document.getElementById('demo').title = t('demoNote');
+    const labels = { home: t('sHome'), route: t('sRoute'), settings: t('sSettings') };
+    document.getElementById('nav').innerHTML = SCREENS.map((s) => `<button type="button" class="tab" data-set="screen:${s}" ${S.screen === s ? 'aria-current="page"' : ''}>${ico(s)}<span>${labels[s]}</span></button>`).join('');
+    const main = document.getElementById('app');
+    main.className = S.screen;
+    const src = `<p class="src"><span class="chip-demo" style="margin:0">${t('demo')}</span>${t('source')} ${m.known ? m.now : '--:--'} · ${t('demoNote')}</p>`;
+    const lineChip = (l) => `<span class="line ${l.startsWith('RER') ? 'rer' : ''}">${l}</span>`;
+    if (S.screen === 'home') {
+      const d = detail(m);
+      main.innerHTML = `
+        <section class="card hero" aria-live="polite">
+          ${sprite(m.state, { size: 132 })}
+          <div><span class="status" role="status">${t(m.state)}</span>
+            <div class="lab">${cd.label}</div><div class="big">${cd.big}<small>${cd.unit}</small></div>
+            <div class="lab">${t('recommended')} <b>${m.known && m.state !== 'MISSED' ? m.rec : '--:--'}</b></div></div>
+          ${d ? `<p class="detail">${d}</p>` : ''}
+        </section>
+        <section class="card">
+          <h2>${t('lastRide')}</h2>
+          <div class="ride ${m.state === 'MISSED' ? 'strike' : ''}">${m.lines.map(lineChip).join('<span class="muted">›</span>')}</div>
+          <div class="times ${m.state === 'MISSED' ? 'strike' : ''}"><div><span class="muted">${m.origin}</span><b>${m.known ? m.last : '--:--'}</b></div><span class="arrow">→</span><div><span class="muted">${t('home')}</span><b>${m.known ? m.arr : '--:--'}</b></div></div>
+          <button type="button" class="btn full" data-set="screen:route">${t('seeRoute')} ›</button>
+        </section>
+        <section class="card">
+          <h2>${t('next')}</h2><p class="muted" style="margin:0 0 4px">${lineChip('M6')} ${m.originStop} · ${t('dir')} Nation</p>
+          ${m.available ? `<ul class="next">${m.next.map((n) => `<li><b>${n.time}</b><span>${n.inMin} ${t('min')}${n.last ? ` · ${t('last')}` : ''}</span></li>`).join('')}</ul>` : `<p>${m.known ? t('serviceEnded') : t('noData')}</p>`}
+        </section>
+        ${src}`;
+    } else if (S.screen === 'route') {
+      const ic = { walk: '⋯', metro: 'M', rer: 'A', transfer: '↻' };
+      const body = (l) => {
+        if (l.kind === 'walk') return `<b>${t('walk')} · ${l.dur} ${t('min')}</b><span>${l.from} → ${l.to} · ${l.dist}</span>`;
+        if (l.kind === 'transfer') return `<b>${t('transfer')} · ${l.at}</b><span>${t('walk')} ${l.walkMin} ${t('min')} + ${t('wait')} ${l.waitMin} ${t('min')}</span>`;
+        return `<b>${lineChip(l.line)} ${t('dir')} ${l.dir}</b><span>${l.from} → ${l.to} · ${l.stops} ${l.stops > 1 ? t('stops') : t('stop1')} · ${l.dur} ${t('min')}</span>`;
+      };
+      main.innerHTML = m.known ? `
+        <section class="card"><h2>${t('lastRide')}</h2>
+          <div class="summary"><span><span class="muted">${t('from')}</span> <b>${m.origin}</b></span><span><span class="muted">${t('to')}</span> <b>${t('home')}</b></span>
+          <span><span class="muted">${t('arrival')}</span> <b>${m.arr}</b></span><span class="muted">34 ${t('min')} · 1 ${t('transfer').toLowerCase()}</span></div>
+          ${m.state === 'MISSED' ? `<p class="detail" style="background:var(--lcd-hi);border-radius:8px;padding:8px 12px"><b>${t('MISSED')}</b> ${t('dMissed')}</p>` : ''}
+        </section>
+        <section class="card"><ol class="steps ${m.state === 'MISSED' ? 'strike' : ''}">
+          ${m.legs.map((l) => `<li class="${l.kind === 'transfer' ? 'xfer' : l.kind === 'walk' ? '' : 'pt'}"><span class="tm">${l.dep}</span><span class="ic" aria-hidden="true">${ic[l.kind]}</span><div class="body">${body(l)}</div></li>`).join('')}
+          <li class="pt"><span class="tm">${m.arr}</span><span class="ic" aria-hidden="true">⌂</span><div class="body"><b>${t('arrival')}</b><span>${t('home')} · Vincennes</span></div></li>
+        </ol>
+        <button type="button" class="btn ghost" data-set="screen:home">‹ ${t('back')}</button></section>${src}`
+        : `<section class="card"><h2>${t('lastRide')}</h2><p>${t('dUnknown')}</p></section>${src}`;
+    } else {
+      main.innerHTML = `
+        <section class="card"><h2>${t('sSettings')}</h2>
+          <div class="field"><label for="addr">${t('homeAddr')}</label><input id="addr" type="text" value="${t('homeVal')}" autocomplete="off"></div>
+          <div class="field"><span class="l">${t('origin')}</span>
+            <div class="row"><span id="locl">${t('useLoc')}</span><button type="button" class="switch" role="switch" aria-labelledby="locl" aria-checked="${S.useLocation}" data-set="useLocation:${!S.useLocation}"></button></div>
+            ${!S.useLocation ? `<label for="st" class="sr-only">${t('manual')}</label><input id="st" type="text" value="${t('manualVal')}" placeholder="${t('manual')}">` : ''}
+          </div>
+          <div class="field"><span class="l">${t('language')}</span>
+            <div class="seg" role="group" aria-label="${t('language')}"><button type="button" data-set="lang:fr" aria-pressed="${S.lang === 'fr'}">Français</button><button type="button" data-set="lang:en" aria-pressed="${S.lang === 'en'}">English</button></div></div>
+          <p class="muted">${t('margin')}</p>
+          <button type="button" class="btn full" id="save">${t('save')}</button>
+          <p class="toast" role="status">${toast}</p>
+        </section>${src}`;
+      toast = '';
+      document.getElementById('save').onclick = () => { toast = MP.t('saved'); MP.set({}); };
+    }
+  };
+  MP.start();
+</script>
+</body>
+</html>

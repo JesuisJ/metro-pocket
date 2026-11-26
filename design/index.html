@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Métro Pocket 디자인 비교</title>
+<link rel="stylesheet" href="assets/tokens.css">
+<style>
+  body { background: #EFEDE3; color: var(--px-1); font-family: var(--font-body); line-height: 1.5; }
+  header.top { padding: 24px 16px 8px; max-width: 1400px; margin: 0 auto; }
+  header.top h1 { font-family: var(--font-pixel); font-size: 28px; margin: 0; }
+  header.top p { margin: 4px 0 0; max-width: 75ch; }
+  .warn { display: inline-block; background: var(--px-1); color: var(--lcd); padding: 2px 8px; border-radius: 4px; font-weight: 600; }
+  .controls { position: sticky; top: 0; z-index: 10; background: #1F2A1E; color: #E9EEDD; padding: 10px 16px; display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; font-size: 14px; }
+  .controls .grp { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+  .controls .lbl { opacity: .8; margin-right: 4px; }
+  .controls button, .controls select { background: #2E3B2C; color: #E9EEDD; border: 1px solid #4B5E47; border-radius: 4px; padding: 5px 10px; cursor: pointer; min-height: 32px; }
+  .controls button[aria-pressed="true"] { background: var(--lcd); color: var(--px-1); border-color: var(--lcd); font-weight: 600; }
+  main { max-width: 1400px; margin: 0 auto; padding: 16px; }
+  .grid { display: grid; gap: 16px; grid-template-columns: 1fr; }
+  @media (min-width: 1100px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+  .card { background: #FFFDF6; border: 2px solid var(--shell-dark); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .card h2 { font-family: var(--font-pixel); font-size: 20px; margin: 0; }
+  .card .one { margin: 0; color: var(--px-2); }
+  .frame { width: 100%; overflow: hidden; border-radius: 8px; border: 1px solid var(--shell-dark); background: #DDD; position: relative; }
+  .frame iframe { border: 0; transform-origin: 0 0; position: absolute; top: 0; left: 0; display: block; }
+  .card a.open { align-self: flex-start; color: var(--px-1); font-weight: 600; }
+  .pc { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 14px; }
+  .pc h3 { font-size: 14px; margin: 0 0 4px; }
+  .pc ul { margin: 0; padding-left: 18px; }
+  section.box { background: #FFFDF6; border: 2px solid var(--shell-dark); border-radius: 12px; padding: 16px; margin-top: 16px; overflow-x: auto; }
+  section.box h2 { font-family: var(--font-pixel); font-size: 20px; margin: 0 0 8px; }
+  table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 14px; }
+  th, td { border-bottom: 1px solid var(--shell-dark); padding: 8px; text-align: left; vertical-align: top; }
+  th { background: #F1EFE4; }
+  .monsters { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+  .mon { background: var(--lcd); border-radius: 10px; padding: 10px; text-align: center; --m-f: var(--lcd-hi); --m-s: var(--lcd-2); }
+  .mon b { display: block; font-family: var(--font-pixel); font-size: 13px; overflow-wrap: normal; word-break: keep-all; }
+  .mon span { font-size: 13px; display: block; }
+  .mon svg { margin: 0 auto; }
+  .sw { display: flex; flex-wrap: wrap; gap: 8px; }
+  .sw div { width: 120px; font-size: 12px; }
+  .sw i { display: block; height: 40px; border-radius: 6px; border: 1px solid #0002; margin-bottom: 4px; }
+  footer { max-width: 1400px; margin: 0 auto; padding: 8px 16px 32px; font-size: 13px; color: var(--px-2); }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Métro Pocket — 디자인 시안 비교</h1>
+  <p>디자인 검수용 HTML 프로토타입입니다. 최종 앱은 5개 플랫폼에서 각각 네이티브로 구현합니다.
+     <span class="warn">DEMO</span> 모든 교통 정보는 가상 데이터입니다. 역 이름은 실제 지명이지만 시각과 운행 정보는 지어낸 값입니다.</p>
+  <p><b>최종 디자인은 Product Owner가 선택합니다.</b> 아래 컨트롤로 세 시안을 같은 조건에서 비교해 보세요.</p>
+</header>
+<div class="controls" role="toolbar" aria-label="비교 컨트롤">
+  <span class="grp"><span class="lbl">화면</span><button data-k="screen" data-v="home">홈</button><button data-k="screen" data-v="route">경로 상세</button><button data-k="screen" data-v="settings">설정</button></span>
+  <span class="grp"><label class="lbl" for="st">몬스터 상태</label><select id="st"></select></span>
+  <span class="grp"><span class="lbl">언어</span><button data-k="lang" data-v="fr">FR</button><button data-k="lang" data-v="en">EN</button></span>
+  <span class="grp"><span class="lbl">크기</span><button data-k="vp" data-v="mobile">모바일 390</button><button data-k="vp" data-v="desktop">데스크톱 1280</button></span>
+</div>
+<main>
+  <div class="grid">
+    <article class="card">
+      <h2>A · Physical Tamagotchi</h2>
+      <p class="one">크림색 달걀형 기기 + 작은 LCD + 실제 버튼 3개(A ◀ / B OK / C ▶)</p>
+      <div class="frame" data-src="concept-a.html"></div>
+      <a class="open" href="concept-a.html" target="_blank" rel="noopener">전체 화면으로 열기 ↗</a>
+      <div class="pc"><div><h3>장점</h3><ul><li>하드웨어 키링으로 그대로 옮기기 쉬움</li><li>버튼 3개만으로 전체 조작</li><li>콘셉트가 가장 뚜렷함</li></ul></div>
+        <div><h3>단점</h3><ul><li>화면이 작아 정보량이 적음</li><li>주소 입력은 기기에서 불편함</li><li>데스크톱에서는 장식처럼 보일 수 있음</li></ul></div></div>
+    </article>
+    <article class="card">
+      <h2>B · Full LCD</h2>
+      <p class="one">화면 전체가 LCD. 큰 몬스터, 픽셀 숫자, 게임기식 하단 메뉴</p>
+      <div class="frame" data-src="concept-b.html"></div>
+      <a class="open" href="concept-b.html" target="_blank" rel="noopener">전체 화면으로 열기 ↗</a>
+      <div class="pc"><div><h3>장점</h3><ul><li>몰입감과 캐릭터 존재감이 가장 큼</li><li>2색 구성이라 단색 LCD/OLED로 옮기기 쉬움</li><li>키보드 ← → 조작</li></ul></div>
+        <div><h3>단점</h3><ul><li>긴 문장과 역 이름의 가독성이 떨어짐</li><li>대비가 낮은 녹색 위주라 밝은 곳에서 보기 어려울 수 있음</li><li>OS 표준 UI와 거리가 멂</li></ul></div></div>
+    </article>
+    <article class="card">
+      <h2>C · Modern Retro</h2>
+      <p class="one">현대적인 카드 레이아웃 + LCD 히어로 카드 + 픽셀 캐릭터</p>
+      <div class="frame" data-src="concept-c.html"></div>
+      <a class="open" href="concept-c.html" target="_blank" rel="noopener">전체 화면으로 열기 ↗</a>
+      <div class="pc"><div><h3>장점</h3><ul><li>가독성과 일상 사용성이 가장 좋음</li><li>5개 플랫폼의 네이티브 UI 관례와 잘 맞음</li><li>정보를 가장 많이 보여줌</li></ul></div>
+        <div><h3>단점</h3><ul><li>레트로 개성이 가장 약함</li><li>소형 하드웨어로 옮기려면 화면을 다시 설계해야 함</li></ul></div></div>
+    </article>
+  </div>
+
+  <section class="box">
+    <h2>픽셀 몬스터 Mochi — 6개 상태</h2>
+    <p>16×14 픽셀 오리지널 캐릭터입니다. 새싹 안테나와 배의 "티켓" 무늬가 특징이고, 상태마다 2프레임 애니메이션이 있습니다. 상태는 색상이 아니라 표정, 동작, 소품, 문구로 구분합니다.</p>
+    <div class="monsters" id="mons"></div>
+  </section>
+
+  <section class="box">
+    <h2>시안 비교</h2>
+    <table>
+      <thead><tr><th>기준</th><th>A · Physical</th><th>B · Full LCD</th><th>C · Modern Retro</th></tr></thead>
+      <tbody>
+        <tr><td>정보 밀도</td><td>낮음 (핵심 숫자 + 2줄)</td><td>중간</td><td>높음</td></tr>
+        <tr><td>가독성</td><td>보통 (작은 글씨)</td><td>보통 (픽셀 폰트 위주)</td><td>좋음 (본문은 시스템 폰트)</td></tr>
+        <tr><td>모바일 앱 적합성</td><td>보통</td><td>좋음</td><td>매우 좋음</td></tr>
+        <tr><td>데스크톱 적합성</td><td>보통 (기기 그림이 가운데 놓임)</td><td>좋음 (2단 배치)</td><td>매우 좋음 (사이드바)</td></tr>
+        <tr><td>소형 하드웨어 확장</td><td>매우 좋음 (버튼 3개 + 작은 LCD)</td><td>좋음 (2~4톤 화면)</td><td>낮음</td></tr>
+        <tr><td>5개 네이티브 구현 난이도</td><td>중간 (기기 외형을 직접 그려야 함)</td><td>낮음~중간</td><td>낮음 (표준 위젯 활용)</td></tr>
+        <tr><td>캐릭터 존재감</td><td>높음</td><td>매우 높음</td><td>중간</td></tr>
+      </tbody>
+    </table>
+    <p>조합도 가능합니다. 예: 앱은 C 레이아웃에 B의 LCD 히어로를 쓰고, 하드웨어와 위젯은 A를 따르는 방식입니다. 자세한 내용은 <code>DESIGN_REVIEW.md</code>를 참고하세요.</p>
+  </section>
+
+  <section class="box">
+    <h2>색상 팔레트</h2>
+    <div class="sw" id="sw"></div>
+  </section>
+</main>
+<footer>Métro Pocket design prototype · DEMO data only · 폰트: Pixelify Sans, Press Start 2P (Google Fonts, 인터넷 연결 필요, 연결이 없으면 monospace로 대체)</footer>
+<script src="assets/core.js"></script>
+<script>
+  window.MP_RENDER = () => {};
+  const KO = { IDLE: '30분 초과 · 여유', READY: '10~30분 · 준비', RUN: '10분 미만 · 서두름', DEADLINE_PASSED: '권장 출발 마감 경과 (막차는 아직일 수 있음)', MISSED: '실제 마지막 경로 이용 불가', UNKNOWN: '데이터 없음 · 시간 표시 안 함' };
+  const st = { screen: 'home', state: 'READY', lang: 'fr', vp: 'mobile' };
+  const VP = { mobile: [390, 780], desktop: [1280, 800] };
+  const sel = document.getElementById('st');
+  sel.innerHTML = MP.STATES.map((s) => `<option value="${s}">${s} — ${KO[s]}</option>`).join('');
+  sel.value = st.state;
+  document.getElementById('mons').innerHTML = MP.STATES.map((s) => `<div class="mon">${MP.sprite(s, { size: 120 })}<b>${s}</b><span>${KO[s]}</span></div>`).join('');
+  const SW = [['Shell', '--shell'], ['LCD', '--lcd'], ['LCD Secondary', '--lcd-2'], ['Pixel Secondary', '--px-2'], ['Pixel Primary', '--px-1'], ['+ Shell dark (제안)', '--shell-dark'], ['+ Shell ink (제안)', '--shell-ink'], ['+ LCD highlight (제안)', '--lcd-hi'], ['+ Paper (제안)', '--paper'], ['+ Alert (제안)', '--alert']];
+  const cs = getComputedStyle(document.documentElement);
+  document.getElementById('sw').innerHTML = SW.map(([n, v]) => `<div><i style="background:var(${v})"></i>${n}<br><code>${cs.getPropertyValue(v).trim()}</code></div>`).join('');
+
+  const frames = [...document.querySelectorAll('.frame')];
+  frames.forEach((f) => {
+    const ifr = document.createElement('iframe');
+    ifr.title = f.dataset.src;
+    ifr.loading = 'eager';
+    ifr.src = `${f.dataset.src}?embed=1&state=${st.state}&lang=${st.lang}&screen=${st.screen}`;
+    f.appendChild(ifr);
+  });
+  function layout() {
+    const [w, h] = VP[st.vp];
+    frames.forEach((f) => {
+      const ifr = f.querySelector('iframe');
+      const scale = Math.min(1, f.clientWidth / w);
+      ifr.style.width = w + 'px'; ifr.style.height = h + 'px';
+      ifr.style.transform = `scale(${scale})`;
+      f.style.height = Math.round(h * scale) + 'px';
+    });
+  }
+  function sync() {
+    document.querySelectorAll('.controls button').forEach((b) => b.setAttribute('aria-pressed', String(st[b.dataset.k] === b.dataset.v)));
+    frames.forEach((f) => f.querySelector('iframe').contentWindow?.postMessage({ mp: { screen: st.screen, state: st.state, lang: st.lang } }, '*'));
+    layout();
+  }
+  document.querySelector('.controls').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-k]'); if (!b) return;
+    st[b.dataset.k] = b.dataset.v; sync();
+  });
+  sel.onchange = () => { st.state = sel.value; sync(); };
+  frames.forEach((f) => f.querySelector('iframe').addEventListener('load', sync));
+  addEventListener('resize', layout);
+  sync();
+</script>
+</body>
+</html>

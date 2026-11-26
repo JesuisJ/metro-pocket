@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concept B — Full LCD · Métro Pocket</title>
+<link rel="stylesheet" href="assets/tokens.css">
+<style>
+  body {
+    background-color: var(--lcd); color: var(--px-1); font-family: var(--font-pixel); font-size: 16px; min-height: 100vh;
+    /* faint LCD pixel grid */
+    background-image: linear-gradient(rgba(41,60,39,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(41,60,39,.05) 1px, transparent 1px);
+    background-size: 4px 4px;
+    --m-f: var(--lcd); --m-s: var(--lcd-2);
+  }
+  .wrap { display: flex; flex-direction: column; min-height: calc(100vh - 44px); }
+  .embed .wrap { min-height: 100vh; }
+  header { background: var(--px-1); color: var(--lcd); display: flex; align-items: center; gap: 12px; padding: 8px 16px; }
+  header h1 { font-size: 16px; margin: 0; font-weight: 600; letter-spacing: 1px; }
+  header .clock { margin-left: auto; font-family: var(--font-digit); font-size: 11px; }
+  .demo { border: 2px solid var(--lcd); padding: 0 6px; font-size: 13px; letter-spacing: 1px; }
+  main { flex: 1; width: 100%; max-width: 980px; margin: 0 auto; padding: 16px; }
+  .note { text-align: center; font-size: 13px; padding: 4px 16px; border-top: 2px dashed var(--px-2); }
+
+  nav { display: flex; border-top: 3px solid var(--px-1); position: sticky; bottom: 0; background: var(--lcd); }
+  nav button { flex: 1; background: none; border: 0; padding: 12px 4px; cursor: pointer; font-size: 15px; letter-spacing: .5px; text-transform: uppercase; min-height: 48px; }
+  nav button::before { content: '▶ '; visibility: hidden; }
+  nav button[aria-current="page"] { background: var(--px-1); color: var(--lcd); }
+  nav button[aria-current="page"]::before { visibility: visible; }
+  nav button:focus-visible, .btn:focus-visible, input:focus-visible { outline: 3px dashed var(--px-1); outline-offset: 2px; }
+
+  /* Home */
+  .home { display: grid; gap: 16px; justify-items: center; text-align: center; }
+  .bubble { border: 3px solid var(--px-1); padding: 8px 16px; font-size: 20px; font-weight: 700; position: relative; background: var(--lcd); }
+  .bubble::after { content: ''; position: absolute; left: 50%; bottom: -12px; margin-left: -6px; border: 6px solid transparent; border-top-color: var(--px-1); }
+  .bubble small { display: block; font-size: 14px; font-weight: 400; max-width: 30ch; }
+  .count .lab { font-size: 15px; letter-spacing: 1px; text-transform: uppercase; }
+  .count .big { font-family: var(--font-digit); font-size: 52px; line-height: 1.15; }
+  .count .big small { font-family: var(--font-pixel); font-size: 22px; margin-left: 6px; }
+  dl.rows { margin: 0; width: 100%; max-width: 440px; }
+  dl.rows div { display: flex; align-items: baseline; gap: 8px; padding: 4px 0; }
+  dl.rows dt { text-transform: uppercase; font-size: 14px; white-space: nowrap; }
+  dl.rows dd { margin: 0; margin-left: auto; text-align: right; font-weight: 600; }
+  dl.rows div::after { content: none; }
+  dl.rows .lead { flex: 1; border-bottom: 2px dotted var(--px-2); min-width: 12px; transform: translateY(-4px); }
+  .digit { font-family: var(--font-digit); font-size: 13px; font-weight: 400; }
+  .btn { background: var(--px-1); color: var(--lcd); border: 0; padding: 12px 20px; font-size: 16px; cursor: pointer; text-transform: uppercase; letter-spacing: 1px; min-height: 48px; }
+  .btn.ghost { background: none; color: var(--px-1); border: 3px solid var(--px-1); }
+  @media (min-width: 900px) {
+    .home { grid-template-columns: 1fr 1fr; align-items: center; text-align: left; justify-items: start; column-gap: 48px; }
+    main { display: grid; align-items: center; }
+    .home .left { justify-self: center; display: grid; justify-items: center; gap: 16px; text-align: center; }
+  }
+  .strike { text-decoration: line-through; }
+
+  /* Route */
+  .route h2, .set h2 { font-size: 18px; text-transform: uppercase; letter-spacing: 1px; margin: 0 0 12px; border-bottom: 3px solid var(--px-1); padding-bottom: 4px; }
+  .ends { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin-bottom: 16px; }
+  .ends dt { text-transform: uppercase; font-size: 14px; }
+  .ends dd { margin: 0; font-weight: 600; }
+  ol.tl { list-style: none; margin: 0; padding: 0; position: relative; }
+  ol.tl li { display: grid; grid-template-columns: 64px 18px 1fr; gap: 10px; padding: 0 0 14px; position: relative; }
+  ol.tl li::before { content: ''; position: absolute; left: 81px; top: 18px; bottom: 0; border-left: 3px dotted var(--px-2); }
+  ol.tl li:last-child::before { display: none; }
+  ol.tl .time { font-family: var(--font-digit); font-size: 12px; padding-top: 3px; }
+  ol.tl .dot { width: 18px; height: 18px; background: var(--lcd); border: 3px solid var(--px-1); margin-top: 1px; }
+  ol.tl .pt .dot { background: var(--px-1); }
+  ol.tl .what b { display: block; }
+  ol.tl .what span { font-size: 14px; }
+  .tag { background: var(--px-1); color: var(--lcd); padding: 0 6px; margin-right: 6px; }
+  .arrive { display: inline-block; background: var(--px-1); color: var(--lcd); padding: 6px 12px; margin-top: 4px; }
+
+  /* Settings */
+  .set form { display: grid; gap: 18px; max-width: 520px; }
+  .set fieldset { border: 3px solid var(--px-1); padding: 10px 12px 12px; margin: 0; }
+  .set legend { padding: 0 6px; text-transform: uppercase; letter-spacing: 1px; font-size: 14px; }
+  .set input[type=text] { width: 100%; background: var(--lcd-hi); border: 2px solid var(--px-1); padding: 8px; font-family: var(--font-pixel); font-size: 16px; color: var(--px-1); }
+  .opt { display: flex; gap: 8px; align-items: center; padding: 6px 0; cursor: pointer; }
+  .opt input { position: absolute; opacity: 0; }
+  .opt .box { width: 18px; height: 18px; border: 3px solid var(--px-1); flex: none; }
+  .opt input:checked + .box { background: var(--px-1); }
+  .opt input:focus-visible + .box { outline: 3px dashed var(--px-1); outline-offset: 2px; }
+  .seg { display: flex; gap: 8px; }
+  .saved { font-size: 14px; min-height: 1.2em; }
+</style>
+</head>
+<body>
+<div id="mp-toolbar"></div>
+<div class="wrap">
+  <header><h1>MÉTRO POCKET</h1><span class="clock" id="clock"></span><span class="demo" id="demo"></span></header>
+  <main id="app"></main>
+  <p class="note" id="note"></p>
+  <nav id="nav" aria-label="Menu"></nav>
+</div>
+<script src="assets/core.js"></script>
+<script>
+  let savedMsg = '';
+  window.MP_RENDER = ({ S, t, m, sprite, countdown, detail, SCREENS }) => {
+    const cd = countdown(m);
+    document.getElementById('clock').textContent = m.known ? m.now : '--:--';
+    document.getElementById('demo').textContent = t('demo');
+    document.getElementById('note').textContent = `${t('demo')} · ${t('demoNote')}`;
+    const labels = { home: t('sHome'), route: t('sRoute'), settings: t('sSettings') };
+    document.getElementById('nav').innerHTML = SCREENS.map((s) =>
+      `<button type="button" data-set="screen:${s}" ${S.screen === s ? 'aria-current="page"' : ''}>${labels[s]}</button>`).join('');
+    const row = (k, v, cls = '') => `<div><dt>${k}</dt><span class="lead"></span><dd class="${cls}">${v}</dd></div>`;
+    let html = '';
+    if (S.screen === 'home') {
+      const d = detail(m);
+      html = `<section class="home">
+        <div class="left">
+          <div class="bubble" role="status">${t(m.state)}${d ? `<small>${d}</small>` : ''}</div>
+          ${sprite(m.state, { size: 220 })}
+        </div>
+        <div class="right">
+          <div class="count"><div class="lab">${cd.label}</div><div class="big">${cd.big}<small>${cd.unit}</small></div></div>
+          <dl class="rows">
+            ${row(t('recommended'), m.known && m.state !== 'MISSED' ? `<span class="digit">${m.rec}</span>` : '--:--')}
+            ${row(t('lastRide'), m.known ? `<span class="${m.state === 'MISSED' ? 'strike' : ''}">${m.lines.join(' › ')} · <span class="digit">${m.last}</span></span>` : '—')}
+            ${row(t('arrival'), m.available ? `<span class="digit">${m.arr}</span>` : '--:--')}
+            ${row(`${t('next')} M6`, m.available ? m.next.map((n) => `<span class="digit">${n.time}</span>${n.last ? ` (${t('last')})` : ''}`).join(' · ') : m.known ? t('serviceEnded') : '--:--')}
+            ${row(t('from'), m.origin)}
+          </dl>
+          <p><button type="button" class="btn" data-set="screen:route">${t('seeRoute')} ▶</button></p>
+        </div></section>`;
+    } else if (S.screen === 'route') {
+      const what = (l) => {
+        if (l.kind === 'walk') return `<b>${t('walk')} ${l.dur} ${t('min')} · ${l.dist}</b><span>${l.from} → ${l.to}</span>`;
+        if (l.kind === 'transfer') return `<b>↻ ${t('transfer')} · ${l.at}</b><span>${t('walk')} ${l.walkMin} ${t('min')} + ${t('wait')} ${l.waitMin} ${t('min')}</span>`;
+        return `<b><span class="tag">${l.line}</span>${t('dir')} ${l.dir}</b><span>${t('board')} ${l.from} → ${t('alight')} ${l.to} · ${l.stops} ${l.stops > 1 ? t('stops') : t('stop1')}</span>`;
+      };
+      html = `<section class="route"><h2>${t('lastRide')}</h2>
+        <dl class="ends"><dt>${t('from')}</dt><dd>${m.origin}</dd><dt>${t('to')}</dt><dd>${t('home')} (Vincennes)</dd></dl>
+        ${m.known ? `<ol class="tl ${m.state === 'MISSED' ? 'strike' : ''}">${m.legs.map((l) => `<li class="${l.kind === 'metro' || l.kind === 'rer' ? 'pt' : ''}"><span class="time">${l.dep}</span><span class="dot" aria-hidden="true"></span><div class="what">${what(l)}</div></li>`).join('')}</ol>
+        <p class="arrive">${t('arrival')} <span class="digit">${m.arr}</span></p>
+        ${m.state === 'MISSED' ? `<p><b>${t('MISSED')}</b> ${t('dMissed')}</p>` : ''}` : `<p>${t('dUnknown')}</p>`}
+        <p><button type="button" class="btn ghost" data-set="screen:home">◀ ${t('back')}</button></p></section>`;
+    } else {
+      html = `<section class="set"><h2>${t('sSettings')}</h2><form onsubmit="event.preventDefault(); savedMsg = MP.t('saved'); MP.set({});">
+        <fieldset><legend>${t('homeAddr')}</legend><input type="text" value="${t('homeVal')}" aria-label="${t('homeAddr')}"></fieldset>
+        <fieldset><legend>${t('origin')}</legend>
+          <label class="opt"><input type="radio" name="o" ${S.useLocation ? 'checked' : ''} onchange="MP.set({useLocation:true})"><span class="box"></span>${t('useLoc')}</label>
+          <label class="opt"><input type="radio" name="o" ${!S.useLocation ? 'checked' : ''} onchange="MP.set({useLocation:false})"><span class="box"></span>${t('manual')}</label>
+          ${!S.useLocation ? `<input type="text" value="${t('manualVal')}" aria-label="${t('manual')}">` : ''}
+        </fieldset>
+        <fieldset><legend>${t('language')}</legend><div class="seg">
+          <button type="button" class="btn ${S.lang === 'fr' ? '' : 'ghost'}" data-set="lang:fr" aria-pressed="${S.lang === 'fr'}">Français</button>
+          <button type="button" class="btn ${S.lang === 'en' ? '' : 'ghost'}" data-set="lang:en" aria-pressed="${S.lang === 'en'}">English</button></div></fieldset>
+        <p class="saved" role="status">${savedMsg}</p>
+        <button type="submit" class="btn">${t('save')}</button></form></section>`;
+      savedMsg = '';
+    }
+    document.getElementById('app').innerHTML = html;
+  };
+  document.addEventListener('keydown', (e) => {
+    if (e.target.matches?.('input, select')) return;
+    const i = MP.SCREENS.indexOf(MP.S.screen), n = MP.SCREENS.length;
+    if (e.key === 'ArrowLeft') MP.set({ screen: MP.SCREENS[(i + n - 1) % n] });
+    if (e.key === 'ArrowRight') MP.set({ screen: MP.SCREENS[(i + 1) % n] });
+  });
+  MP.start();
+</script>
+</body>
+</html>
