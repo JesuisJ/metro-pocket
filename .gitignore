@@ -1,0 +1,77 @@
+# ── Secrets & personal data (never commit) ─────────────────────────
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.mobileprovision
+*.keystore
+*.jks
+secrets/
+**/Secrets.swift
+**/Secrets.xcconfig
+local.properties
+# Local user settings (home address, location history, logs)
+*.local.json
+personal/
+logs/
+*.log
+
+# ── Claude Code local settings ─────────────────────────────────────
+.claude/settings.local.json
+
+# ── OS / editors ───────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*~
+.idea/
+.vscode/
+*.iml
+
+# ── Apple (macOS / iOS: Swift, Xcode, SwiftPM) ─────────────────────
+.build/
+.swiftpm/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+build/
+*.ipa
+*.dSYM/
+*.dSYM.zip
+
+# ── Android (Kotlin, Gradle) ───────────────────────────────────────
+.gradle/
+.kotlin/
+captures/
+*.apk
+*.aab
+.cxx/
+.externalNativeBuild/
+
+# ── Windows (C#, WinUI 3) ──────────────────────────────────────────
+bin/
+obj/
+*.user
+*.suo
+.vs/
+AppPackages/
+*.msix
+*.appx
+
+# ── Linux (C, GTK 4, CMake) ────────────────────────────────────────
+cmake-build-*/
+CMakeCache.txt
+CMakeFiles/
+_build/
+*.o
+*.a
+*.so
+
+# ── Misc ───────────────────────────────────────────────────────────
+node_modules/
+__pycache__/
+*.tmp

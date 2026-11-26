@@ -1,0 +1,64 @@
+# Métro Pocket — AI Workflow Log
+
+## 학습 목표
+사용자가 코드를 직접 작성하지 않고 AI를 활용해 요구사항 정의, 작업 분해, 도구 연동, 디자인 비교, 검수, 오류 수정, 테스트, 공개까지 경험한다.
+
+## 역할 분담
+Product Owner: 제품 선택, 화면 검수, 업무 지시, 권한 승인.
+ChatGPT: 기획, 프롬프트 설계, 결과 분석 및 다음 지시 지원.
+Claude Code: 파일 생성/수정, 실행, 테스트, Git 및 문서 관리.
+
+## 초기 기록 (2026-11-26)
+- STEP 1: 인스타그램 스마트 교통 키링 레퍼런스 분석. 실제 내부 구현/통신 방식은 미확인.
+- STEP 2: 막차 + 실시간 교통 + 귀가 도우미 통합. Métro Pocket, 다마고치풍 몬스터, LCD 그린, FR/EN, 실제 데이터 우선, 3개 화면 선택.
+- STEP 3: Physical Device / Full LCD / Modern Retro 세 가지 디자인 시안 제작을 Claude에게 위임.
+- STEP 4: 5개 네이티브 스택 후보, PRIM API 후보, monorepo, macOS 우선 개발. 사용자가 Tahoe 26.2 제공. 실제 환경/API 검증 전.
+- STEP 5: ChatGPT가 6개 초기 Markdown 문서 작성. Claude 개발은 아직 시작하지 않음.
+
+## 프롬프트 작성 원칙
+역할 + 맥락 + 목표 + 제약 + 완료 기준 + 보고 형식.
+큰 목표를 작은 작업으로 분리하고 결과물을 검수한다. 디자인 피드백은 스크린샷과 구체적인 변경 요청으로 전달한다. 실패 시 오류 원문과 재현 조건을 제공하고 AI가 수정/재검증하도록 한다.
+새 세션에서는 저장소 문서와 현재 Git 상태를 읽도록 한다.
+
+## 작업 기록 템플릿 (매 작업 추가)
+- 날짜/작업 ID:
+- 사용자 지시 (비밀정보 제거):
+- AI 도구/모델 (확인 가능한 경우):
+- 목표 및 완료 기준:
+- AI가 제안한 대안/결정:
+- 변경 파일/commit:
+- 실행 및 테스트 증거:
+- 사용자 검수 및 피드백:
+- 실패/차단 요소:
+- 다음 지시:
+- 배운 AI 활용 기술:
+
+## 1차 컨펌에서 보여줄 것
+초기 요구사항 → 디자인 3안 → 선택 및 수정 → AI 구현 → 오류 해결 사례 → 테스트 결과 → GitHub 공개 기록.
+토큰 사용량은 실제 확인 가능한 경우에만 기록한다. 사용량을 추정하여 사실처럼 제시하지 않는다. 공개 로그에는 인증 정보나 개인 주소/위치를 포함하지 않는다.
+
+## 작업 기록
+
+### 2026-11-26 / TASK 001 — 프로젝트 분석 및 개발 환경 조사
+- 사용자 지시: CLAUDE.md와 docs 문서를 읽고 개발 환경을 조사한다. 구현, 설치, 설정 변경, 저장소 생성은 금지.
+- AI 도구/모델: Claude Code 2.1.332, Claude Opus 5.5
+- 목표 및 완료 기준: 프로젝트 이해 내용, 설치된 도구, 필요한 도구, 차단 요소, 구축 순서, 승인 필요 항목을 한국어로 보고한다.
+- 확인된 환경: MacBook Pro 2020 (MacBookPro16,2), Intel Core i5 4코어, x86_64, RAM 16GB, macOS 26.2 (25C56), 남은 디스크 약 113GiB
+- 설치됨: Command Line Tools 26.2, Swift 6.2.3, macOS SDK 26.2, Homebrew 7.0.12 (/usr/local), Git 2.50.1 (전역 이름/이메일 설정됨), CMake 4.1.2, Ninja 1.12.1, pkg-config, .NET SDK 6.0.428, Docker CLI 29.2.1 (데몬 꺼짐), Python 3.13.3, Node 20.19.5
+- 설치 안 됨: Xcode.app, iOS 시뮬레이터, GitHub CLI(gh), Java/JDK, Android Studio, Android SDK, GTK 4, Windows/Linux 가상머신
+- 변경 파일: docs/ROADMAP.md, docs/AI_WORKFLOW.md (기록만 변경, 코드 없음)
+- 실행 증거: sw_vers, uname, system_profiler, df, xcode-select, swift, brew, git, dotnet, docker, pkg-config 등 읽기 전용 명령 실행
+- 차단 요소: Xcode가 없어 SwiftUI 앱 번들과 iOS 빌드를 진행할 수 없음. Android 도구 없음. Windows와 Linux GUI는 실제 실행 환경이 없음. Git 저장소가 아직 초기화되지 않음
+- 다음 지시: 설치 및 계정 작업에 대한 사용자 승인 대기
+
+### 2026-11-26 / TASK 002 — Git 및 GitHub 환경 구축
+- 사용자 지시: Git 초기화, gh 설치, 인증 확인, .gitignore, README 초안, 첫 로컬 commit, 문서 갱신. 공개 저장소 생성과 push는 금지.
+- 사용자 피드백 반영: TASK 001이 "Xcode 미설치 = 전 플랫폼 차단"처럼 보고된 부분을 수정했다. 플랫폼별 차단 요소를 따로 정리하고 CLT 기반 macOS 프로토타입 가능성을 실제로 시험했다.
+- AI 도구/모델: Claude Code 2.1.332, Claude Opus 5.5
+- 결정: 기본 브랜치 main. .env.example 추가 (키 자리만 있음). TEST_REPORT.md 생성.
+- 변경 파일: .gitignore, .env.example, README.md, docs/TEST_REPORT.md, docs/ARCHITECTURE.md, docs/ROADMAP.md, docs/AI_WORKFLOW.md
+- 실행 및 테스트 증거: docs/TEST_REPORT.md 참고 (SwiftUI 빌드/실행 성공, Swift Testing은 경로 옵션을 붙여 성공)
+- 비밀 검사: commit 전 grep으로 키/토큰/이메일 패턴 검사
+- 차단 요소: GitHub 로그인은 사용자 인증 필요. 전역 Git 이메일이 개인 주소이므로 공개 push 전에 GitHub noreply 주소로 바꿀지 결정 필요
+- 다음 지시: GitHub 로그인, 작성자 이메일 결정, 공개 저장소 생성 승인
+- 배운 AI 활용 기술: AI의 보고 중 과장된 결론을 PO가 지적하면, AI가 실제 실험으로 다시 검증한다
