@@ -49,8 +49,8 @@ struct FontTests {
     @Test func bundledFontsAndLicencesArePresentAndRegister() throws {
         for f in Fonts.fontFiles + Fonts.licenseFiles { #expect(Fonts.fileURL(f) != nil, "\(f)") }
         #expect(Fonts.register())
-        #expect(NSFont(name: Fonts.pixelName, size: 16) != nil)
-        #expect(NSFont(name: Fonts.digitName, size: 16) != nil)
+        #expect(Fonts.familyName(Fonts.pixelCTFont(16)) == "Pixelify Sans")
+        #expect(Fonts.familyName(Fonts.digitCTFont(16)) == "Press Start 2P")
         let ofl = try String(contentsOf: try #require(Fonts.fileURL("OFL-PixelifySans.txt")), encoding: .utf8)
         #expect(ofl.contains("SIL OPEN FONT LICENSE"))
     }
@@ -63,14 +63,14 @@ struct FontTests {
     }
 
     @Test func everyPixelFontStringHasAllGlyphs() {
-        let pixel = Fonts.pixelNSFont(16)
+        let pixel = Fonts.pixelCTFont(16)
         for lang in AppLanguage.allCases {
             let l = L10n(lang)
             var texts = MochiState.allCases.map(l.bubble) + [l.t("lastRide"), l.t("nextTitle"), l.t("setTitle"), "Métro Pocket"]
             texts.append("\(l.t("lastRide")) · 34 \(l.t("min"))")
             for t in texts { #expect(Fonts.covers(pixel, t), "\(lang): \(t)") }
         }
-        let digit = Fonts.digitNSFont(40)
+        let digit = Fonts.digitCTFont(40)
         #expect(Fonts.covers(digit, "0123456789+-:"))
         // Arrows are never drawn with the pixel font (missing glyph).
         #expect(!Fonts.covers(pixel, "→"))
@@ -79,12 +79,12 @@ struct FontTests {
     @Test(arguments: ["Vérifie ton trajet.", "Données fictives", "fi fl ff", "J’attends les infos…"])
     func noLigatureMergesLetters(text: String) {
         // Regression: "fi" became one glyph that reads like "A" / "F".
-        #expect(Fonts.glyphCount(Fonts.pixelNSFont(16), text) == text.count)
+        #expect(Fonts.glyphCount(Fonts.pixelCTFont(16), text) == text.count)
     }
 
     @Test func pixelFontIsReallyThePixelFont() {
-        #expect(Fonts.pixelNSFont(17).familyName == "Pixelify Sans")
-        #expect(Fonts.digitNSFont(60).familyName == "Press Start 2P")
+        #expect(Fonts.familyName(Fonts.pixelCTFont(17)) == "Pixelify Sans")
+        #expect(Fonts.familyName(Fonts.digitCTFont(60)) == "Press Start 2P")
     }
 }
 

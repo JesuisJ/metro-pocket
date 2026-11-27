@@ -7,7 +7,7 @@ struct StatCell: View {
     var struck = false
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(label).font(.system(size: 12)).foregroundStyle(Palette.pixelSecondary)
+            Text(label).font(.sys(12)).foregroundStyle(Palette.pixelSecondary)
                 .lineLimit(2).fixedSize(horizontal: false, vertical: true)
             value.foregroundStyle(Palette.pixelPrimary).strikethrough(struck).opacity(struck ? 0.75 : 1)
         }
@@ -80,7 +80,7 @@ struct NextDepartureCard: View {
                     Text("→").foregroundStyle(Palette.pixelSecondary).accessibilityHidden(true)
                     Text(d.direction)
                 }
-                .font(.system(size: 16, weight: .semibold)).foregroundStyle(Palette.pixelPrimary)
+                .font(.sys(16, weight: .semibold)).foregroundStyle(Palette.pixelPrimary)
                 .padding(.bottom, 8)
             }
             content
@@ -92,13 +92,13 @@ struct NextDepartureCard: View {
             SmallNote(text: l.t("noData"), size: 14)
         } else if let n = status.upcoming.first, let d = status.nextDepartures {
             HStack(spacing: 8) {
-                Text(l.t("inMin", ["n": "\(n.inMinutes)"])).font(.system(size: 24, weight: .heavy))
+                Text(l.t("inMin", ["n": "\(n.inMinutes)"])).font(.sys(24, weight: .heavy))
                 CatchBadge(status: n.catchStatus, l: l)
             }
             .foregroundStyle(Palette.pixelPrimary)
             HStack(spacing: 6) {
                 PixelIcon("walk", size: 20)
-                Text(l.t("walkTo", ["n": "\(d.walkMinutes)"])).font(.system(size: 14))
+                Text(l.t("walkTo", ["n": "\(d.walkMinutes)"])).font(.sys(14))
             }
             .foregroundStyle(Palette.pixelPrimary)
             .padding(.vertical, 6)
@@ -109,7 +109,7 @@ struct NextDepartureCard: View {
                 let n2 = status.upcoming[1]
                 (Text(l.t("then") + " ") + timeText(n2.time, now: status.now, size: 14, weight: .regular, l: l)
                     + Text(" (" + l.t("inMin", ["n": "\(n2.inMinutes)"]) + ")"))
-                    .font(.system(size: 14)).foregroundStyle(Palette.pixelSecondary).padding(.top, 6)
+                    .font(.sys(14)).foregroundStyle(Palette.pixelSecondary).padding(.top, 6)
             }
             SmallNote(text: l.t("catchRule", ["m": "\(Rules.catchMarginMinutes)"])).padding(.top, 4)
         } else {
@@ -145,7 +145,7 @@ struct TrackView: View {
                             Rectangle().fill(i == stopIndex ? Palette.pixelPrimary : Palette.lcd)
                                 .frame(width: 12, height: 12)
                                 .overlay(Rectangle().strokeBorder(Palette.pixelPrimary, lineWidth: 3))
-                            Text(name).font(.system(size: 10, weight: i == stopIndex ? .bold : .regular)).fixedSize()
+                            Text(name).font(.sys(10, weight: i == stopIndex ? .bold : .regular)).fixedSize()
                         }
                         .foregroundStyle(Palette.pixelPrimary)
                         .position(x: w * pos(Double(i)), y: 30)
@@ -202,7 +202,7 @@ struct RouteStripCard: View {
                 .frame(height: 48)
                 .opacity(gone ? 0.75 : 1)
                 (Text(l.t("demoData") + " · " + l.t("arrival") + " ") + timeText(j.arrival, now: status.now, size: 12, weight: .regular, l: l))
-                    .font(.system(size: 12)).foregroundStyle(Palette.pixelSecondary).padding(.top, 2)
+                    .font(.sys(12)).foregroundStyle(Palette.pixelSecondary).padding(.top, 2)
             }
         }
     }
@@ -217,7 +217,7 @@ struct RouteStripCard: View {
                 if leg.mode == .walk { PixelIcon("walk", size: 16, color: fg) }
                 if leg.mode == .transfer { PixelIcon("transfer", size: 16, color: fg) }
                 Text(solid ? "\(leg.line ?? "") · \(leg.durationMinutes)′" : "\(leg.durationMinutes)′")
-                    .font(.system(size: 13, weight: .bold)).lineLimit(1)
+                    .font(.sys(13, weight: .bold)).lineLimit(1)
             }
             .foregroundStyle(fg)
             .padding(.horizontal, 6)

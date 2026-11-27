@@ -19,16 +19,20 @@ struct RetroSwitch: View {
         .accessibilityLabel(label)
         .accessibilityValue(isOn ? "1" : "0")
         .accessibilityAddTraits(.isToggle)
+        .accessibilityIdentifier("settings-location")
     }
 }
 
 struct RetroTextField: View {
     var placeholder: String
     @Binding var text: String
+    var id: String = ""
     var body: some View {
         TextField(placeholder, text: $text)
+            .accessibilityIdentifier(id)
+            .submitLabel(.done)
             .textFieldStyle(.plain)
-            .font(.system(size: 15))
+            .font(.sys(15))
             .foregroundStyle(Palette.pixelPrimary)
             .padding(.horizontal, 12)
             .frame(minHeight: 44)
@@ -45,7 +49,7 @@ struct LanguageSegment: View {
             ForEach([(AppLanguage.fr, "Français"), (.en, "English")], id: \.0) { lang, name in
                 Button { onSelect(lang) } label: {
                     Text(name)
-                        .font(.system(size: 14, weight: .bold))
+                        .font(.sys(14, weight: .bold))
                         .foregroundStyle(selected == lang ? Palette.lcd : Palette.pixelPrimary)
                         .padding(.horizontal, 16)
                         .frame(minHeight: 44)
@@ -54,6 +58,7 @@ struct LanguageSegment: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(selected == lang ? [.isSelected] : [])
+                .accessibilityIdentifier("lang-\(lang.rawValue)")
             }
         }
         .clipShape(RoundedRectangle(cornerRadius: 12))
@@ -68,7 +73,16 @@ struct SettingsView: View {
     var l: L10n { model.l }
 
     func label(_ s: String) -> some View {
-        Text(s).font(.system(size: 14, weight: .bold)).foregroundStyle(Palette.pixelPrimary).padding(.bottom, 6)
+        Text(s).font(.sys(14, weight: .bold)).foregroundStyle(Palette.pixelPrimary).padding(.bottom, 6)
+    }
+
+    var addressField: some View {
+        RetroTextField(placeholder: l.t("homePlaceholder"), text: $model.draft.homeAddress, id: "settings-address")
+    }
+
+    var searchButton: some View {
+        Button(l.t("search")) {}.buttonStyle(GhostButtonStyle()).disabled(true)
+            .help(l.t("searchOff"))
     }
 
     var body: some View {
@@ -77,16 +91,22 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: 16) {
                 VStack(alignment: .leading, spacing: 0) {
                     label(l.t("homeAddr"))
-                    HStack(spacing: 8) {
-                        RetroTextField(placeholder: l.t("homePlaceholder"), text: $model.draft.homeAddress)
-                        Button(l.t("search")) {}.buttonStyle(GhostButtonStyle()).disabled(true)
-                            .help(l.t("searchOff"))
+                    // Like the prototype (flex-wrap, input ≥ 240): the button goes below the field on narrow screens.
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 8) {
+                            addressField.frame(minWidth: 240)
+                            searchButton
+                        }
+                        VStack(alignment: .leading, spacing: 8) {
+                            addressField
+                            searchButton
+                        }
                     }
                     SmallNote(text: "\(l.t("addrLocal")) \(l.t("searchOff"))", size: 13).padding(.top, 6)
                 }
                 VStack(alignment: .leading, spacing: 0) {
                     HStack {
-                        Text(l.t("useLoc")).font(.system(size: 14, weight: .bold)).foregroundStyle(Palette.pixelPrimary)
+                        Text(l.t("useLoc")).font(.sys(14, weight: .bold)).foregroundStyle(Palette.pixelPrimary)
                         Spacer()
                         RetroSwitch(isOn: $model.draft.useLocation, label: l.t("useLoc"))
                     }
@@ -95,7 +115,7 @@ struct SettingsView: View {
                 if !model.draft.useLocation {
                     VStack(alignment: .leading, spacing: 0) {
                         label(l.t("manual"))
-                        RetroTextField(placeholder: l.t("manualPlaceholder"), text: $model.draft.manualStation)
+                        RetroTextField(placeholder: l.t("manualPlaceholder"), text: $model.draft.manualStation, id: "settings-manual")
                         SmallNote(text: l.t("manualHint"), size: 13).padding(.top, 6)
                     }
                 }
@@ -107,15 +127,17 @@ struct SettingsView: View {
                     label(l.t("dataSrc")).padding(.bottom, -6)
                     HStack(spacing: 8) {
                         if model.showsDemoBadge { DemoChip(l: l) }
-                        Text(l.t("dataDemo")).font(.system(size: 15, weight: .semibold)).foregroundStyle(Palette.pixelPrimary)
+                        Text(l.t("dataDemo")).font(.sys(15, weight: .semibold)).foregroundStyle(Palette.pixelPrimary)
                     }
                     SmallNote(text: l.t("prim"), size: 13)
                 }
                 Button(l.t("save")) { model.saveSettings() }.buttonStyle(PrimaryButtonStyle())
                     .keyboardShortcut("s", modifiers: .command)
+                    .accessibilityIdentifier("settings-save")
                 Text(model.hasUnsavedChanges ? l.t("unsaved") : (model.toast ?? " "))
-                    .font(.system(size: 14)).foregroundStyle(Palette.pixelPrimary)
+                    .font(.sys(14)).foregroundStyle(Palette.pixelPrimary)
                     .accessibilityAddTraits(.updatesFrequently)
+                    .accessibilityIdentifier("settings-status")
             }
         }
     }

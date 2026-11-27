@@ -125,7 +125,7 @@ struct TopTab: View {
             HStack(spacing: 8) {
                 PixelIcon(screen.icon, size: 20, color: on ? Palette.pixelPrimary : Palette.pixelSecondary)
                     .background(on ? RoundedRectangle(cornerRadius: 4).fill(Palette.lcd).padding(-2) : nil)
-                Text(model.l.t(screen.titleKey)).font(.system(size: 14, weight: on ? .bold : .regular))
+                Text(model.l.t(screen.titleKey)).font(.sys(14, weight: on ? .bold : .regular))
             }
             .foregroundStyle(on ? Palette.pixelPrimary : Palette.pixelSecondary)
             .padding(.horizontal, 12)
@@ -135,6 +135,7 @@ struct TopTab: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(on ? [.isSelected] : [])
+        .accessibilityIdentifier("toptab-\(screen.rawValue)")
     }
 }
 
@@ -148,7 +149,7 @@ struct BottomTabs: View {
                     VStack(spacing: 2) {
                         PixelIcon(s.icon, size: 20, color: on ? Palette.pixelPrimary : Palette.pixelSecondary)
                             .background(on ? RoundedRectangle(cornerRadius: 4).fill(Palette.lcd).padding(-4) : nil)
-                        Text(model.l.t(s.titleKey)).font(.system(size: 12, weight: on ? .bold : .regular))
+                        Text(model.l.t(s.titleKey)).font(.sys(12, weight: on ? .bold : .regular))
                     }
                     .foregroundStyle(on ? Palette.pixelPrimary : Palette.pixelSecondary)
                     .frame(maxWidth: .infinity, minHeight: 56)
@@ -156,6 +157,7 @@ struct BottomTabs: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(on ? [.isSelected] : [])
+                .accessibilityIdentifier("tab-\(s.rawValue)")
             }
         }
         .background(Palette.paper)

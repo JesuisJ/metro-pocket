@@ -74,7 +74,7 @@
     "setTitle": "Réglages",
     "homeAddr": "Adresse de la maison",
     "homePlaceholder": "ex. 12 rue de l’Exemple, 94300 Vincennes",
-    "addrLocal": "Enregistrée uniquement sur ce Mac.",
+    "addrLocal": "Enregistrée uniquement sur cet appareil.",
     "search": "Rechercher",
     "searchOff": "Recherche d’adresse non connectée (DEMO).",
     "useLoc": "Utiliser ma position",
@@ -110,7 +110,13 @@
     "sc_no-route": "Aucun trajet",
     "sc_permission-denied": "Position refusée",
     "sc_api-error": "Erreur de la source",
-    "sc_stale-data": "Données anciennes"
+    "sc_stale-data": "Données anciennes",
+    "demoTools": "Outils de démo",
+    "demoToolsHint": "Pour la vérification : change le scénario fictif. Aucune donnée réelle n’est utilisée.",
+    "demoStates": "États de Mochi",
+    "demoSituations": "Situations",
+    "demoClockRunning": "Horloge DEMO : en marche",
+    "demoClockPaused": "Horloge DEMO : en pause"
   },
   "en": {
     "appName": "Métro Pocket",
@@ -186,7 +192,7 @@
     "setTitle": "Settings",
     "homeAddr": "Home address",
     "homePlaceholder": "e.g. 12 rue de l’Exemple, 94300 Vincennes",
-    "addrLocal": "Stored only on this Mac.",
+    "addrLocal": "Stored only on this device.",
     "search": "Search",
     "searchOff": "Address search not connected (DEMO).",
     "useLoc": "Use my location",
@@ -222,6 +228,12 @@
     "sc_no-route": "No route",
     "sc_permission-denied": "Location denied",
     "sc_api-error": "Data source error",
-    "sc_stale-data": "Old data"
+    "sc_stale-data": "Old data",
+    "demoTools": "Demo tools",
+    "demoToolsHint": "For review: switch the fictional scenario. No real data is used.",
+    "demoStates": "Mochi states",
+    "demoSituations": "Situations",
+    "demoClockRunning": "DEMO clock: running",
+    "demoClockPaused": "DEMO clock: paused"
   }
 }

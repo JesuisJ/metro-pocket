@@ -7,7 +7,7 @@ struct DemoChip: View {
     var size: CGFloat = 12
     var body: some View {
         Text(l.t("demo"))
-            .font(.system(size: size, weight: .bold))
+            .font(.sys(size, weight: .bold))
             .tracking(1)
             .foregroundStyle(Palette.lcd)
             .padding(.horizontal, 8).padding(.vertical, 5)
@@ -15,6 +15,7 @@ struct DemoChip: View {
             .fixedSize()
             .help(l.t("demoData"))
             .accessibilityLabel(l.t("demoData"))
+            .accessibilityIdentifier("demo-badge")
     }
 }
 
@@ -25,7 +26,7 @@ struct LineChip: View {
     var isRER: Bool { line.uppercased().hasPrefix("RER") }
     var body: some View {
         Text(line)
-            .font(.system(size: size, weight: .bold))
+            .font(.sys(size, weight: .bold))
             .foregroundStyle(isRER ? Palette.paper : Palette.lcd)
             .padding(.horizontal, 7).padding(.vertical, 4)
             .background(RoundedRectangle(cornerRadius: 6).fill(isRER ? Palette.pixelSecondary : Palette.pixelPrimary))
@@ -38,7 +39,7 @@ func timeText(_ date: Date, now: Date?, size: CGFloat, weight: Font.Weight = .bo
     let base = Text(ServiceTime.hm(date)).font(Fonts.body(size, weight))
     guard ServiceTime.isNextDay(date, relativeTo: now) else { return base }
     let sup = max(9, (size * 0.55).rounded())
-    return base + Text("+1").font(.system(size: sup, weight: .bold)).baselineOffset(size * 0.42)
+    return base + Text("+1").font(.sys(sup, weight: .bold)).baselineOffset(size * 0.42)
 }
 
 struct Card<Content: View>: View {
@@ -67,7 +68,7 @@ struct PrimaryButtonStyle: ButtonStyle {
     var fullWidth = true
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(size: 15, weight: .bold))
+            .font(.sys(15, weight: .bold))
             .foregroundStyle(Palette.lcd)
             .padding(.horizontal, 14)
             .frame(maxWidth: fullWidth ? .infinity : nil, minHeight: 44)
@@ -81,7 +82,7 @@ struct GhostButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(size: 15, weight: .bold))
+            .font(.sys(15, weight: .bold))
             .foregroundStyle(Palette.pixelPrimary)
             .padding(.horizontal, 14)
             .frame(minHeight: 44)
@@ -117,7 +118,7 @@ struct CatchBadge: View {
     var body: some View {
         let shape = Capsule(style: .circular)
         Text(l.catchLabel(status))
-            .font(.system(size: 12, weight: .bold))
+            .font(.sys(12, weight: .bold))
             .foregroundStyle(status == .tooLate ? Palette.alert : Palette.pixelPrimary)
             .padding(.horizontal, 8).padding(.vertical, 3)
             .background(shape.fill(status == .catchable ? Palette.lcd : status == .tight ? Palette.lcdHighlight : Palette.paper))
@@ -134,7 +135,7 @@ struct AlertNote: View {
     var text: String
     var body: some View {
         Text(text)
-            .font(.system(size: 14))
+            .font(.sys(14))
             .foregroundStyle(Palette.pixelPrimary)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.vertical, 6).padding(.leading, 14).padding(.trailing, 10)
@@ -151,7 +152,7 @@ struct SmallNote: View {
     var text: String
     var size: CGFloat = 12
     var body: some View {
-        Text(text).font(.system(size: size)).foregroundStyle(Palette.pixelSecondary)
+        Text(text).font(.sys(size)).foregroundStyle(Palette.pixelSecondary)
             .fixedSize(horizontal: false, vertical: true)
     }
 }
@@ -168,7 +169,7 @@ struct OriginDestRow: View {
             Text("→").foregroundStyle(Palette.pixelSecondary).accessibilityHidden(true)
             Text(dest)
         }
-        .font(.system(size: 16, weight: .semibold))
+        .font(.sys(16, weight: .semibold))
         .foregroundStyle(Palette.pixelPrimary)
         .padding(.bottom, 8)
     }

@@ -35,6 +35,7 @@ struct Bubble: View {
                 }
             }
             .accessibilityAddTraits(.updatesFrequently)
+            .accessibilityIdentifier("mochi-bubble")
     }
 }
 
@@ -117,7 +118,7 @@ struct LCDDeviceView: View {
             .overlay(alignment: .topTrailing) {
                 if style != .mini {
                     Text(l.t("demo"))
-                        .font(.system(size: 10, weight: .bold)).tracking(1)
+                        .font(.sys(10, weight: .bold)).tracking(1)
                         .foregroundStyle(Palette.lcd)
                         .padding(.horizontal, 5).padding(.vertical, 3)
                         .background(RoundedRectangle(cornerRadius: 3).fill(Palette.pixelPrimary))
@@ -132,12 +133,13 @@ struct LCDDeviceView: View {
         VStack(alignment: align, spacing: 4) {
             Bubble(text: l.bubble(status.mochi), tail: style == .row ? .left : style == .column ? .up : .none)
                 .padding(.bottom, 2)
-            Text(cd.label).font(.system(size: 13, weight: .semibold))
+            Text(cd.label).font(.sys(13, weight: .semibold))
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(cd.big).font(Fonts.digit(digitSize)).minimumScaleFactor(0.6).lineLimit(1)
-                if !cd.unit.isEmpty { Text(cd.unit).font(.system(size: 16, weight: .bold)) }
+                if !cd.unit.isEmpty { Text(cd.unit).font(.sys(16, weight: .bold)) }
             }
             .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("countdown")
             leaveBy
             if style == .mini { miniNext.padding(.top, 2) }
         }
@@ -147,14 +149,14 @@ struct LCDDeviceView: View {
 
     @ViewBuilder var leaveBy: some View {
         if let rec = status.recommendedDeparture, status.mochi != .missed {
-            let main = Text(l.t("leaveBy") + " ").font(.system(size: 14)) + timeText(rec, now: status.now, size: 16, l: l)
+            let main = Text(l.t("leaveBy") + " ").font(.sys(14)) + timeText(rec, now: status.now, size: 16, l: l)
             if style == .mini {
                 main
             } else {
-                main + Text(" · " + l.t("margin")).font(.system(size: 12))
+                main + Text(" · " + l.t("margin")).font(.sys(12))
             }
         } else {
-            Text(" ").font(.system(size: 14))
+            Text(" ").font(.sys(14))
         }
     }
 
@@ -167,6 +169,6 @@ struct LCDDeviceView: View {
                 Text(status.isKnown ? l.t("serviceEnded") : l.t("noData"))
             }
         }
-        .font(.system(size: 14, weight: .semibold))
+        .font(.sys(14, weight: .semibold))
     }
 }

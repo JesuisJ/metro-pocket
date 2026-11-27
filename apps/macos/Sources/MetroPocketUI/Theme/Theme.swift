@@ -1,6 +1,8 @@
-import AppKit
 import CoreText
 import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#endif
 
 /// Concept D colour tokens (docs/DESIGN.md, shared/design-tokens/tokens.json).
 public enum Palette {
@@ -76,53 +78,50 @@ public enum Fonts {
             }
         }
         registered = ok
-        return ok && NSFont(name: pixelName, size: 12) != nil && NSFont(name: digitName, size: 12) != nil
-    }
-
-    public static func pixelNSFont(_ size: CGFloat, weight: CGFloat = 600) -> NSFont {
-        register()
-        guard let base = NSFont(name: pixelName, size: size) else { return .monospacedSystemFont(ofSize: size, weight: .semibold) }
-        let desc = base.fontDescriptor.addingAttributes([
-            .init(rawValue: kCTFontVariationAttribute as String): [wghtAxis: NSNumber(value: Double(weight))],
-            .featureSettings: noLigatures,
-        ])
-        return NSFont(descriptor: desc, size: size) ?? base
-    }
-
-    public static func digitNSFont(_ size: CGFloat) -> NSFont {
-        register()
-        guard let base = NSFont(name: digitName, size: size) else { return .monospacedDigitSystemFont(ofSize: size, weight: .bold) }
-        return NSFont(descriptor: base.fontDescriptor.addingAttributes([.featureSettings: noLigatures]), size: size) ?? base
+        return ok && familyName(CTFontCreateWithName(pixelName as CFString, 12, nil)) == "Pixelify Sans"
+            && familyName(CTFontCreateWithName(digitName as CFString, 12, nil)) == "Press Start 2P"
     }
 
     /// Ligatures off: Pixelify Sans turns "fi" into one glyph that reads like "A" ("fictives" → "Actives",
     /// "Vérifie" → "VériFie"). Same fix as `font-variant-ligatures: none` in the prototype.
-    static let noLigatures: [[NSFontDescriptor.FeatureKey: Any]] = [
-        [.typeIdentifier: kLigaturesType, .selectorIdentifier: kCommonLigaturesOffSelector],
-        [.typeIdentifier: kLigaturesType, .selectorIdentifier: kRareLigaturesOffSelector],
-        [.init(rawValue: kCTFontOpenTypeFeatureTag as String): "liga", .init(rawValue: kCTFontOpenTypeFeatureValue as String): 0],
-        [.init(rawValue: kCTFontOpenTypeFeatureTag as String): "dlig", .init(rawValue: kCTFontOpenTypeFeatureValue as String): 0],
+    static let noLigatures: [[String: Any]] = [
+        [kCTFontFeatureTypeIdentifierKey as String: kLigaturesType, kCTFontFeatureSelectorIdentifierKey as String: kCommonLigaturesOffSelector],
+        [kCTFontFeatureTypeIdentifierKey as String: kLigaturesType, kCTFontFeatureSelectorIdentifierKey as String: kRareLigaturesOffSelector],
+        [kCTFontOpenTypeFeatureTag as String: "liga", kCTFontOpenTypeFeatureValue as String: 0],
+        [kCTFontOpenTypeFeatureTag as String: "dlig", kCTFontOpenTypeFeatureValue as String: 0],
     ]
 
+    /// CoreText only, so the same code runs on macOS and iOS.
+    static func make(_ name: String, _ size: CGFloat, weight: CGFloat?) -> CTFont {
+        register()
+        var attrs: [String: Any] = [kCTFontNameAttribute as String: name, kCTFontFeatureSettingsAttribute as String: noLigatures]
+        if let weight { attrs[kCTFontVariationAttribute as String] = [wghtAxis: NSNumber(value: Double(weight))] }
+        return CTFontCreateWithFontDescriptor(CTFontDescriptorCreateWithAttributes(attrs as CFDictionary), size, nil)
+    }
+
+    public static func pixelCTFont(_ size: CGFloat, weight: CGFloat = 600) -> CTFont { make(pixelName, size, weight: weight) }
+    public static func digitCTFont(_ size: CGFloat) -> CTFont { make(digitName, size, weight: nil) }
+    public static func familyName(_ font: CTFont) -> String { CTFontCopyFamilyName(font) as String }
+
     /// Number of glyphs CoreText draws for `text` (used to prove no ligature merges letters).
-    public static func glyphCount(_ font: NSFont, _ text: String) -> Int {
-        let line = CTLineCreateWithAttributedString(NSAttributedString(string: text, attributes: [.font: font]))
-        return CTLineGetGlyphCount(line)
+    public static func glyphCount(_ font: CTFont, _ text: String) -> Int {
+        let str = CFAttributedStringCreate(nil, text as CFString, [kCTFontAttributeName: font] as CFDictionary)!
+        return CTLineGetGlyphCount(CTLineCreateWithAttributedString(str))
     }
 
     /// Pixelify Sans (logo 20, bubble 16, card title 17).
-    public static func pixel(_ size: CGFloat, weight: CGFloat = 600) -> Font { Font(pixelNSFont(size, weight: weight) as CTFont) }
+    public static func pixel(_ size: CGFloat, weight: CGFloat = 600) -> Font { Font(pixelCTFont(size, weight: weight)) }
     /// Press Start 2P (countdown 40/60/36, top clock 11).
-    public static func digit(_ size: CGFloat) -> Font { Font(digitNSFont(size) as CTFont) }
+    public static func digit(_ size: CGFloat) -> Font { Font(digitCTFont(size)) }
     public static func body(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
-        .system(size: size, weight: weight).monospacedDigit()
+        .system(size: scaled(size), weight: weight).monospacedDigit()
     }
 
     /// True when every character of `text` has a glyph in the font (no silent fallback).
-    public static func covers(_ font: NSFont, _ text: String) -> Bool {
+    public static func covers(_ font: CTFont, _ text: String) -> Bool {
         let chars = Array(text.utf16)
         var glyphs = [CGGlyph](repeating: 0, count: chars.count)
-        return CTFontGetGlyphsForCharacters(font as CTFont, chars, &glyphs, chars.count)
+        return CTFontGetGlyphsForCharacters(font, chars, &glyphs, chars.count)
     }
 }
 
@@ -134,5 +133,24 @@ public enum LayoutClass: Equatable, Sendable {
 
     public init(width: CGFloat) {
         if width >= 1100 { self = .wide } else if width >= 720 { self = .regular } else { self = .narrow }
+    }
+}
+
+public extension Fonts {
+    /// iOS: system text follows Dynamic Type (capped at 1.35× so the LCD layout keeps working).
+    /// macOS: unchanged sizes. Pixel fonts keep their fixed design sizes.
+    static func scaled(_ size: CGFloat) -> CGFloat {
+        #if os(iOS)
+        return min(UIFontMetrics.default.scaledValue(for: size), size * 1.35)
+        #else
+        return size
+        #endif
+    }
+}
+
+public extension Font {
+    /// System font with Dynamic Type scaling on iOS (same size as before on macOS).
+    static func sys(_ size: CGFloat, weight: Font.Weight = .regular) -> Font {
+        .system(size: Fonts.scaled(size), weight: weight)
     }
 }

@@ -85,6 +85,14 @@ struct SettingsTests {
         #expect(SettingsStore(defaults: d, defaultLanguage: .fr).load().language == .en)
     }
 
+    @Test func resetRemovesEverySavedSetting() {
+        let d = freshDefaults()
+        let store = SettingsStore(defaults: d, defaultLanguage: .fr)
+        store.save(UserSettings(homeAddress: "x", useLocation: false, manualStation: "y", language: .en))
+        store.reset()
+        #expect(store.load() == UserSettings(language: .fr))
+    }
+
     @Test func systemLanguageDefault() {
         #expect(AppLanguage.systemDefault(preferred: ["en-GB"]) == .en)
         #expect(AppLanguage.systemDefault(preferred: ["ko-KR", "fr-FR"]) == .fr)

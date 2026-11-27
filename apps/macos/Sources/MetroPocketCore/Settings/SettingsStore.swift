@@ -65,4 +65,9 @@ public final class SettingsStore: @unchecked Sendable {
     public func saveLanguage(_ lang: AppLanguage) {
         defaults.set(lang.rawValue, forKey: Key.language)
     }
+
+    /// Removes every saved setting (used by UI tests via the `--reset` launch argument).
+    public func reset() {
+        for k in [Key.homeAddress, Key.useLocation, Key.manualStation, Key.language] { defaults.removeObject(forKey: k) }
+    }
 }

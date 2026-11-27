@@ -54,7 +54,7 @@ struct RouteView: View {
             } else {
                 Card {
                     CardTitle(text: l.t("lastRide"))
-                    Text(l.t("routeUnknown")).font(.system(size: 16)).foregroundStyle(Palette.pixelPrimary)
+                    Text(l.t("routeUnknown")).font(.sys(16)).foregroundStyle(Palette.pixelPrimary)
                     if let r = status.reason { SmallNote(text: l.reason(r), size: 14).padding(.top, 6) }
                 }
             }
@@ -75,7 +75,7 @@ struct RouteView: View {
             .padding(.bottom, 10)
             (Text("\(l.transfers(j.transferCount)) · \(l.t("walking")) \(j.walkingMinutes) \(l.t("min")) · \(l.t("leaveBy")) ")
                 + timeText(rec, now: status.now, size: 14, weight: .regular, l: l) + Text(" (\(l.t("margin")))"))
-                .font(.system(size: 14)).foregroundStyle(Palette.pixelSecondary)
+                .font(.sys(14)).foregroundStyle(Palette.pixelSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             if status.showsPlusOneLegend { SmallNote(text: l.t("nextDay"), size: 14).padding(.top, 6) }
             if gone { AlertNote(text: l.t("routeMissed")).padding(.top, 8) }
@@ -105,6 +105,8 @@ struct TimelineRowView: View {
     var struck: Bool
 
     var isLeg: Bool { row.kind == .walk || row.kind == .ride || row.kind == .transfer }
+    /// "00:12+1" at 16 pt needs ~58 pt; grows with Dynamic Type on iOS (58 on macOS).
+    var timeWidth: CGFloat { Fonts.scaled(58) }
 
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
@@ -112,17 +114,16 @@ struct TimelineRowView: View {
                 if let t = row.time { timeText(t, now: now, size: 16, l: l).strikethrough(struck) } else { Text("") }
             }
             .foregroundStyle(Palette.pixelPrimary)
-            .frame(width: 58, alignment: .leading)
             .padding(.top, 3)
             .lineLimit(1)
             .fixedSize()
-            .frame(width: 58, alignment: .leading)
+            .frame(width: timeWidth, alignment: .leading)
 
             iconColumn
             bodyColumn
         }
         .padding(.vertical, 5)
-        .background(alignment: .leading) { rail.frame(width: 30).offset(x: 58 + 8) }
+        .background(alignment: .leading) { rail.frame(width: 30).offset(x: timeWidth + 8) }
         .accessibilityElement(children: .combine)
     }
 
@@ -152,11 +153,11 @@ struct TimelineRowView: View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 6) {
                 if row.kind == .ride, let line = row.line { LineChip(line: line) }
-                Text(row.title).font(.system(size: isLeg ? 15 : 16, weight: isLeg ? .semibold : .bold))
+                Text(row.title).font(.sys(isLeg ? 15 : 16, weight: isLeg ? .semibold : .bold))
             }
             if let sub = row.subtitle {
                 HStack(spacing: 6) {
-                    Text(sub).font(.system(size: 14)).foregroundStyle(Palette.pixelSecondary)
+                    Text(sub).font(.sys(14)).foregroundStyle(Palette.pixelSecondary)
                     if row.chipInSubtitle, let line = row.line { LineChip(line: line) }
                 }
             }

@@ -1,15 +1,17 @@
 // swift-tools-version:6.0
 // Métro Pocket — macOS native app (Swift + SwiftUI). No WebView, no cross-platform UI.
-// MetroPocketCore has no UI and is meant to be reused by the iOS app.
+// MetroPocketCore (logic) and MetroPocketUI (SwiftUI) are also used by apps/ios.
 import PackageDescription
 
 let package = Package(
     name: "MetroPocket",
     defaultLocalization: "fr",
-    platforms: [.macOS(.v14)],
+    platforms: [.macOS(.v14), .iOS(.v17)],
     products: [
         .executable(name: "MetroPocket", targets: ["MetroPocketMac"]),
         .library(name: "MetroPocketCore", targets: ["MetroPocketCore"]),
+        // Shared SwiftUI design system + screens, used by the macOS app and the iOS app (apps/ios).
+        .library(name: "MetroPocketUI", targets: ["MetroPocketUI"]),
     ],
     targets: [
         .target(
