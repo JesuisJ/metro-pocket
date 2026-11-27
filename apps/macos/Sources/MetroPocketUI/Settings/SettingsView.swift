@@ -1,0 +1,122 @@
+import MetroPocketCore
+import SwiftUI
+
+struct RetroSwitch: View {
+    @Binding var isOn: Bool
+    var label: String
+    var body: some View {
+        Button { isOn.toggle() } label: {
+            RoundedRectangle(cornerRadius: 15, style: .circular).fill(isOn ? Palette.lcd : Palette.shellDark)
+                .overlay(RoundedRectangle(cornerRadius: 15, style: .circular).strokeBorder(Palette.pixelPrimary, lineWidth: 2))
+                .overlay(alignment: .leading) {
+                    Circle().fill(Palette.pixelPrimary).frame(width: 20, height: 20).offset(x: isOn ? 27 : 5)
+                }
+                .frame(width: 52, height: 30)
+                .frame(width: 56, height: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
+        .accessibilityValue(isOn ? "1" : "0")
+        .accessibilityAddTraits(.isToggle)
+    }
+}
+
+struct RetroTextField: View {
+    var placeholder: String
+    @Binding var text: String
+    var body: some View {
+        TextField(placeholder, text: $text)
+            .textFieldStyle(.plain)
+            .font(.system(size: 15))
+            .foregroundStyle(Palette.pixelPrimary)
+            .padding(.horizontal, 12)
+            .frame(minHeight: 44)
+            .background(RoundedRectangle(cornerRadius: 10).fill(Palette.field))
+            .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Palette.shellDark, lineWidth: 2))
+    }
+}
+
+struct LanguageSegment: View {
+    var selected: AppLanguage
+    var onSelect: (AppLanguage) -> Void
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach([(AppLanguage.fr, "Français"), (.en, "English")], id: \.0) { lang, name in
+                Button { onSelect(lang) } label: {
+                    Text(name)
+                        .font(.system(size: 14, weight: .bold))
+                        .foregroundStyle(selected == lang ? Palette.lcd : Palette.pixelPrimary)
+                        .padding(.horizontal, 16)
+                        .frame(minHeight: 44)
+                        .background(selected == lang ? Palette.pixelPrimary : Color.clear)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(selected == lang ? [.isSelected] : [])
+            }
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Palette.pixelPrimary, lineWidth: 2))
+        .fixedSize()
+    }
+}
+
+struct SettingsView: View {
+    @ObservedObject var model: AppModel
+
+    var l: L10n { model.l }
+
+    func label(_ s: String) -> some View {
+        Text(s).font(.system(size: 14, weight: .bold)).foregroundStyle(Palette.pixelPrimary).padding(.bottom, 6)
+    }
+
+    var body: some View {
+        Card {
+            CardTitle(text: l.t("setTitle"))
+            VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: 0) {
+                    label(l.t("homeAddr"))
+                    HStack(spacing: 8) {
+                        RetroTextField(placeholder: l.t("homePlaceholder"), text: $model.draft.homeAddress)
+                        Button(l.t("search")) {}.buttonStyle(GhostButtonStyle()).disabled(true)
+                            .help(l.t("searchOff"))
+                    }
+                    SmallNote(text: "\(l.t("addrLocal")) \(l.t("searchOff"))", size: 13).padding(.top, 6)
+                }
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack {
+                        Text(l.t("useLoc")).font(.system(size: 14, weight: .bold)).foregroundStyle(Palette.pixelPrimary)
+                        Spacer()
+                        RetroSwitch(isOn: $model.draft.useLocation, label: l.t("useLoc"))
+                    }
+                    SmallNote(text: l.t("locNote"), size: 13)
+                }
+                if !model.draft.useLocation {
+                    VStack(alignment: .leading, spacing: 0) {
+                        label(l.t("manual"))
+                        RetroTextField(placeholder: l.t("manualPlaceholder"), text: $model.draft.manualStation)
+                        SmallNote(text: l.t("manualHint"), size: 13).padding(.top, 6)
+                    }
+                }
+                VStack(alignment: .leading, spacing: 0) {
+                    label(l.t("language"))
+                    LanguageSegment(selected: model.settings.language) { model.setLanguage($0) }
+                }
+                VStack(alignment: .leading, spacing: 6) {
+                    label(l.t("dataSrc")).padding(.bottom, -6)
+                    HStack(spacing: 8) {
+                        if model.showsDemoBadge { DemoChip(l: l) }
+                        Text(l.t("dataDemo")).font(.system(size: 15, weight: .semibold)).foregroundStyle(Palette.pixelPrimary)
+                    }
+                    SmallNote(text: l.t("prim"), size: 13)
+                }
+                Button(l.t("save")) { model.saveSettings() }.buttonStyle(PrimaryButtonStyle())
+                    .keyboardShortcut("s", modifiers: .command)
+                Text(model.hasUnsavedChanges ? l.t("unsaved") : (model.toast ?? " "))
+                    .font(.system(size: 14)).foregroundStyle(Palette.pixelPrimary)
+                    .accessibilityAddTraits(.updatesFrequently)
+            }
+        }
+    }
+}
