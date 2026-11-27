@@ -28,8 +28,11 @@
 - [x] Concept D 최종 보완 및 **Approved** (2026-11-27, TASK 005-B, 343 tests pass)
 - [x] push 전 비밀정보 검사 스크립트 및 CLAUDE.md 규칙
 - [x] TASK 006 macOS MVP 계획 (docs/TASK006_MACOS_MVP_PLAN.md)
-- [ ] TASK 006: macOS 네이티브 MVP 구현 (#13, #11, #12)
-- [ ] macOS 네이티브 MVP 구현, 실행, 검수
+- [x] 공통 데이터 계약과 DEMO fixture 10종 (#11, TASK 006)
+- [x] 막차 계산 로직과 경계값 테스트 (#12, TASK 006)
+- [x] TASK 006: macOS 네이티브 MVP 구현, `.app` 빌드, 실행 검증 (#13, Swift 테스트 76개 통과)
+- [ ] macOS MVP 사용자 검수 (#13, PO 직접 조작)
+- [ ] TASK 007: iOS 구현 준비 (프로젝트 형식 결정 필요)
 - [ ] iOS 구현 및 시뮬레이터 빌드/실행 시도
 - [ ] Git commit, 승인된 공개 push
 
@@ -52,7 +55,7 @@
 
 | OS | 구현 | 빌드 | 실행 | 실제 API |
 |---|---|---|---|---|
-| macOS | 미착수 | 미검증 | 미검증 | 미검증 |
+| macOS | 구현 (DEMO) | 검증 | 앱 실행 검증, 사용자 GUI 검수 대기 | 미검증 |
 | iOS | 미착수 | 미검증 | 미검증 | 미검증 |
 | Android | 미착수 | 미검증 | 미검증 | 미검증 |
 | Linux | 미착수 | 미검증 | 미검증 | 미검증 |

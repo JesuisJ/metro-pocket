@@ -7,7 +7,7 @@ Status terms: **Not started / Implemented / Built / Run verified**. A CI success
 
 | OS | Implementation | Build | Run | Real API |
 |---|---|---|---|---|
-| macOS | Not started | Not verified (SwiftUI CLT probe OK) | Not verified | Not verified |
+| macOS | Implemented (DEMO data) | Built (`swift build`, release `.app`) | App launch + in-app window capture verified. Manual mouse/keyboard use: **waiting for PO review** | Not verified (PRIM on hold) |
 | iOS | Not started | Not verified (simulator boots to home screen) | Not verified | Not verified |
 | Android | Not started | Not verified | Not verified | Not verified |
 | Linux | Not started | Not verified | Not verified | Not verified |
@@ -116,3 +116,45 @@ Conclusion: the first boot's `Data Migration Failed` did not repeat. The simulat
 | 4 | Regression found by screenshot | visual | 390 px bottom nav pushed off-screen (sticky broken by `overflow-x:auto`). Fixed and covered by test #3 |
 | 5 | Secret scan script | `sh scripts/secret-scan.sh` | ✅ CLEAN on the repo. **Negative control:** a planted fake `api_key` in a staged file → `FAILED`, exit 1. Removed → CLEAN |
 | 6 | Earlier false positive | — | `github.com/users/...` no longer matches (path check is now case-sensitive `/Users/`) |
+
+## 2026-11-27 — TASK 006: macOS native MVP (Swift + SwiftUI, DEMO data)
+
+Environment: Intel MacBook Pro 2020, macOS 26.2, Xcode 26.2, Swift 6.2.3 (`swift-tools-version:6.0`, Swift 5 language mode), macOS 14+ target.
+Three kinds of evidence are kept apart:
+- **Unit tests**: `swift test` (Swift Testing).
+- **Offscreen renders**: the SwiftUI views hosted in an `NSHostingView` inside a hidden window, saved with `cacheDisplay`. Not `ImageRenderer` (it cannot draw AppKit-backed text fields). **Not a screenshot of the running app.**
+- **Real app run**: `MetroPocket.app` started with `open`. The app drives itself through the same model calls as its buttons and saves PNGs of its own windows (`cacheDisplay`). No screen-recording permission is used, and **no mouse or keyboard input was sent**. Real clicking is left to the PO review.
+
+| # | Check | Command | Result |
+|---|---|---|---|
+| 1 | Core build | `swift build --target MetroPocketCore` | ✅ |
+| 2 | Core tests, first run | `swift test --filter MetroPocketCoreTests` | ❌ 11 issues: checkpoints at later "now" reused the fixture's single `fetchedAt` and were flagged stale. Contract fixed (a checkpoint may carry its own `fetchedAt`, absent = fresh). Then ✅ 53/53 |
+| 3 | Full package build | `swift build` | ✅ (app, UI, snapshot tool) |
+| 4 | UI tests, first run | `swift test` | ❌ the render checks compared colours after converting the bitmap to sRGB a second time. Fixed by comparing raw components. Then ✅ |
+| 5 | **All Swift tests (final)** | `cd apps/macos && swift test` | ✅ **76 tests in 11 suites passed** (parameterised tests count once) |
+| 6 | Existing HTML design tests | `sh design/tests/run.sh` | ✅ **343 PASS / 0 FAIL** (design files not changed) |
+| 7 | `.app` bundle | `sh scripts/build-macos-app.sh` | ✅ `codesign --verify --strict` OK, adhoc, x86_64, 2.5 MB. First run ❌ "resource fork, Finder information… not allowed" → `xattr -cr` before signing |
+| 8 | Launch real app + tour | `open -W -n MetroPocket.app --args --capture DIR --tour --pause` | ✅ exit 0, 11 window PNGs + `tour-log.json`: Home → Route → Settings → FR/EN → widths 480 / 800 / 1280 → Compact (280×415) → Expand |
+| 9 | Resources come from inside the `.app` | build-folder resource bundles moved away during run 8; `lsof -p PID` | ✅ fonts opened from `MetroPocket.app/Contents/Resources/…`, app worked |
+| 10 | No network | `lsof -nP -i -a -p PID` while running | ✅ no socket (exit 1). Static test: no `URLSession`/`URLRequest`/`http(s)://`/`WebKit` in app sources |
+| 11 | Settings survive relaunch (real app) | run 1 `--save-check` (calls the Save action), run 2 plain launch | ✅ `defaults` showed `language=fr, useLocation=0, manualStation=Nation`; run 2 window showed French and "Nation → Maison". Test keys deleted afterwards |
+| 12 | Offscreen renders | `swift run MetroPocketSnapshots apps/macos/snapshots/offscreen` | ✅ 26 PNGs, inspected visually |
+
+What the tests cover:
+- **Rules:** Mochi boundaries 31/30/10/9/0/−1 min, route left → MISSED (only if confirmed last, otherwise UNKNOWN), recommended departure = route start − 5 without counting the first walk twice, catch badge 5/4/3/2 min with a 3-min walk (separate 2-min margin), journey validation (impossible transfer), every checkpoint of the 10 fixtures, the running clock (state always agrees with the countdown).
+- **Time:** midnight crossing (23:49 → 00:07 = 18 min), whole minutes rounded toward −∞, Paris display whatever the input offset, `+1` rule, service day until 04:00, DST spring (26 real minutes, not 86) and autumn (arrival 02:15 after departure 02:50, 25 min, repeated 02:25 departures).
+- **Data:** 10 fixtures validate against `journey.schema.json` (with a negative control), decode, are DEMO, are identical to the bundled copies, contain no address. Provider factory, PRIM stub never answers, Mock search/location not faked.
+- **FR/EN:** same keys, no empty value, same placeholders, accents, plural transfers, margin texts match the rules.
+- **Settings:** save → new store instance (relaunch), unsaved edits are not applied, session-only language override is not saved.
+- **UI:** Mochi port equals the prototype **cell by cell** (golden exported from `mochi-v2.js` with Node), 6 states look different, frame periods; fonts bundled with OFL, every pixel-font string has all glyphs, **no ligature** ("Vérifie", "fictives"); layout breakpoints; all 6 states × 3 screens × FR/EN × 480/800/1280 render with shell, ink and LCD colours; Compact is 280 pt; Mochi pixels at 2× use only palette colours (no blur).
+
+Bugs found by looking at the renders and fixed:
+- Pixel font ligature: "Vérifie" was drawn "VériFie" (same class as the prototype's "fictives" → "Actives"). Ligatures turned off in the font descriptor + regression test.
+- Switch and catch badge: SwiftUI's continuous capsule with a stroke showed flat stubs on the sides → circular corners.
+- Wide layout: the two home cards had different heights → equal heights like the prototype.
+- Duplicated `name 2.ttf` font files appeared after the sync script deleted and recreated the folder on the synced Desktop. Removed; the script now overwrites in place; tests fail on stray files.
+
+Not tested / not done:
+- Physical mouse clicks, keyboard shortcuts typed by a person, real window dragging (PO review).
+- VoiceOver, other Macs, Apple Silicon, notarized distribution.
+- Real transit data (PRIM on hold). Address search and location are not connected (shown as such).

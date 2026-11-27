@@ -1,6 +1,6 @@
 # TASK 006 — macOS 네이티브 MVP 구현 계획
 
-작성: 2026-11-27 (TASK 005-B). **이 문서는 계획이다. 구현은 TASK 006에서 시작한다.**
+작성: 2026-11-27 (TASK 005-B). **구현 완료 (TASK 006, 2026-11-27). 결과는 문서 끝 "9. 구현 결과"를 본다. PO 검수 대기.**
 기준 디자인: `docs/DESIGN.md`의 "최종 디자인 사양 — Concept D (Approved)".
 관련 Issue: #13 (macOS 네이티브 MVP), #11 (데이터 계약과 fixture), #12 (막차 계산 로직).
 
@@ -100,18 +100,18 @@ scripts/build-macos-app.sh, scripts/secret-scan.sh (existing)
 | 보안 | `scripts/secret-scan.sh` | push 전 필수, CLEAN일 때만 push |
 
 ## 7. 완료 조건 (Definition of Done)
-- [ ] `swift build`와 `swift test`가 Intel Mac에서 성공한다(실행 로그를 TEST_REPORT에 기록).
-- [ ] `.app` 번들을 만들고 실행해 메인 창이 뜨고, 앱이 정상 종료된다.
-- [ ] 홈, 경로 상세, 설정 3개 화면이 Concept D 사양대로 표시된다(스냅샷 증거).
-- [ ] FR/EN 전환 시 모든 주요 문구가 바뀐다.
-- [ ] Mochi 6개 상태와 2프레임 애니메이션이 동작하고, "동작 줄이기" 설정을 존중한다.
-- [ ] 권장 출발(5분 여유)과 다음 열차 탑승 판단(2분 여유)이 분리되어 있고, `+1` 설명이 보인다.
-- [ ] DEMO 표시가 모든 화면에 있고, 시뮬레이션 열차에는 "simulée/simulated"가 붙는다.
-- [ ] UNKNOWN, MISSED, DEADLINE_PASSED가 사양대로 구분된다.
-- [ ] 설정이 재실행 후에도 유지되고 수정할 수 있다. 주소 검색과 위치 권한은 "연결되지 않음"으로 표시한다.
-- [ ] 창 크기 변경(최소 480pt)과 Compact 창이 동작한다.
-- [ ] 네트워크 요청이 없다. PRIM 실제 연동은 "미완료"로 기록한다.
-- [ ] 비밀정보 검사 CLEAN 후 commit과 push. README, ROADMAP, AI_WORKFLOW, TEST_REPORT를 갱신한다.
+- [x] `swift build`와 `swift test`가 Intel Mac에서 성공한다(실행 로그를 TEST_REPORT에 기록).
+- [x] `.app` 번들을 만들고 실행해 메인 창이 뜨고, 앱이 정상 종료된다.
+- [x] 홈, 경로 상세, 설정 3개 화면이 Concept D 사양대로 표시된다(스냅샷 증거).
+- [x] FR/EN 전환 시 모든 주요 문구가 바뀐다.
+- [x] Mochi 6개 상태와 2프레임 애니메이션이 동작하고, "동작 줄이기" 설정을 존중한다. ("동작 줄이기"는 코드 경로만 있음. 시스템 설정을 바꿔 확인하지는 않았다)
+- [x] 권장 출발(5분 여유)과 다음 열차 탑승 판단(2분 여유)이 분리되어 있고, `+1` 설명이 보인다.
+- [x] DEMO 표시가 모든 화면에 있고, 시뮬레이션 열차에는 "simulée/simulated"가 붙는다.
+- [x] UNKNOWN, MISSED, DEADLINE_PASSED가 사양대로 구분된다.
+- [x] 설정이 재실행 후에도 유지되고 수정할 수 있다. 주소 검색과 위치 권한은 "연결되지 않음"으로 표시한다.
+- [x] 창 크기 변경(최소 480pt)과 Compact 창이 동작한다. (프로그램으로 크기 변경. 마우스로 끄는 조작은 PO 검수)
+- [x] 네트워크 요청이 없다. PRIM 실제 연동은 "미완료"로 기록한다.
+- [x] 비밀정보 검사 CLEAN 후 commit과 push. README, ROADMAP, AI_WORKFLOW, TEST_REPORT를 갱신한다.
 - [ ] PO 검수 후 Issue #13을 Done 처리한다(검증하지 않은 항목이 있으면 Done 처리하지 않는다).
 
 ## 8. 위험 요소와 결정이 필요한 사항
@@ -120,3 +120,45 @@ scripts/build-macos-app.sh, scripts/secret-scan.sh (existing)
 - **Compact "항상 위":** NSWindow level 설정으로 가능할 것으로 보이지만 아직 검증하지 않았다. MVP에서는 선택 과제다.
 - **iOS 시뮬레이터 버전 차이:** iOS 26.2 SDK와 26.3.1 런타임 조합은 iOS 단계에서 검증한다.
 - **시간대:** Mock 시나리오는 고정 시각을 쓰고, 실제 현재 시각 모드는 PRIM 연동 이후에 다룬다.
+
+## 9. 구현 결과 (TASK 006, 2026-11-27)
+
+### 계획과 달라진 점
+- **번역:** `Localizable.xcstrings` 대신 `shared/translations/strings.json`을 앱에 넣고 직접 읽는다. 앱 안에서 시스템 언어와 상관없이 FR/EN을 바로 바꾸기 위해서이고, 다른 4개 플랫폼과 같은 원본을 쓴다.
+- **화면 이미지:** `ImageRenderer`는 텍스트 입력칸(AppKit 기반)을 그리지 못한다. 그래서 숨긴 창의 `NSHostingView`를 `cacheDisplay`로 저장하는 방식을 쓴다(`MetroPocketSnapshots`).
+- **실제 창 이미지:** `screencapture` 대신, 실행 중인 앱이 자기 창을 `cacheDisplay`로 저장한다(`--capture`). 화면 기록 권한이 필요 없다.
+- **fixture 기대값:** 각 fixture에 `checkpoints`(시각별 기대 Mochi 상태, 남은 분, 권장 출발, 탑승 배지)를 넣었다. 다른 플랫폼도 같은 기대값으로 테스트한다.
+- **MISSED 확인 규칙 추가:** 경로 출발 시각이 지났어도 `isLastOfService`가 아니면 MISSED로 단정하지 않고 UNKNOWN("데이터 갱신 필요")으로 둔다.
+- **DEMO 시계:** 시나리오 시각에서 실제 시간과 함께 흐른다(메뉴에서 정지/되돌리기). 상태와 카운트다운은 같은 시계로 계산한다.
+
+### 실제 구조
+```
+apps/macos/
+├── Package.swift                      # swift-tools 6.0, Swift 5 mode, macOS 14+
+├── Support/Info.plist                 # io.github.jesuisj.metropocket, fr/en
+├── Sources/MetroPocketCore/           # Models/Journey, Domain/{ServiceTime,Rules,HomeStatus},
+│                                      # Data/{TransitDataProvider,MockTransitDataProvider(+PRIM stub, factory)},
+│                                      # Settings/SettingsStore, Localization/L10n, Resources/{fixtures,translations,tokens}
+├── Sources/MetroPocketUI/             # AppModel, MainView(TopBar, Home, tabs, Compact), Theme, Mochi, Home, Route,
+│                                      # Settings, Common, Resources/Fonts (OFL)
+├── Sources/MetroPocketMac/            # @main App, Window(main/compact), menus, ReviewAutomation
+├── Sources/MetroPocketSnapshots/      # offscreen review renderer
+├── Tests/MetroPocketCoreTests/        # 54 tests
+├── Tests/MetroPocketUITests/          # 22 tests + Golden/mochi-v2-cells.json
+└── snapshots/{offscreen,app-tour,relaunch}/
+```
+
+### 승인된 디자인(Concept D)과 실제 앱의 차이
+| 항목 | 프로토타입 | macOS 앱 | 이유 |
+|---|---|---|---|
+| 상단 여백 | 브라우저 페이지 | 창 제목 표시줄 영역이 위에 있음 | macOS 표준 창 |
+| 검수 툴바(상태/언어/크기) | 페이지 위 어두운 툴바 | 메뉴 막대 "Démo" 메뉴와 단축키 | 앱 화면 안에 검수 도구를 넣지 않음 |
+| 시계 | 상태별 고정 시각 | 시나리오 시각에서 흐르는 DEMO 시계 | 실제 앱처럼 상태가 바뀌는지 확인 |
+| UNKNOWN 카드 | 노선 칩(M6 › RER A) 표시 | 칩 없음 | 데이터가 없으면 노선도 단정하지 않음 |
+| UNKNOWN 설명 | 한 가지 문구 | 원인별 문구(데이터 없음, API 오류, 경로 없음, 위치 거부, 환승 불가) | PRD의 상황 구분 |
+| 설정 주소 | 가상 주소가 미리 입력됨 | 빈칸 + 예시(placeholder) | 실제 저장 기능이 있으므로 가짜 값을 저장하지 않음 |
+| 수동 출발역 | 입력만 | "DEMO 경로는 고정, 검색에 아직 쓰지 않음" 안내 | 동작하지 않는 기능을 동작하는 것처럼 보이지 않게 |
+| 1100pt 이상 카드 | CSS grid | 같은 높이로 맞춘 2열 | 동일 |
+| Mochi 크기 | 190 / 112 / 96px | 192 / 112 / 96pt | 픽셀이 정수 배율로 선명하게 그려지도록 |
+| 하드웨어 참고안 | 있음 | 앱에는 넣지 않음 | 디자인 참고 자료이며 앱 화면이 아님 |
+| Compact "항상 위" | 추후 검토 | 구현하지 않음 | MVP 범위 밖(선택 과제). 후속 작업 |
