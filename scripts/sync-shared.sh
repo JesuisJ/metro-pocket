@@ -5,7 +5,7 @@ set -eu
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 CORE="$ROOT/apps/macos/Sources/MetroPocketCore/Resources"
 UI="$ROOT/apps/macos/Sources/MetroPocketUI/Resources"
-rm -rf "$CORE/fixtures" "$CORE/translations" "$CORE/tokens" "$UI/Fonts"
+# Overwrite in place (no rm -rf): deleting folders inside a synced Desktop created "file 2" duplicates.
 mkdir -p "$CORE/fixtures" "$CORE/translations" "$CORE/tokens" "$UI/Fonts"
 cp "$ROOT"/shared/test-fixtures/*.json "$CORE/fixtures/"
 cp "$ROOT/shared/translations/strings.json" "$CORE/translations/"

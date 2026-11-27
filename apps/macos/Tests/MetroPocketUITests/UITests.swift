@@ -55,6 +55,13 @@ struct FontTests {
         #expect(ofl.contains("SIL OPEN FONT LICENSE"))
     }
 
+    @Test func fontFolderHasExactlyTheExpectedFiles() throws {
+        // Guards against stray copies such as "PixelifySans-wght 2.ttf" (seen once from Desktop sync).
+        let dir = try #require(Fonts.fileURL("PixelifySans-wght.ttf")).deletingLastPathComponent()
+        let files = try FileManager.default.contentsOfDirectory(atPath: dir.path).sorted()
+        #expect(files == (Fonts.fontFiles + Fonts.licenseFiles).sorted())
+    }
+
     @Test func everyPixelFontStringHasAllGlyphs() {
         let pixel = Fonts.pixelNSFont(16)
         for lang in AppLanguage.allCases {

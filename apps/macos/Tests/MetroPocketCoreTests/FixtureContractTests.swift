@@ -47,6 +47,12 @@ struct FixtureContractTests {
         #expect(shared == bundled, "Run scripts/sync-shared.sh")
     }
 
+    @Test func bundledFixtureFolderHasNoStrayFiles() throws {
+        let dir = try #require(CoreResources.url("normal", ext: "json", subdirectory: "fixtures")).deletingLastPathComponent()
+        let files = try FileManager.default.contentsOfDirectory(atPath: dir.path).sorted()
+        #expect(files == Self.names.map { $0 + ".json" }.sorted())
+    }
+
     @Test func bundledTranslationsAndTokensAreIdenticalToShared() throws {
         #expect(try Data(contentsOf: Repo.url("shared/translations/strings.json"))
                 == Data(contentsOf: #require(CoreResources.url("strings", ext: "json", subdirectory: "translations"))))
