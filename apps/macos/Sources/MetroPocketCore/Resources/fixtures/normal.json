@@ -1,0 +1,284 @@
+{
+  "schemaVersion": 1,
+  "id": "normal",
+  "description": "DEMO evening ride home crossing midnight (same as the Concept D prototype). Recommended 00:07 = route start 00:12 − 5. Fictional times.",
+  "source": "demo",
+  "timeZone": "Europe/Paris",
+  "fetchedAt": "2026-11-27T23:49:00+01:00",
+  "now": "2026-11-27T23:49:00+01:00",
+  "condition": "ok",
+  "origin": {
+    "kind": "origin"
+  },
+  "journey": {
+    "departure": "2026-11-28T00:12:00+01:00",
+    "arrival": "2026-11-28T00:46:00+01:00",
+    "isLastOfService": true,
+    "realtime": false,
+    "legs": [
+      {
+        "mode": "walk",
+        "from": {
+          "kind": "origin"
+        },
+        "to": {
+          "kind": "stop",
+          "name": "Place d’Italie"
+        },
+        "departure": "2026-11-28T00:12:00+01:00",
+        "arrival": "2026-11-28T00:15:00+01:00",
+        "distanceMeters": 220
+      },
+      {
+        "mode": "metro",
+        "line": "M6",
+        "direction": "Nation",
+        "from": {
+          "kind": "stop",
+          "name": "Place d’Italie"
+        },
+        "to": {
+          "kind": "stop",
+          "name": "Nation"
+        },
+        "departure": "2026-11-28T00:15:00+01:00",
+        "arrival": "2026-11-28T00:30:00+01:00",
+        "stops": 9
+      },
+      {
+        "mode": "transfer",
+        "from": {
+          "kind": "stop",
+          "name": "Nation"
+        },
+        "to": {
+          "kind": "stop",
+          "name": "Nation"
+        },
+        "departure": "2026-11-28T00:30:00+01:00",
+        "arrival": "2026-11-28T00:37:00+01:00",
+        "walkMinutes": 4,
+        "waitMinutes": 3
+      },
+      {
+        "mode": "rer",
+        "line": "RER A",
+        "direction": "Boissy-Saint-Léger",
+        "from": {
+          "kind": "stop",
+          "name": "Nation"
+        },
+        "to": {
+          "kind": "stop",
+          "name": "Vincennes"
+        },
+        "departure": "2026-11-28T00:37:00+01:00",
+        "arrival": "2026-11-28T00:40:00+01:00",
+        "stops": 1
+      },
+      {
+        "mode": "walk",
+        "from": {
+          "kind": "stop",
+          "name": "Vincennes"
+        },
+        "to": {
+          "kind": "home",
+          "name": "Vincennes"
+        },
+        "departure": "2026-11-28T00:40:00+01:00",
+        "arrival": "2026-11-28T00:46:00+01:00",
+        "distanceMeters": 450
+      }
+    ]
+  },
+  "nextDepartures": {
+    "line": "M6",
+    "mode": "metro",
+    "stop": "Place d’Italie",
+    "direction": "Nation",
+    "walkMinutes": 3,
+    "track": [
+      "Glacière",
+      "Corvisart",
+      "Place d’Italie",
+      "Nationale"
+    ],
+    "trackStopIndex": 2,
+    "times": [
+      "2026-11-27T23:33:00+01:00",
+      "2026-11-27T23:40:00+01:00",
+      "2026-11-27T23:47:00+01:00",
+      "2026-11-27T23:54:00+01:00",
+      "2026-11-28T00:01:00+01:00",
+      "2026-11-28T00:08:00+01:00",
+      "2026-11-28T00:15:00+01:00"
+    ]
+  },
+  "checkpoints": [
+    {
+      "label": "IDLE",
+      "now": "2026-11-27T23:30:00+01:00",
+      "mochi": "IDLE",
+      "remainingMinutes": 37,
+      "recommendedDeparture": "00:07",
+      "recommendedNextDay": true,
+      "next": {
+        "inMinutes": 3,
+        "catch": "tight"
+      }
+    },
+    {
+      "now": "2026-11-27T23:36:00+01:00",
+      "mochi": "IDLE",
+      "remainingMinutes": 31,
+      "recommendedDeparture": "00:07",
+      "recommendedNextDay": true,
+      "next": {
+        "inMinutes": 4,
+        "catch": "tight"
+      }
+    },
+    {
+      "now": "2026-11-27T23:36:30+01:00",
+      "mochi": "READY",
+      "remainingMinutes": 30,
+      "recommendedDeparture": "00:07",
+      "recommendedNextDay": true,
+      "next": {
+        "inMinutes": 3,
+        "catch": "tight"
+      }
+    },
+    {
+      "now": "2026-11-27T23:37:00+01:00",
+      "mochi": "READY",
+      "remainingMinutes": 30,
+      "recommendedDeparture": "00:07",
+      "recommendedNextDay": true,
+      "next": {
+        "inMinutes": 3,
+        "catch": "tight"
+      }
+    },
+    {
+      "label": "READY",
+      "now": "2026-11-27T23:49:00+01:00",
+      "mochi": "READY",
+      "remainingMinutes": 18,
+      "recommendedDeparture": "00:07",
+      "recommendedNextDay": true,
+      "next": {
+        "inMinutes": 5,
+        "catch": "catchable"
+      }
+    },
+    {
+      "now": "2026-11-27T23:57:00+01:00",
+      "mochi": "READY",
+      "remainingMinutes": 10,
+      "recommendedDeparture": "00:07",
+      "recommendedNextDay": true,
+      "next": {
+        "inMinutes": 4,
+        "catch": "tight"
+      }
+    },
+    {
+      "now": "2026-11-27T23:58:00+01:00",
+      "mochi": "RUN",
+      "remainingMinutes": 9,
+      "recommendedDeparture": "00:07",
+      "recommendedNextDay": true,
+      "next": {
+        "inMinutes": 3,
+        "catch": "tight"
+      }
+    },
+    {
+      "label": "RUN",
+      "now": "2026-11-28T00:01:00+01:00",
+      "mochi": "RUN",
+      "remainingMinutes": 6,
+      "recommendedDeparture": "00:07",
+      "recommendedNextDay": false,
+      "next": {
+        "inMinutes": 7,
+        "catch": "catchable"
+      }
+    },
+    {
+      "now": "2026-11-28T00:07:00+01:00",
+      "mochi": "RUN",
+      "remainingMinutes": 0,
+      "recommendedDeparture": "00:07",
+      "recommendedNextDay": false,
+      "next": {
+        "inMinutes": 1,
+        "catch": "tooLate"
+      }
+    },
+    {
+      "now": "2026-11-28T00:07:30+01:00",
+      "mochi": "DEADLINE_PASSED",
+      "remainingMinutes": -1,
+      "recommendedDeparture": "00:07",
+      "recommendedNextDay": false,
+      "next": {
+        "inMinutes": 0,
+        "catch": "tooLate"
+      }
+    },
+    {
+      "now": "2026-11-28T00:08:00+01:00",
+      "mochi": "DEADLINE_PASSED",
+      "remainingMinutes": -1,
+      "recommendedDeparture": "00:07",
+      "recommendedNextDay": false,
+      "next": {
+        "inMinutes": 7,
+        "catch": "catchable"
+      }
+    },
+    {
+      "label": "DEADLINE_PASSED",
+      "now": "2026-11-28T00:09:00+01:00",
+      "mochi": "DEADLINE_PASSED",
+      "remainingMinutes": -2,
+      "recommendedDeparture": "00:07",
+      "recommendedNextDay": false,
+      "next": {
+        "inMinutes": 6,
+        "catch": "catchable"
+      }
+    },
+    {
+      "now": "2026-11-28T00:12:00+01:00",
+      "mochi": "DEADLINE_PASSED",
+      "remainingMinutes": -5,
+      "recommendedDeparture": "00:07",
+      "recommendedNextDay": false,
+      "next": {
+        "inMinutes": 3,
+        "catch": "tight"
+      }
+    },
+    {
+      "now": "2026-11-28T00:13:00+01:00",
+      "mochi": "MISSED",
+      "remainingMinutes": null,
+      "recommendedDeparture": null,
+      "recommendedNextDay": false,
+      "next": null
+    },
+    {
+      "label": "MISSED",
+      "now": "2026-11-28T00:17:00+01:00",
+      "mochi": "MISSED",
+      "remainingMinutes": null,
+      "recommendedDeparture": null,
+      "recommendedNextDay": false,
+      "next": null
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "id": "dst-spring",
+  "description": "Night of the spring DST change (02:00 CET → 03:00 CEST). Bus 01:55+01:00 → 03:10+02:00 is 15 real minutes. Total 26 min. Fictional times.",
+  "source": "demo",
+  "timeZone": "Europe/Paris",
+  "fetchedAt": "2026-03-29T01:30:00+01:00",
+  "now": "2026-03-29T01:30:00+01:00",
+  "condition": "ok",
+  "origin": {
+    "kind": "origin"
+  },
+  "journey": {
+    "departure": "2026-03-29T01:50:00+01:00",
+    "arrival": "2026-03-29T03:16:00+02:00",
+    "isLastOfService": true,
+    "realtime": false,
+    "legs": [
+      {
+        "mode": "walk",
+        "from": {
+          "kind": "origin"
+        },
+        "to": {
+          "kind": "stop",
+          "name": "République"
+        },
+        "departure": "2026-03-29T01:50:00+01:00",
+        "arrival": "2026-03-29T01:55:00+01:00",
+        "distanceMeters": 350
+      },
+      {
+        "mode": "bus",
+        "line": "N11",
+        "direction": "Vincennes",
+        "from": {
+          "kind": "stop",
+          "name": "République"
+        },
+        "to": {
+          "kind": "stop",
+          "name": "Vincennes"
+        },
+        "departure": "2026-03-29T01:55:00+01:00",
+        "arrival": "2026-03-29T03:10:00+02:00",
+        "stops": 12
+      },
+      {
+        "mode": "walk",
+        "from": {
+          "kind": "stop",
+          "name": "Vincennes"
+        },
+        "to": {
+          "kind": "home",
+          "name": "Vincennes"
+        },
+        "departure": "2026-03-29T03:10:00+02:00",
+        "arrival": "2026-03-29T03:16:00+02:00",
+        "distanceMeters": 450
+      }
+    ]
+  },
+  "nextDepartures": {
+    "line": "N11",
+    "mode": "bus",
+    "stop": "République",
+    "direction": "Vincennes",
+    "walkMinutes": 5,
+    "times": [
+      "2026-03-29T01:25:00+01:00",
+      "2026-03-29T01:55:00+01:00",
+      "2026-03-29T03:25:00+02:00"
+    ]
+  },
+  "checkpoints": [
+    {
+      "label": "READY",
+      "now": "2026-03-29T01:30:00+01:00",
+      "mochi": "READY",
+      "remainingMinutes": 15,
+      "recommendedDeparture": "01:45",
+      "recommendedNextDay": false,
+      "next": {
+        "inMinutes": 25,
+        "catch": "catchable"
+      }
+    },
+    {
+      "now": "2026-03-29T01:40:00+01:00",
+      "mochi": "RUN",
+      "remainingMinutes": 5,
+      "recommendedDeparture": "01:45",
+      "recommendedNextDay": false,
+      "next": {
+        "inMinutes": 15,
+        "catch": "catchable"
+      }
+    },
+    {
+      "now": "2026-03-29T03:00:00+02:00",
+      "mochi": "MISSED",
+      "remainingMinutes": null,
+      "recommendedDeparture": null,
+      "recommendedNextDay": false,
+      "next": null
+    }
+  ]
+}

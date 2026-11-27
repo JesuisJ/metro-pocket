@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "unknown",
+  "description": "No data at all (no current time, no route). Mochi UNKNOWN, every time shows --.",
+  "source": "demo",
+  "timeZone": "Europe/Paris",
+  "fetchedAt": null,
+  "now": null,
+  "condition": "noData",
+  "origin": {
+    "kind": "origin"
+  },
+  "journey": null,
+  "nextDepartures": null,
+  "checkpoints": [
+    {
+      "label": "UNKNOWN",
+      "now": null,
+      "mochi": "UNKNOWN",
+      "remainingMinutes": null,
+      "recommendedDeparture": null,
+      "recommendedNextDay": false,
+      "next": null
+    }
+  ]
+}

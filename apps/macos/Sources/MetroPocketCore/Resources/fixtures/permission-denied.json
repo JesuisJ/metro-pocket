@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "permission-denied",
+  "description": "Location permission denied and no manual start station: no route can be computed.",
+  "source": "demo",
+  "timeZone": "Europe/Paris",
+  "fetchedAt": "2026-11-27T23:49:00+01:00",
+  "now": "2026-11-27T23:49:00+01:00",
+  "condition": "locationDenied",
+  "origin": {
+    "kind": "origin"
+  },
+  "journey": null,
+  "nextDepartures": null,
+  "checkpoints": [
+    {
+      "now": "2026-11-27T23:49:00+01:00",
+      "mochi": "UNKNOWN",
+      "remainingMinutes": null,
+      "recommendedDeparture": null,
+      "recommendedNextDay": false,
+      "next": null
+    }
+  ]
+}

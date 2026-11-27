@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 1,
+  "id": "transfer-fail",
+  "description": "Transfer impossible: the transfer at Nation ends 00:39 but the RER A leaves 00:37. The route must not be shown as valid.",
+  "source": "demo",
+  "timeZone": "Europe/Paris",
+  "fetchedAt": "2026-11-27T23:49:00+01:00",
+  "now": "2026-11-27T23:49:00+01:00",
+  "condition": "ok",
+  "origin": {
+    "kind": "origin"
+  },
+  "journey": {
+    "departure": "2026-11-28T00:12:00+01:00",
+    "arrival": "2026-11-28T00:46:00+01:00",
+    "isLastOfService": true,
+    "realtime": false,
+    "legs": [
+      {
+        "mode": "walk",
+        "from": {
+          "kind": "origin"
+        },
+        "to": {
+          "kind": "stop",
+          "name": "Place d’Italie"
+        },
+        "departure": "2026-11-28T00:12:00+01:00",
+        "arrival": "2026-11-28T00:15:00+01:00",
+        "distanceMeters": 220
+      },
+      {
+        "mode": "metro",
+        "line": "M6",
+        "direction": "Nation",
+        "from": {
+          "kind": "stop",
+          "name": "Place d’Italie"
+        },
+        "to": {
+          "kind": "stop",
+          "name": "Nation"
+        },
+        "departure": "2026-11-28T00:15:00+01:00",
+        "arrival": "2026-11-28T00:30:00+01:00",
+        "stops": 9
+      },
+      {
+        "mode": "transfer",
+        "from": {
+          "kind": "stop",
+          "name": "Nation"
+        },
+        "to": {
+          "kind": "stop",
+          "name": "Nation"
+        },
+        "departure": "2026-11-28T00:30:00+01:00",
+        "arrival": "2026-11-28T00:39:00+01:00",
+        "walkMinutes": 4,
+        "waitMinutes": 3
+      },
+      {
+        "mode": "rer",
+        "line": "RER A",
+        "direction": "Boissy-Saint-Léger",
+        "from": {
+          "kind": "stop",
+          "name": "Nation"
+        },
+        "to": {
+          "kind": "stop",
+          "name": "Vincennes"
+        },
+        "departure": "2026-11-28T00:37:00+01:00",
+        "arrival": "2026-11-28T00:40:00+01:00",
+        "stops": 1
+      },
+      {
+        "mode": "walk",
+        "from": {
+          "kind": "stop",
+          "name": "Vincennes"
+        },
+        "to": {
+          "kind": "home",
+          "name": "Vincennes"
+        },
+        "departure": "2026-11-28T00:40:00+01:00",
+        "arrival": "2026-11-28T00:46:00+01:00",
+        "distanceMeters": 450
+      }
+    ]
+  },
+  "nextDepartures": {
+    "line": "M6",
+    "mode": "metro",
+    "stop": "Place d’Italie",
+    "direction": "Nation",
+    "walkMinutes": 3,
+    "track": [
+      "Glacière",
+      "Corvisart",
+      "Place d’Italie",
+      "Nationale"
+    ],
+    "trackStopIndex": 2,
+    "times": [
+      "2026-11-27T23:33:00+01:00",
+      "2026-11-27T23:40:00+01:00",
+      "2026-11-27T23:47:00+01:00",
+      "2026-11-27T23:54:00+01:00",
+      "2026-11-28T00:01:00+01:00",
+      "2026-11-28T00:08:00+01:00",
+      "2026-11-28T00:15:00+01:00"
+    ]
+  },
+  "checkpoints": [
+    {
+      "now": "2026-11-27T23:49:00+01:00",
+      "mochi": "UNKNOWN",
+      "remainingMinutes": null,
+      "recommendedDeparture": null,
+      "recommendedNextDay": false,
+      "next": null
+    }
+  ]
+}

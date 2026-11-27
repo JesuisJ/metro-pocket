@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "id": "after-midnight",
+  "description": "Now is already after midnight: no +1 tag. Recommended 00:35 = 00:40 − 5. Fictional times.",
+  "source": "demo",
+  "timeZone": "Europe/Paris",
+  "fetchedAt": "2026-11-28T00:20:00+01:00",
+  "now": "2026-11-28T00:20:00+01:00",
+  "condition": "ok",
+  "origin": {
+    "kind": "origin"
+  },
+  "journey": {
+    "departure": "2026-11-28T00:40:00+01:00",
+    "arrival": "2026-11-28T01:02:00+01:00",
+    "isLastOfService": true,
+    "realtime": false,
+    "legs": [
+      {
+        "mode": "walk",
+        "from": {
+          "kind": "origin"
+        },
+        "to": {
+          "kind": "stop",
+          "name": "Châtelet–Les Halles"
+        },
+        "departure": "2026-11-28T00:40:00+01:00",
+        "arrival": "2026-11-28T00:44:00+01:00",
+        "distanceMeters": 300
+      },
+      {
+        "mode": "rer",
+        "line": "RER A",
+        "direction": "Boissy-Saint-Léger",
+        "from": {
+          "kind": "stop",
+          "name": "Châtelet–Les Halles"
+        },
+        "to": {
+          "kind": "stop",
+          "name": "Vincennes"
+        },
+        "departure": "2026-11-28T00:44:00+01:00",
+        "arrival": "2026-11-28T00:56:00+01:00",
+        "stops": 5
+      },
+      {
+        "mode": "walk",
+        "from": {
+          "kind": "stop",
+          "name": "Vincennes"
+        },
+        "to": {
+          "kind": "home",
+          "name": "Vincennes"
+        },
+        "departure": "2026-11-28T00:56:00+01:00",
+        "arrival": "2026-11-28T01:02:00+01:00",
+        "distanceMeters": 450
+      }
+    ]
+  },
+  "nextDepartures": {
+    "line": "RER A",
+    "mode": "rer",
+    "stop": "Châtelet–Les Halles",
+    "direction": "Boissy-Saint-Léger",
+    "walkMinutes": 4,
+    "track": [
+      "Les Halles",
+      "Gare de Lyon",
+      "Nation",
+      "Vincennes"
+    ],
+    "trackStopIndex": 0,
+    "times": [
+      "2026-11-28T00:14:00+01:00",
+      "2026-11-28T00:29:00+01:00",
+      "2026-11-28T00:44:00+01:00"
+    ]
+  },
+  "checkpoints": [
+    {
+      "label": "READY",
+      "now": "2026-11-28T00:20:00+01:00",
+      "mochi": "READY",
+      "remainingMinutes": 15,
+      "recommendedDeparture": "00:35",
+      "recommendedNextDay": false,
+      "next": {
+        "inMinutes": 9,
+        "catch": "catchable"
+      }
+    },
+    {
+      "now": "2026-11-28T00:41:00+01:00",
+      "mochi": "MISSED",
+      "remainingMinutes": null,
+      "recommendedDeparture": null,
+      "recommendedNextDay": false,
+      "next": null
+    }
+  ]
+}

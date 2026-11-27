@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "no-route",
+  "description": "The provider found no route home. No time is asserted.",
+  "source": "demo",
+  "timeZone": "Europe/Paris",
+  "fetchedAt": "2026-11-27T23:49:00+01:00",
+  "now": "2026-11-27T23:49:00+01:00",
+  "condition": "noRoute",
+  "origin": {
+    "kind": "origin"
+  },
+  "journey": null,
+  "nextDepartures": null,
+  "checkpoints": [
+    {
+      "now": "2026-11-27T23:49:00+01:00",
+      "mochi": "UNKNOWN",
+      "remainingMinutes": null,
+      "recommendedDeparture": null,
+      "recommendedNextDay": false,
+      "next": null
+    }
+  ]
+}

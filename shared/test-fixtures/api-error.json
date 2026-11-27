@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "api-error",
+  "description": "Provider error (e.g. HTTP 5xx). Never replaced silently by Mock data.",
+  "source": "demo",
+  "timeZone": "Europe/Paris",
+  "fetchedAt": null,
+  "now": "2026-11-27T23:49:00+01:00",
+  "condition": "apiError",
+  "origin": {
+    "kind": "origin"
+  },
+  "journey": null,
+  "nextDepartures": null,
+  "checkpoints": [
+    {
+      "now": "2026-11-27T23:49:00+01:00",
+      "mochi": "UNKNOWN",
+      "remainingMinutes": null,
+      "recommendedDeparture": null,
+      "recommendedNextDay": false,
+      "next": null
+    }
+  ]
+}
