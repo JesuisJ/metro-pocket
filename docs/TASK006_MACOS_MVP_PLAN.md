@@ -112,7 +112,7 @@ scripts/build-macos-app.sh, scripts/secret-scan.sh (existing)
 - [x] 창 크기 변경(최소 480pt)과 Compact 창이 동작한다. (프로그램으로 크기 변경. 마우스로 끄는 조작은 PO 검수)
 - [x] 네트워크 요청이 없다. PRIM 실제 연동은 "미완료"로 기록한다.
 - [x] 비밀정보 검사 CLEAN 후 commit과 push. README, ROADMAP, AI_WORKFLOW, TEST_REPORT를 갱신한다.
-- [ ] PO 검수 후 Issue #13을 Done 처리한다(검증하지 않은 항목이 있으면 Done 처리하지 않는다).
+- [x] PO 검수 후 Issue #13을 Done 처리한다(검증하지 않은 항목이 있으면 Done 처리하지 않는다).
 
 ## 8. 위험 요소와 결정이 필요한 사항
 - **iOS 프로젝트 형식(나중에 결정):** iOS 앱은 Xcode 프로젝트가 필요하다. 직접 작성한 `.xcodeproj`를 쓸지, 프로젝트 생성기(XcodeGen 설치, 승인 필요)를 쓸지 iOS 단계에서 결정한다.

@@ -1,6 +1,6 @@
 # Métro Pocket
 
-> 🚧 **개발 초기 단계입니다.** macOS 네이티브 MVP(Swift, SwiftUI)가 **DEMO 데이터로** 실행됩니다(사용자 검수 대기). 실제 교통 API는 아직 연결하지 않았고, 나머지 4개 플랫폼은 개발 예정입니다.
+> 🚧 **개발 초기 단계입니다.** macOS 앱은 **DEMO 데이터로 실행되며 사용자 검수를 거쳐 승인되었습니다**(2026-11-27). iOS 앱은 시뮬레이터에서 실행되며 사용자 검수를 기다리고 있습니다. 실제 교통 API는 아직 연결하지 않았고, Android·Linux·Windows는 개발 예정입니다.
 
 ## 프로젝트 소개
 
@@ -20,14 +20,14 @@ Métro Pocket은 파리와 일드프랑스(Île-de-France)의 실제 교통 데�
 
 | 기능 | 우선순위 | 상태 |
 |---|---|---|
-| 집 주소 기기 내 저장, 수동 출발역 | P0 | macOS (DEMO): 저장과 재실행 후 복원 확인. **주소 검색과 위치 사용은 개발 예정**(화면에 "연결되지 않음" 표시) |
-| 마지막 귀가 가능 경로, 다음 교통편 | P0 | macOS (DEMO): 가상 시나리오 표시. **실제 경로 탐색은 개발 예정** |
-| 권장 출발 시각(여유 5분), 남은 시간, 탑승 가능 여부(여유 2분), 몬스터 6개 상태 | P0 | macOS (DEMO): 구현 및 경계값 테스트 |
+| 집 주소 기기 내 저장, 수동 출발역 | P0 | macOS·iOS (DEMO): 저장과 재실행 후 복원 확인. **주소 검색과 위치 사용은 개발 예정**(화면에 "연결되지 않음" 표시) |
+| 마지막 귀가 가능 경로, 다음 교통편 | P0 | macOS·iOS (DEMO): 가상 시나리오 표시. **실제 경로 탐색은 개발 예정** |
+| 권장 출발 시각(여유 5분), 남은 시간, 탑승 가능 여부(여유 2분), 몬스터 6개 상태 | P0 | macOS·iOS (DEMO): 같은 로직(`MetroPocketCore`), 경계값 테스트 |
 | 실제 데이터 연결 | P0 | 개발 예정 (PRIM 보류) |
-| 명시적인 DEMO 모드 | P0 | macOS: 모든 화면에 DEMO 표시 (숨기는 설정 없음) |
-| 3개 화면: 메인, 경로 상세, 설정 | P0 | macOS: 구현. 첫 실행 안내(온보딩) 흐름은 개발 예정 |
-| 프랑스어 / 영어 전환 | P0 | macOS: 구현 |
-| 캐릭터 반복 애니메이션 | P1 | macOS: 2프레임 애니메이션 구현 ("동작 줄이기" 설정 존중) |
+| 명시적인 DEMO 모드 | P0 | macOS·iOS: 모든 화면에 DEMO 표시 (숨기는 설정 없음) |
+| 3개 화면: 메인, 경로 상세, 설정 | P0 | macOS·iOS: 구현. 첫 실행 안내(온보딩) 흐름은 개발 예정 |
+| 프랑스어 / 영어 전환 | P0 | macOS·iOS: 구현 |
+| 캐릭터 반복 애니메이션 | P1 | macOS·iOS: 2프레임 애니메이션 구현 ("동작 줄이기" 설정 존중) |
 | 대체 경로 | P1 | 개발 예정 |
 | 즐겨찾기, 알림, 커스터마이징 | P2 | 개발 예정 |
 
@@ -64,14 +64,15 @@ API를 쓸 수 없을 때는 데모 데이터를 실제 정보처럼 보여주�
 ```
 metro-pocket/
 ├── apps/
-│   ├── macos/                # Swift Package: MetroPocketCore(로직), MetroPocketUI(SwiftUI), 앱, 테스트 (작성됨)
-│   └── ios/  android/  linux/  windows/   (예정)
+│   ├── macos/                # Swift Package: MetroPocketCore(로직), MetroPocketUI(SwiftUI 공통 화면), macOS 앱, 테스트
+│   ├── ios/                  # Xcode 프로젝트(iPhone 앱 + XCUITest). 위 Swift Package를 그대로 참조
+│   └── android/  linux/  windows/   (예정)
 ├── shared/                   # 5개 플랫폼 공통 명세 (작성됨, UI 코드는 공유하지 않음)
 │   ├── api-contracts/        # 데이터 계약 JSON Schema
 │   ├── test-fixtures/        # DEMO 시나리오 10종 + 기대 결과
 │   ├── translations/         # FR/EN 문구 원본
 │   └── design-tokens/        # 색상, 간격, 규칙 값
-├── scripts/                  # secret-scan.sh, build-macos-app.sh, sync-shared.sh
+├── scripts/                  # secret-scan.sh, build-macos-app.sh, build-ios-sim.sh, test-ios-ui.sh, sync-shared.sh
 ├── design/                   # 디자인 시안 HTML 프로토타입, 스크린샷, 검수 문서 (작성됨)
 ├── docs/                     # 기획 및 기록 문서 (작성됨)
 │   ├── PRD.md  DESIGN.md  ARCHITECTURE.md  ROADMAP.md
@@ -86,8 +87,8 @@ metro-pocket/
 
 | OS | 구현 | 빌드 | 실행 | 실제 API |
 |---|---|---|---|---|
-| macOS | 구현 (DEMO) | 빌드 검증 | 앱 실행 검증 (사용자 GUI 검수 대기) | 미검증 |
-| iOS | 미착수 | 미검증 | 미검증 | 미검증 |
+| macOS | 구현 (DEMO) | 빌드 검증 | 실행 검증, **사용자 검수 승인** (2026-11-27) | 미검증 |
+| iOS | 구현 (DEMO) | 시뮬레이터용 빌드 검증 | iOS 시뮬레이터 실행 + XCUITest 검증, 사용자 검수 대기. 실제 iPhone 미검증 | 미검증 |
 | Android | 미착수 | 미검증 | 미검증 | 미검증 |
 | Linux | 미착수 | 미검증 | 미검증 | 미검증 |
 | Windows | 미착수 | 미검증 | 미검증 | 미검증 |
@@ -102,7 +103,9 @@ metro-pocket/
 - 디자인 시안 A·B·C와 최종안 D HTML 프로토타입 (자동 테스트 343개 통과, 네트워크 차단 상태에서 실행, **Approved**)
 - push 전 비밀정보 자동 검사 스크립트 (`scripts/secret-scan.sh`)
 - macOS 네이티브 MVP (TASK 006): Swift 자동 테스트 76개 통과, `.app` 실행과 창 캡처 확인 — [docs/TASK006_MACOS_MVP_PLAN.md](docs/TASK006_MACOS_MVP_PLAN.md)
-- 다음 단계: iOS 네이티브 앱 (TASK 007, `MetroPocketCore` 재사용)
+- macOS MVP 사용자 검수 8개 항목 통과, 승인 (TASK 007)
+- iOS 네이티브 앱 (TASK 007): 시뮬레이터 실행, XCUITest 4개 통과, macOS와 같은 로직 사용
+- 다음 단계: Android 네이티브 앱 (TASK 008, 개발 도구 설치 승인 필요)
 - 교통 API 문서 조사 (실제 요청은 아직 안 함)
 
 자세한 일정과 검증 증거: [docs/ROADMAP.md](docs/ROADMAP.md), [docs/TEST_REPORT.md](docs/TEST_REPORT.md)
@@ -124,6 +127,20 @@ open apps/macos/build/MetroPocket.app  # 또는 Finder에서 더블클릭
 - 메뉴 "Démo / Demo": DEMO 시나리오(Mochi 6개 상태, 자정 이후, 서머타임, 환승 불가, 오류 등) 선택, DEMO 시계 일시정지(⇧⌘P), 시나리오 시각으로 되돌리기(⇧⌘R)
 - DEMO 시계는 시나리오 시각(기본 23:49)에서 실제 시간과 함께 흐릅니다. 기다리면 READY → RUN처럼 상태가 바뀝니다.
 - 개발자 서명과 공증은 하지 않았습니다. 다른 Mac으로 옮기면 Gatekeeper 경고가 나올 수 있습니다.
+
+### iOS (시뮬레이터, DEMO 데이터)
+
+필요: Xcode 26 (iOS 26.2 SDK), 설치된 iOS 시뮬레이터. Apple Developer 계정은 필요 없습니다(시뮬레이터 전용).
+
+```bash
+sh scripts/build-ios-sim.sh                  # iPhone 17 Pro 시뮬레이터에서 빌드, 설치, 실행
+sh scripts/build-ios-sim.sh "iPhone 16e"     # 다른 시뮬레이터
+sh scripts/test-ios-ui.sh                    # XCUITest 실행 + 스크린샷 내보내기
+```
+
+- Xcode에서 `apps/ios/MetroPocketiOS.xcodeproj`를 열고 ▶︎ 실행해도 됩니다.
+- 하단 탭으로 화면을 이동합니다. 설정 화면 아래의 "Outils de démo / Demo tools"에서 DEMO 시나리오 10종과 시계 일시정지를 쓸 수 있습니다.
+- 실제 iPhone 설치와 App Store 배포는 범위 밖입니다.
 
 ### 환경 변수 (실제 API, 개발 예정)
 

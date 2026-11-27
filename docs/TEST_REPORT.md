@@ -7,8 +7,8 @@ Status terms: **Not started / Implemented / Built / Run verified**. A CI success
 
 | OS | Implementation | Build | Run | Real API |
 |---|---|---|---|---|
-| macOS | Implemented (DEMO data) | Built (`swift build`, release `.app`) | App launch + in-app window capture verified. Manual mouse/keyboard use: **waiting for PO review** | Not verified (PRIM on hold) |
-| iOS | Not started | Not verified (simulator boots to home screen) | Not verified | Not verified |
+| macOS | Implemented (DEMO data) | Built (`swift build`, release `.app`) | Run verified. **PO review passed (8/8), approved 2026-11-27** | Not verified (PRIM on hold) |
+| iOS | Implemented (DEMO data) | Built for the iOS Simulator (Xcode 26.2, iOS 26.2 SDK) | **Simulator** run + XCUITest verified (iPhone 17 Pro, iPhone 16e, iOS 26.3.1 runtime). Real iPhone: not tested. PO review: waiting | Not verified |
 | Android | Not started | Not verified | Not verified | Not verified |
 | Linux | Not started | Not verified | Not verified | Not verified |
 | Windows | Not started | Not verified | Not verified | Not verified |
@@ -158,3 +158,35 @@ Not tested / not done:
 - Physical mouse clicks, keyboard shortcuts typed by a person, real window dragging (PO review).
 - VoiceOver, other Macs, Apple Silicon, notarized distribution.
 - Real transit data (PRIM on hold). Address search and location are not connected (shown as such).
+
+## 2026-11-27 — TASK 007: macOS approval
+
+PO review of the real macOS app, done by the PO (not by Claude), reported in the TASK 007 instruction. All 8 items passed, no change requested:
+home design / Mochi / fonts · Home ↔ Route ↔ Settings · window resizing and responsive layout · Compact Mode and back · FR/EN · test address saved and restored after relaunch · Démo menu Mochi states · countdown and animation.
+Not part of the approval (not checked by anyone): VoiceOver, the system "Reduce motion" setting, other Macs / Apple Silicon, notarized distribution, real transit data.
+
+## 2026-11-27 — TASK 007: iOS native MVP (Swift + SwiftUI, DEMO data)
+
+Environment: Xcode 26.2 (17C52), iOS SDK 26.2 (device + simulator), simulator runtime iOS 26.3.1 (23D8133), Intel x86_64, 88 GiB free.
+Evidence kinds: **simulator screenshots** (`simctl io screenshot` or XCUITest `XCUIScreen` screenshots, i.e. the real app running on the iOS Simulator) — different from the macOS offscreen renders. **Nothing was run on a real iPhone.**
+
+| # | Check | Command | Result |
+|---|---|---|---|
+| 1 | SDK 26.2 ↔ runtime 26.3.1 compatibility | minimal SwiftUI app built with `swiftc -sdk iphonesimulator`, installed and launched with `simctl` | ✅ ran and showed its text (screenshot). `bootstatus` printed "Data Migration Failed" again, but the device booted and ran apps. Probe uninstalled |
+| 2 | Shared UI after the CoreText refactor (macOS) | `swift test`, re-render, byte compare | ✅ 76/76, all 26 macOS renders byte-identical |
+| 3 | iOS build, first try | `xcodebuild … -derivedDataPath apps/ios/build` | ❌ Swift compiled, but CodeSign failed: "resource fork, Finder information…". Cause: the repository is on the **iCloud-synced Desktop** (`com.apple.icloud.desktop`, file-provider xattrs). Fix: build in the default DerivedData. The same cause most likely explains the TASK 006 "name 2.ttf" duplicates |
+| 4 | iOS build + install + launch | `sh scripts/build-ios-sim.sh` | ✅ launched on iPhone 17 Pro, DEMO clock running |
+| 5 | XCUITest, first run | `sh scripts/test-ios-ui.sh` | ❌ 1/4. Test-code bugs: the location switch is a *switch* element, not a button; a scenario button behind the bottom tab bar still reported `isHittable`, so the tap hit the tab. Fixed the helpers |
+| 6 | **XCUITest (final)** | `sh scripts/test-ios-ui.sh` | ✅ **4/4 passed** (tabs + language + route + gear, all 6 Mochi states and DST autumn by tapping the Demo tools, settings typed → saved → app terminated → relaunched → restored, keyboard does not cover the field and Return dismisses it) |
+| 7 | Small screen + large text | iPhone 16e (390 pt, smallest installed) with `simctl ui content_size extra-extra-extra-large`, restored to `large` after | ✅ after fix: route times were truncated to "00:…" at large text → time column now scales |
+| 8 | Animation | 6 screenshots in a row, Mochi crop hashed | ✅ 2 different frames (READY: smile / flat mouth, 1 px hop) |
+| 9 | Countdown | screenshots 62 s apart, running clock | ✅ 17 → 16 min |
+| 10 | No network | `lsof -nP -i -a -p <app pid>` (simulator apps are host processes) | ✅ no socket |
+| 11 | Crashes | `~/Library/Logs/DiagnosticReports` | ✅ none for the app |
+| 12 | macOS regression | `swift test` | ✅ **77 passed** (76 + `SettingsStore.reset()` test). Re-renders: only the 3 Settings images changed (new "this device" text) |
+| 13 | macOS app still launches | `build-macos-app.sh` + `open --capture` | ✅ exit 0 |
+| 14 | HTML design tests | `sh design/tests/run.sh` | ✅ **343 PASS / 0 FAIL** |
+
+Bugs found on the simulator screenshots and fixed: "(DEMO)" in the pixel font looked like "{DEMO}" (title shortened, the DEMO chip stays); "stored only on this **Mac**" shown on iPhone (→ "this device", both apps); tab bar floating above the keyboard (hidden while the keyboard is up); address placeholder cut off (Search button wraps under the field like the prototype); route times truncated at large Dynamic Type.
+
+Not tested: real iPhone, iPhone SE / 375 pt or smaller (no such simulator installed; creating one needs approval), VoiceOver, landscape (portrait only), iPad (iPhone only), Dynamic Type changed while the app is running (checked at launch only).
