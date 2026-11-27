@@ -1,0 +1,178 @@
+[
+  {
+    "compact" : false,
+    "language" : "en",
+    "mochi" : "READY",
+    "screen" : "home",
+    "step" : "00-start",
+    "windows" : [
+      {
+        "file" : "00-start-main.png",
+        "height" : 760,
+        "id" : "main",
+        "pixelsWide" : 2200,
+        "width" : 1100
+      }
+    ]
+  },
+  {
+    "compact" : false,
+    "language" : "en",
+    "mochi" : "READY",
+    "screen" : "route",
+    "step" : "01-route",
+    "windows" : [
+      {
+        "file" : "01-route-main.png",
+        "height" : 760,
+        "id" : "main",
+        "pixelsWide" : 2200,
+        "width" : 1100
+      }
+    ]
+  },
+  {
+    "compact" : false,
+    "language" : "en",
+    "mochi" : "READY",
+    "screen" : "settings",
+    "step" : "02-settings",
+    "windows" : [
+      {
+        "file" : "02-settings-main.png",
+        "height" : 760,
+        "id" : "main",
+        "pixelsWide" : 2200,
+        "width" : 1100
+      }
+    ]
+  },
+  {
+    "compact" : false,
+    "language" : "fr",
+    "mochi" : "READY",
+    "screen" : "settings",
+    "step" : "03-settings-fr",
+    "windows" : [
+      {
+        "file" : "03-settings-fr-main.png",
+        "height" : 760,
+        "id" : "main",
+        "pixelsWide" : 2200,
+        "width" : 1100
+      }
+    ]
+  },
+  {
+    "compact" : false,
+    "language" : "fr",
+    "mochi" : "READY",
+    "screen" : "home",
+    "step" : "04-home-fr",
+    "windows" : [
+      {
+        "file" : "04-home-fr-main.png",
+        "height" : 760,
+        "id" : "main",
+        "pixelsWide" : 2200,
+        "width" : 1100
+      }
+    ]
+  },
+  {
+    "compact" : false,
+    "language" : "fr",
+    "mochi" : "READY",
+    "screen" : "home",
+    "step" : "05-home-480",
+    "windows" : [
+      {
+        "file" : "05-home-480-main.png",
+        "height" : 805,
+        "id" : "main",
+        "pixelsWide" : 960,
+        "width" : 480
+      }
+    ]
+  },
+  {
+    "compact" : false,
+    "language" : "fr",
+    "mochi" : "READY",
+    "screen" : "home",
+    "step" : "06-home-800",
+    "windows" : [
+      {
+        "file" : "06-home-800-main.png",
+        "height" : 640,
+        "id" : "main",
+        "pixelsWide" : 1600,
+        "width" : 800
+      }
+    ]
+  },
+  {
+    "compact" : false,
+    "language" : "fr",
+    "mochi" : "READY",
+    "screen" : "home",
+    "step" : "07-home-1280",
+    "windows" : [
+      {
+        "file" : "07-home-1280-main.png",
+        "height" : 800,
+        "id" : "main",
+        "pixelsWide" : 2560,
+        "width" : 1280
+      }
+    ]
+  },
+  {
+    "compact" : true,
+    "language" : "fr",
+    "mochi" : "READY",
+    "screen" : "home",
+    "step" : "08-compact",
+    "windows" : [
+      {
+        "file" : "08-compact-compact.png",
+        "height" : 415,
+        "id" : "compact",
+        "pixelsWide" : 560,
+        "width" : 280
+      }
+    ]
+  },
+  {
+    "compact" : false,
+    "language" : "fr",
+    "mochi" : "READY",
+    "screen" : "home",
+    "step" : "09-expanded",
+    "windows" : [
+      {
+        "file" : "09-expanded-main.png",
+        "height" : 800,
+        "id" : "main",
+        "pixelsWide" : 2560,
+        "width" : 1280
+      }
+    ]
+  },
+  {
+    "compact" : false,
+    "language" : "en",
+    "mochi" : "READY",
+    "screen" : "home",
+    "step" : "10-restore-en",
+    "windows" : [
+      {
+        "file" : "10-restore-en-main.png",
+        "height" : 760,
+        "id" : "main",
+        "pixelsWide" : 2200,
+        "width" : 1100
+      }
+    ]
+  }
+]

@@ -1,0 +1,34 @@
+[
+  {
+    "compact" : false,
+    "language" : "en",
+    "mochi" : "READY",
+    "screen" : "home",
+    "step" : "00-start",
+    "windows" : [
+      {
+        "file" : "00-start-main.png",
+        "height" : 760,
+        "id" : "main",
+        "pixelsWide" : 2200,
+        "width" : 1100
+      }
+    ]
+  },
+  {
+    "compact" : false,
+    "language" : "fr",
+    "mochi" : "READY",
+    "screen" : "settings",
+    "step" : "01-saved",
+    "windows" : [
+      {
+        "file" : "01-saved-main.png",
+        "height" : 760,
+        "id" : "main",
+        "pixelsWide" : 2200,
+        "width" : 1100
+      }
+    ]
+  }
+]
