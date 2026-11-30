@@ -34,7 +34,8 @@
 - [x] macOS MVP 사용자 검수 8개 항목 통과, 최종 승인 (#13 Done, TASK 007)
 - [x] TASK 007: iOS 네이티브 앱 구현, 시뮬레이터 실행, XCUITest 4개 통과 (#14)
 - [ ] iOS 사용자 검수 (#14)
-- [ ] TASK 008: Android 개발 환경(JDK, Android Studio, SDK) 설치 승인 → Android 구현
+- [x] TASK 008-A: Android 개발 환경 조사와 구현 계획 (docs/TASK008_ANDROID_PLAN.md, #15)
+- [ ] TASK 008-B: Android 도구 설치 승인 → 설치 → Android 구현 (#15, #16)
 - [x] iOS 구현 및 시뮬레이터 빌드/실행 (TASK 007)
 - [ ] Git commit, 승인된 공개 push
 

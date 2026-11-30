@@ -199,3 +199,17 @@ Claude Code: 파일 생성/수정, 실행, 테스트, Git 및 문서 관리.
 - 배운 AI 활용 기술:
   - 공통 코드를 바꿀 때 "이전 화면과 바이트 단위로 같은가"를 확인하면 다른 플랫폼 회귀를 빠르게 막을 수 있다
   - 자동 UI 테스트가 통과해도 스크린샷을 직접 봐야 문구 오류나 잘림을 찾을 수 있다
+
+## TASK 008-A — Android 개발 환경 조사 (2026-11-30)
+- 범위: 조사와 계획만 했다. 설치, 시스템 변경, 구현은 하지 않았다
+- 확인한 것(이 Mac에서 직접 실행):
+  - i5-1038NG7(10세대), RAM 16 GB, 여유 82 GiB, macOS 26.2
+  - `kern.hv_support=1`
+  - JDK, SDK, Android Studio 모두 없음
+  - Homebrew `openjdk@17/21`에 bottle 없음
+- 공식 문서:
+  - Android Studio는 6세대 이상 Intel을 지원하지만 Intel Mac 지원을 "phasing out"한다고 밝힘
+  - 에뮬레이터를 쓰려면 RAM 16 GB가 최소
+  - AGP 9.5 / Gradle 9.6 / JDK 17 / Compose BOM 2026.11.01 / Kotlin 2.4.21
+- 결정(제안): 명령줄 도구 중심의 최소 구성(관리자 권한 불필요)을 권장. 빌드 결과물은 iCloud Desktop 밖에 둔다
+- 사용자 결정 대기: 설치 방법, JDK/SDK 설치, SDK 라이선스 동의
