@@ -190,3 +190,32 @@ Evidence kinds: **simulator screenshots** (`simctl io screenshot` or XCUITest `X
 Bugs found on the simulator screenshots and fixed: "(DEMO)" in the pixel font looked like "{DEMO}" (title shortened, the DEMO chip stays); "stored only on this **Mac**" shown on iPhone (→ "this device", both apps); tab bar floating above the keyboard (hidden while the keyboard is up); address placeholder cut off (Search button wraps under the field like the prototype); route times truncated at large Dynamic Type.
 
 Not tested: real iPhone, iPhone SE / 375 pt or smaller (no such simulator installed; creating one needs approval), VoiceOver, landscape (portrait only), iPad (iPhone only), Dynamic Type changed while the app is running (checked at launch only).
+
+## 2026-11-30 — TASK 007-B: iOS final review (PO feedback: address Search button)
+
+PO finding: in Settings, after typing the home address, the **Search** button could not be pressed.
+
+**Cause:** this was not a crash or an event bug. The button was **disabled on purpose** (`Button {}.disabled(true)` in `SettingsView.swift`), like the approved prototype (`concept-d.js`: `<button disabled>`, HTML test "D address search honestly disabled"). Address search needs a geocoding API, and no API is connected (DEMO; PRIM on hold). The UI was the problem: on iPhone the disabled button only looked a little faded, its explanation was merged into the end of another sentence, and `.help` tooltips do not exist on iOS. So it looked like a broken button.
+
+**Fix (shared UI, so macOS too):**
+- Button label "Rechercher" → "Recherche indisponible" / "Search unavailable", new `UnavailableButtonStyle` (dashed muted outline, muted text). It stays disabled, with an accessibility hint.
+- New FR/EN note under the field: "La recherche d’adresse n’est pas encore connectée (DEMO). Saisis l’adresse à la main, puis enregistre." / "Address search is not connected yet (DEMO). Type the address yourself, then save."
+- "Stored only on this device" is now its own line.
+- New strings `searchUnavailable`, `searchHow` in `shared/translations/strings.json`. `searchOff` is kept (the prototype and its HTML test still use it).
+- Manual entry + Save were not changed. They are re-verified below.
+
+| # | Check | Command | Result |
+|---|---|---|---|
+| 1 | Swift tests (macOS + shared) | `swift test` | ✅ **78 passed** (77 + new `unavailableSearchIsExplained`) |
+| 2 | **XCUITest** | `sh scripts/test-ios-ui.sh` | ✅ **5/5 passed**. New `testAllDemoSituations` covers the 8 situation scenarios. Together with the 6 Mochi states this covers all 14 Demo entries, which use all 10 fixtures. Each scenario is checked for bubble, countdown or "--", reason text and DEMO badge. The settings test now also checks that Search is disabled and labelled "Recherche indisponible", and that the note is shown. It then types an address, saves, relaunches the app and checks the address is restored |
+| 3 | Before / after | `simctl io screenshot` | `apps/ios/screenshots/review/before-search-{fr,en}.png` → `after-search-{fr,en}.png` |
+| 4 | Narrowest phone + largest text | iPhone 16e, `content_size extra-extra-extra-large` (restored to `large`) | ✅ "Recherche indisponible" fits, nothing is cut. Only the placeholder ends with "…", as before |
+| 5 | Countdown / animation | screenshots 0 s, 0.4 s, 62 s (clock running) | ✅ 17 → 16 min, Mochi and train frames differ |
+| 6 | Screenshot review | 22 XCUITest images inspected by eye | ✅ no clipping, DEMO badge on every screen, UNKNOWN/MISSED show no time |
+| 7 | No network / crash | `lsof` on the app pid, DiagnosticReports | ✅ 0 sockets, 0 crash reports |
+| 8 | macOS renders | `swift run MetroPocketSnapshots` + byte compare | ✅ 23/26 byte-identical. Only the 3 Settings images changed (expected), inspected and updated |
+| 9 | macOS `.app` | `sh scripts/build-macos-app.sh` ×3 + launch | ❌→✅ The first run hit "resource fork, Finder information… not allowed" intermittently. iCloud re-adds file attributes between `xattr -c` and `codesign`. Fix: the script now assembles and signs in a temp folder outside the Desktop, then copies the app with `ditto --noextattr`. After the fix: 3/3 exit 0, `codesign -v` OK, the app launches |
+| 10 | HTML design tests | `sh design/tests/run.sh` | ✅ **343 PASS / 0 FAIL** (prototype not changed) |
+
+Automated checks only (Claude). The PO's own review of the iOS app is still pending, so #14 stays In Progress.
+Not tested: real iPhone, 375 pt iPhone SE (no simulator, needs approval), VoiceOver, landscape, iPad.
