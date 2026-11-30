@@ -100,12 +100,50 @@ final class MetroPocketiOSUITests: XCTestCase {
         XCTAssertEqual(bubble(), "Pars maintenant !")
     }
 
+    // 2b. The 8 situation scenarios (all 10 fixtures are covered with the 6 states above)
+    func testAllDemoSituations() {
+        launch(["--lang", "fr"])
+        func has(_ s: String) -> Bool {
+            app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", s)).firstMatch.waitForExistence(timeout: 3)
+        }
+        // id → (bubble, minutes shown or nil for "--", text that must be visible)
+        let cases: [(String, String, String?, String?)] = [
+            ("after-midnight", "Prépare-toi !", "15", nil),
+            ("dst-spring", "Prépare-toi !", "15", nil),
+            ("dst-autumn", "Pars maintenant !", "5", nil),
+            ("transfer-fail", "J’attends les infos…", nil, "Correspondance impossible dans les données"),
+            ("no-route", "J’attends les infos…", nil, "Aucun trajet trouvé vers la maison"),
+            ("permission-denied", "J’attends les infos…", nil, "Position refusée"),
+            ("api-error", "J’attends les infos…", nil, "Erreur de la source de données"),
+            ("stale-data", "Prépare-toi !", "18", "Données anciennes"),
+        ]
+        for (id, bubbleText, minutes, text) in cases {
+            app.buttons["tab-settings"].tap()
+            tapScrolling(app.buttons["scenario-\(id)"])
+            app.buttons["tab-home"].tap()
+            XCTAssertTrue(app.staticTexts["mochi-bubble"].waitForExistence(timeout: 5))
+            XCTAssertEqual(bubble(), bubbleText, id)
+            XCTAssertTrue(app.staticTexts["demo-badge"].exists, id)
+            let cd = app.staticTexts["countdown"].label
+            if let minutes { XCTAssertTrue(cd.contains(minutes) && !cd.contains("--"), "\(id): \(cd)") }
+            else { XCTAssertTrue(cd.contains("--"), "\(id) must not show a time: \(cd)") }
+            if let text { XCTAssertTrue(has(text), "\(id): missing “\(text)”") }
+            shot("10-situation-\(id)")
+        }
+    }
+
     // 3. Settings typed by the user survive an app relaunch
     func testSettingsPersistAfterRelaunch() {
         launch(["--lang", "fr"])
         app.buttons["tab-settings"].tap()
         let addr = app.textFields["settings-address"]
         XCTAssertTrue(addr.waitForExistence(timeout: 5))
+        // Address search is not connected: the control says so and cannot be used; manual entry + save is the path.
+        let search = app.buttons["settings-search"]
+        XCTAssertTrue(search.exists)
+        XCTAssertFalse(search.isEnabled, "search must be visibly unavailable, not a dead button")
+        XCTAssertEqual(search.label, "Recherche indisponible")
+        XCTAssertTrue(app.staticTexts["settings-search-note"].label.contains("Saisis l’adresse à la main, puis enregistre."))
         addr.tap()
         addr.typeText("1 rue du Test, 75000 Paris\n")
         locationSwitch.tap()

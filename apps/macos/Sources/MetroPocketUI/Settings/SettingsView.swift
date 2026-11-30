@@ -80,9 +80,14 @@ struct SettingsView: View {
         RetroTextField(placeholder: l.t("homePlaceholder"), text: $model.draft.homeAddress, id: "settings-address")
     }
 
+    /// Address search is not connected (no geocoding API in DEMO). The control stays disabled, like the
+    /// prototype, but it must read as unavailable: dashed muted outline and an explicit label, plus the
+    /// instruction to type the address and save (manual entry + save work).
     var searchButton: some View {
-        Button(l.t("search")) {}.buttonStyle(GhostButtonStyle()).disabled(true)
-            .help(l.t("searchOff"))
+        Button(l.t("searchUnavailable")) {}.buttonStyle(UnavailableButtonStyle()).disabled(true)
+            .help(l.t("searchHow"))
+            .accessibilityHint(l.t("searchHow"))
+            .accessibilityIdentifier("settings-search")
     }
 
     var body: some View {
@@ -102,7 +107,12 @@ struct SettingsView: View {
                             searchButton
                         }
                     }
-                    SmallNote(text: "\(l.t("addrLocal")) \(l.t("searchOff"))", size: 13).padding(.top, 6)
+                    Text(l.t("searchHow"))
+                        .font(.sys(13, weight: .semibold)).foregroundStyle(Palette.pixelPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 6)
+                        .accessibilityIdentifier("settings-search-note")
+                    SmallNote(text: l.t("addrLocal"), size: 13).padding(.top, 2)
                 }
                 VStack(alignment: .leading, spacing: 0) {
                     HStack {

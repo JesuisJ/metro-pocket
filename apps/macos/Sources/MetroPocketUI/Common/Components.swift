@@ -92,6 +92,22 @@ struct GhostButtonStyle: ButtonStyle {
     }
 }
 
+/// A feature that is not connected yet: dashed muted outline, muted text, never looks tappable.
+struct UnavailableButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.sys(15, weight: .semibold))
+            .foregroundStyle(Palette.shellInk)
+            .padding(.horizontal, 14)
+            .frame(minHeight: 44)
+            .background(RoundedRectangle(cornerRadius: Radius.button).fill(Palette.shell))
+            .overlay(RoundedRectangle(cornerRadius: Radius.button)
+                .strokeBorder(Palette.shellInk, style: StrokeStyle(lineWidth: 2, dash: [5, 4])))
+            .lineLimit(1)
+            .fixedSize()
+    }
+}
+
 /// Square 44×44 icon button (gear, compact).
 struct IconButton: View {
     var icon: String

@@ -144,6 +144,15 @@ struct L10nTests {
         #expect(L10n(.en).t("catchRule", ["m": "\(Rules.catchMarginMinutes)"]) == "Catchable = walk + 2-min margin.")
     }
 
+    @Test func unavailableSearchIsExplained() {
+        // The address search is not connected: the UI must say so and point to manual entry + save.
+        #expect(L10n(.fr).t("searchUnavailable") == "Recherche indisponible")
+        #expect(L10n(.en).t("searchUnavailable") == "Search unavailable")
+        #expect(L10n(.fr).t("searchHow").contains("pas encore connectée"))
+        #expect(L10n(.fr).t("searchHow").contains("puis enregistre"))
+        #expect(L10n(.en).t("searchHow").contains("then save"))
+    }
+
     @Test func pluralTransfers() {
         #expect(L10n(.fr).transfers(1) == "1 correspondance")
         #expect(L10n(.en).transfers(2) == "2 transfers")
