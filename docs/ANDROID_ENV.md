@@ -8,7 +8,7 @@ SDK, 에뮬레이터 이미지, 캐시, 빌드 결과물은 모두 iCloud 동기
 | 도구 | 버전 | 경로 | 확인 방법 |
 |---|---|---|---|
 | JDK | Eclipse Temurin 17.0.21.1+2 | `~/Library/Java/JavaVirtualMachines/temurin-17.jdk` | `java -version` |
-| SDK Command-line Tools | 24.0 (`sdkmanager` = Android CLI 1.1.17123800 래퍼) | `~/Library/Android/sdk/cmdline-tools/latest` | `sdkmanager --version` |
+| SDK Command-line Tools | 24.0 (`sdkmanager` = Android CLI 1.1.17123800 래퍼) | `~/Library/Android/sdk/cmdline-tools/latest` | `android --no-metrics --version` |
 | Platform Tools (adb) | 37.0.3 | `~/Library/Android/sdk/platform-tools` | `adb version` |
 | Build Tools | 36.0.0 | `~/Library/Android/sdk/build-tools/36.0.0` | `source.properties` |
 | Platform | android-37.0 (rev 2), **android-37.1 (rev 1)** | `~/Library/Android/sdk/platforms` | `source.properties` |
@@ -46,6 +46,7 @@ JDK, cmdline-tools, Gradle은 공식 체크섬을 확인한 뒤 수동으로 풀
 - **끄는 방법은 명령마다 `--no-metrics`를 붙이는 것뿐**입니다(공식 문서 기준, 영구 설정은 문서에 없음). 이 저장소의 스크립트는 모두 `android --no-metrics ...`를 씁니다. 에뮬레이터도 `-no-metrics`로 실행합니다.
 - `sdkmanager ...`(래퍼)는 `--no-metrics`를 전달하지 않으므로 **쓰지 않습니다**. 버전 확인도 `android --no-metrics --version`을 씁니다.
 - 검증: `--no-metrics`를 붙인 명령을 여러 번 실행한 뒤에도 기록 대기열(`~/.android/cli/analytics/metrics/spool`)의 파일 수가 늘지 않았습니다(4건 그대로). 이 4건은 옵션을 알기 전 첫 실행에서 생긴 것입니다.
+- ⚠️ 검증 뒤 버전 정리 중에 실수로 래퍼 `sdkmanager --version`을 한 번 실행해 기록이 1건 늘었습니다(5건, 18:35). 래퍼는 `--no-metrics`를 전달하지 않으므로 앞으로도 쓰지 않습니다. 대기열 파일 삭제는 PO 승인 후에만 합니다.
 - `~/.android/analytics.settings`의 `hasOptedIn`은 `false`입니다(Android Studio 계열 도구의 수집 동의 안 함).
 
 ## 4. 다운로드량과 디스크 사용량 (휴대폰 핫스팟)

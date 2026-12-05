@@ -294,6 +294,6 @@ Details, sizes and reproduction steps: [ANDROID_ENV.md](ANDROID_ENV.md). Everyth
 | Install + launch | `sh scripts/android-smoke.sh run` | ✅ `Status: ok`, cold start 6.1 s, process alive, activity resumed |
 | UI renders | `adb exec-out screencap` | ✅ text + animated square (two frames differ); [screenshot](evidence/android/smoke-app-emulator.png) |
 | Crashes | `adb logcat -b crash` | ✅ 0 lines |
-| Analytics off | spool file count before/after `--no-metrics` commands | ✅ unchanged (4, created by the first runs before the flag was known) |
+| Analytics off | spool file count before/after `--no-metrics` commands | ✅ unchanged (4, created by the first runs before the flag was known). ⚠️ Later one `sdkmanager --version` (wrapper, no flag) added a 5th record — operator error, documented in ANDROID_ENV.md §3 |
 
 Not verified: real Android phone, ARM images, Android Studio, instrumented (androidTest) tests, the Métro Pocket Android app itself (TASK 008-C).
