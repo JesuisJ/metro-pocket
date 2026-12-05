@@ -272,3 +272,28 @@ Not covered: real iPhone. The runner will appear again if someone runs the tests
 PO review of the iOS app on the simulator, done by the PO (not by Claude), reported in the TASK 008-B instruction. All items passed, no further feedback:
 app icon · address save · re-entry from the home screen · full quit and relaunch · address-search notice · screen navigation · FR/EN · Demo tools · countdown · overall design.
 **iOS DEMO MVP approved.** Not part of the approval (not verified): real iPhone, PRIM API, GPS / location, real address search, VoiceOver, iPhone SE 375 pt, landscape, iPad.
+
+## 2026-12-05 — TASK 008-B: Android CLI environment (no Android Studio)
+
+Details, sizes and reproduction steps: [ANDROID_ENV.md](ANDROID_ENV.md). Everything below was run on this Mac.
+
+| Check | Command | Result |
+|---|---|---|
+| JDK integrity | `shasum -a 256` vs Adoptium checksum | ✅ match |
+| cmdline-tools integrity | `shasum -a 1` vs Google repository2-3.xml | ✅ match |
+| Gradle integrity | `shasum -a 256` vs services.gradle.org | ✅ match; also pinned in `gradle-wrapper.properties` |
+| java | `java -version` | ✅ 17.0.21.1 (Temurin) |
+| sdkmanager / Android CLI | `android --no-metrics --version` | ✅ 1.1.17123800 |
+| SDK licence | `scripts/android-sdk-install.sh` run by the PO | ✅ PO read and accepted `android-sdk-license` (2026-12-05 17:21 UTC) |
+| SDK packages | `source.properties` | ✅ platform-tools 37.0.3, build-tools 36.0.0, platforms 37.0 + 37.1, emulator 37.3.10, sys-img android-36 default x86_64 rev 2 |
+| Gradle Wrapper | `gradlew --version` | ✅ Gradle 9.6.1 on JVM 17.0.21.1, no second download (dist pre-seeded) |
+| adb | `adb version`, `adb devices` | ✅ 1.0.41 / 37.0.3, `emulator-5554 device` |
+| AVD (one) | `avdmanager list avd` | ✅ `metro_pocket_api36` only |
+| Emulator boot | `sys.boot_completed` | ✅ 1 after 93 s; Android 16, API 36, x86_64, HVF acceleration |
+| Smoke app build | `sh scripts/android-smoke.sh build` | ❌ first: Compose 1.13.0 requires compileSdk 37.1 → installed `platforms;android-37.1` → ✅ BUILD SUCCESSFUL, APK 9.6 MB, targetSdk 36 |
+| Install + launch | `sh scripts/android-smoke.sh run` | ✅ `Status: ok`, cold start 6.1 s, process alive, activity resumed |
+| UI renders | `adb exec-out screencap` | ✅ text + animated square (two frames differ); [screenshot](evidence/android/smoke-app-emulator.png) |
+| Crashes | `adb logcat -b crash` | ✅ 0 lines |
+| Analytics off | spool file count before/after `--no-metrics` commands | ✅ unchanged (4, created by the first runs before the flag was known) |
+
+Not verified: real Android phone, ARM images, Android Studio, instrumented (androidTest) tests, the Métro Pocket Android app itself (TASK 008-C).

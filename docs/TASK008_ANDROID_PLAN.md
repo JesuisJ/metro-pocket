@@ -381,3 +381,10 @@ TASK 008-A 계획서에는 "JDK 21로 실행, 17로 컴파일"이라고 적혀 �
 - Gradle 배포본은 Wrapper 캐시에 미리 넣어 두어 두 번 내려받지 않게 합니다.
 - 큰 파일은 하나씩 내려받고, 끊기면 이어받기(`curl -C -`)합니다.
 - 내려받은 파일은 공식 SHA-256으로 검증합니다.
+
+## 14. TASK 008-B 설치 결과 (2026-12-05)
+설치와 검증 결과, 실제 용량, 재현 방법은 [ANDROID_ENV.md](ANDROID_ENV.md)에 정리했습니다. 계획과 달라진 점:
+- compileSdk 37 → **37.1** (Compose 1.13.0 요구, `platforms;android-37.1` 추가)
+- 라이선스 동의: `sdkmanager --licenses`가 없어져 `scripts/android-sdk-install.sh`로 사용자가 직접 확인·동의
+- Android CLI 사용 기록: 모든 명령에 `--no-metrics`
+- AVD: `avdmanager`(pixel_7 프로필, RAM 2 GB, GPU 사용)로 1개만 생성

@@ -35,7 +35,8 @@
 - [x] TASK 007: iOS 네이티브 앱 구현, 시뮬레이터 실행, XCUITest 4개 통과 (#14)
 - [x] iOS DEMO MVP 사용자 검수 10개 항목 통과, 최종 승인 (#14 Done, 2026-12-05). 실제 iPhone·PRIM·GPS·주소 검색은 미검증/미구현
 - [x] TASK 008-A: Android 개발 환경 조사와 구현 계획 (docs/TASK008_ANDROID_PLAN.md, #15)
-- [ ] TASK 008-B: Android 도구 설치 승인 → 설치 → Android 구현 (#15, #16)
+- [x] TASK 008-B: Android 명령줄 개발 환경 설치, 에뮬레이터 부팅, 최소 Compose 앱 빌드·설치·실행 검증 (#15, docs/ANDROID_ENV.md)
+- [ ] TASK 008-C: Android MVP 구현 (#16, 승인 대기)
 - [x] iOS 구현 및 시뮬레이터 빌드/실행 (TASK 007)
 - [ ] Git commit, 승인된 공개 push
 
@@ -60,7 +61,7 @@
 |---|---|---|---|---|
 | macOS | 구현 (DEMO) | 검증 | 실행 검증, 사용자 승인 | 미검증 |
 | iOS | 구현 (DEMO) | 시뮬레이터 빌드 검증 | 시뮬레이터 실행 검증, 사용자 승인 (실기기 미검증) | 미검증 |
-| Android | 미착수 | 미검증 | 미검증 | 미검증 |
+| Android | 미착수 (개발 환경만 검증) | 미검증 | 미검증 | 미검증 |
 | Linux | 미착수 | 미검증 | 미검증 | 미검증 |
 | Windows | 미착수 | 미검증 | 미검증 | 미검증 |
 

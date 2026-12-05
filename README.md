@@ -89,7 +89,7 @@ metro-pocket/
 |---|---|---|---|---|
 | macOS | 구현 (DEMO) | 빌드 검증 | 실행 검증, **사용자 검수 승인** (2026-11-27) | 미검증 |
 | iOS | 구현 (DEMO) | 시뮬레이터용 빌드 검증 | iOS 시뮬레이터 실행 + XCUITest 검증, 사용자 승인. 실제 iPhone 미검증 | 미검증 |
-| Android | 미착수 | 미검증 | 미검증 | 미검증 |
+| Android | 미착수 (개발 환경만 검증) | 미검증 | 미검증 | 미검증 |
 | Linux | 미착수 | 미검증 | 미검증 | 미검증 |
 | Windows | 미착수 | 미검증 | 미검증 | 미검증 |
 
@@ -105,7 +105,8 @@ metro-pocket/
 - macOS 네이티브 MVP (TASK 006): Swift 자동 테스트 76개 통과, `.app` 실행과 창 캡처 확인 — [docs/TASK006_MACOS_MVP_PLAN.md](docs/TASK006_MACOS_MVP_PLAN.md)
 - macOS MVP 사용자 검수 8개 항목 통과, 승인 (TASK 007)
 - iOS 네이티브 앱 (TASK 007): 시뮬레이터 실행, XCUITest 4개 통과, macOS와 같은 로직 사용
-- 다음 단계: Android 네이티브 앱 (TASK 008, 개발 도구 설치 승인 필요)
+- Android 명령줄 개발 환경 (TASK 008-B): JDK 17, Android SDK, 에뮬레이터 API 36, 검증용 Compose 앱 실행 확인 — [docs/ANDROID_ENV.md](docs/ANDROID_ENV.md)
+- 다음 단계: Android 네이티브 앱 (TASK 008-C, 개발 예정)
 - 교통 API 문서 조사 (실제 요청은 아직 안 함)
 
 자세한 일정과 검증 증거: [docs/ROADMAP.md](docs/ROADMAP.md), [docs/TEST_REPORT.md](docs/TEST_REPORT.md)
