@@ -8,10 +8,19 @@ DEVICE="${1:-iPhone 17 Pro}"
 OUT="${2:-$ROOT/apps/ios/screenshots/uitest}"
 RES="${TMPDIR:-/tmp}/metro-pocket-ios-uitests.xcresult"
 rm -rf "$RES"
+# Boot first and wait until the device is fully up: starting the runner on a half-booted simulator
+# failed with "Timed out waiting for AX loaded notification" / "crashed with signal term" (TASK 007-C).
+BOOT_UDID=$(xcrun simctl list devices available | grep -F "$DEVICE (" | head -1 | grep -oE '[0-9A-F-]{36}' || true)
+if [ -n "$BOOT_UDID" ]; then
+  xcrun simctl boot "$BOOT_UDID" 2>/dev/null || true
+  xcrun simctl bootstatus "$BOOT_UDID" -b >/dev/null 2>&1 || true
+  sleep 20   # let SpringBoard and accessibility settle after boot
+fi
 xcodebuild -project "$ROOT/apps/ios/MetroPocketiOS.xcodeproj" -scheme MetroPocketiOS \
   -destination "platform=iOS Simulator,name=$DEVICE" -resultBundlePath "$RES" test 2>&1 \
-  | grep -E "Test Case|error:|Executed|TEST (SUCCEEDED|FAILED)|XCTAssert"
+  > "${TMPDIR:-/tmp}/metro-pocket-ios-uitests.log" 2>&1
 CODE=$?
+grep -E "Test Case|error:|Executed|TEST (SUCCEEDED|FAILED)|XCTAssert" "${TMPDIR:-/tmp}/metro-pocket-ios-uitests.log"
 rm -rf "$OUT"; mkdir -p "$OUT"
 xcrun xcresulttool export attachments --path "$RES" --output-path "$OUT" >/dev/null 2>&1 || echo "attachment export failed"
 # Rename UUID files to the screenshot names given in the tests (e.g. 06-state-RUN.png).
@@ -26,3 +35,14 @@ os.remove(os.path.join(out, "manifest.json"))
 PY
 ls "$OUT"
 echo "RESULT: $RES"
+# The XCUITest runner ("MetroPocketiOSUITests-Runner") is installed next to the app as a home-screen icon.
+# Opened by hand it shows nothing and quits at once, which looks exactly like a crashing Métro Pocket
+# (TASK 007-C). Remove it after every run; this deletes only the test tool, never the app or its data.
+RUNNER=io.github.jesuisj.metropocket.ios.uitests.xctrunner
+UDID=$(xcrun simctl list devices | grep -F "$DEVICE (" | grep Booted | head -1 | grep -oE '[0-9A-F-]{36}' || true)
+if [ -n "$UDID" ]; then
+  xcrun simctl uninstall "$UDID" "$RUNNER" 2>/dev/null || true
+  if xcrun simctl listapps "$UDID" 2>/dev/null | grep -q "$RUNNER"; then echo "RUNNER STILL INSTALLED"; CODE=1
+  else echo "runner removed from $DEVICE"; fi
+fi
+exit $CODE

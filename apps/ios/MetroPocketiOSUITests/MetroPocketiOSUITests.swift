@@ -168,6 +168,57 @@ final class MetroPocketiOSUITests: XCTestCase {
         shot("08-settings-after-relaunch")
     }
 
+    // 3b. TASK 007-C regression: the PO's exact path. Save an address, go to the in-app Home tab, then leave
+    // to the iPhone home screen and come back by tapping the "Métro Pocket" icon (5×), then fully quit and
+    // relaunch from the icon (5×). The app must stay alive in the foreground and keep the address.
+    func testSavedAddressSurvivesHomeScreenReentryAndRelaunch() {
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let address = "1 rue du Test, 75000 Paris"   // fictional
+        launch(["--lang", "fr"])
+        app.buttons["tab-settings"].tap()
+        let addr = app.textFields["settings-address"]
+        XCTAssertTrue(addr.waitForExistence(timeout: 5))
+        addr.tap()
+        addr.typeText(address + "\n")
+        tapScrolling(app.buttons["settings-save"])
+        XCTAssertEqual(app.staticTexts["settings-status"].label, "Enregistré sur cet appareil.")
+        app.buttons["tab-home"].tap()
+        XCTAssertTrue(app.staticTexts["mochi-bubble"].waitForExistence(timeout: 5))
+
+        func openFromIcon(_ step: String) {
+            let icon = springboard.icons["Métro Pocket"]
+            XCTAssertTrue(icon.waitForExistence(timeout: 10), "\(step): app icon not on the home screen")
+            // After a quit SpringBoard is still animating: wait until the icon has a frame and can be tapped.
+            let ready = NSPredicate(format: "hittable == true")
+            XCTAssertEqual(XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: ready, object: icon)], timeout: 10),
+                           .completed, "\(step): app icon not tappable")
+            icon.tap()
+            XCTAssertTrue(app.wait(for: .runningForeground, timeout: 15), "\(step): app did not come back")
+            XCTAssertTrue(app.staticTexts["mochi-bubble"].waitForExistence(timeout: 10), "\(step): no Home content")
+        }
+        func assertAddressKept(_ step: String) {
+            app.buttons["tab-settings"].tap()
+            XCTAssertEqual(app.textFields["settings-address"].value as? String, address, step)
+            app.buttons["tab-home"].tap()
+        }
+
+        for i in 1...5 {   // background → re-enter (same process)
+            XCUIDevice.shared.press(.home)
+            XCTAssertTrue(app.wait(for: .runningBackgroundSuspended, timeout: 10) || app.state == .runningBackground,
+                          "re-entry \(i): app should be in the background, state=\(app.state.rawValue)")
+            if i == 1 { shot("11-iphone-home-screen") }
+            openFromIcon("re-entry \(i)")
+            assertAddressKept("re-entry \(i)")
+        }
+        for i in 1...5 {   // full quit → relaunch from the icon (no launch arguments, like a user)
+            app.terminate()                 // a quit already returns to the iPhone home screen
+            XCTAssertEqual(app.state, .notRunning, "relaunch \(i)")
+            openFromIcon("relaunch \(i)")
+            assertAddressKept("relaunch \(i)")
+        }
+        shot("12-after-reentry-and-relaunch")
+    }
+
     // 4. The software keyboard does not cover the focused field; it can be dismissed
     func testKeyboardDoesNotCoverTheField() {
         launch(["--lang", "fr"])
