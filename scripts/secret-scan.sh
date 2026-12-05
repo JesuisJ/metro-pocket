@@ -27,6 +27,9 @@ HITS=$(grep -noiE "[A-Za-z0-9._%+-]+@(gmail|icloud|naver|daum|hanmail|yahoo|hotm
 # 5) This machine's identity (values not printed)
 for V in "$(git config --global user.email 2>/dev/null)" "$(id -un)" "$(scutil --get LocalHostName 2>/dev/null || hostname -s)"; do
   [ -z "$V" ] && continue
+  # The GitHub noreply address is the required commit identity (check 6) and appears in every
+  # "Author:" line of the history, so it is not personal data here.
+  case "$V" in *@users.noreply.github.com) continue ;; esac
   HITS=$(grep -nF "$V" "$TMP")
   [ -n "$HITS" ] && report "local identity value" "$HITS"
 done
