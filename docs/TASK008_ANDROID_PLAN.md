@@ -304,3 +304,80 @@ apps/android/
 9. **(이전 요청)** 375pt iPhone SE 시뮬레이터 기기 추가(iOS, 새로 내려받는 것 없음)
 
 승인 전까지 TASK 008-B(설치와 구현)는 시작하지 않습니다.
+
+---
+
+## 13. TASK 008-B 설치 전 검증 (2026-12-05)
+
+사용자가 고른 방식은 **B(명령줄 도구 중심)**입니다. Android Studio는 설치하지 않습니다.
+
+### 13.1 환경 재확인 (✅ 확인)
+TASK 008-A 이후 바뀐 것은 없습니다.
+- macOS 26.2, i5-1038NG7, RAM 16 GB, `kern.hv_support=1`
+- 디스크 여유 83 GiB
+- JDK, Android SDK, Gradle, `~/.android`, `~/.gradle` 모두 없음
+
+### 13.2 x86_64 시스템 이미지 (✅ 공식 SDK 저장소 목록에서 확인)
+Google의 공식 SDK 저장소 목록(`dl.google.com/android/repository/…/sys-img2-3.xml`)을 직접 읽어서 확인했습니다.
+
+| 패키지 | 내려받는 크기 |
+|---|---|
+| `system-images;android-36;default;x86_64` (rev 2, **선택**) | 0.84 GB |
+| `system-images;android-37.0;default;x86_64` | 0.91 GB |
+| `system-images;android-36;google_apis;x86_64` | 1.90 GB |
+| `emulator` 37.3.10 (macOS x64) | 488 MB |
+| `platform-tools` 37.0.3 | 17 MB |
+| `build-tools;36.0.0` | 79 MB |
+| `platforms;android-37.0` | 67 MB |
+| `cmdline-tools` 24.0 (macOS x64) | 149 MB |
+
+- **`default` 이미지를 고른 이유:** Google Play 서비스가 없는 AOSP 이미지이고, 이 앱은 Play 서비스를 쓰지 않습니다. 가장 작아서 핫스팟으로 내려받기에도 유리합니다.
+- **API 36을 고른 이유:** API 37 에뮬레이터는 최소 메모리 요구가 바뀌었다는 공지가 있어, RAM 16 GB에서는 36을 씁니다.
+
+### 13.3 JDK 17과 21이 섞여 있던 문제 → **JDK 17 하나로 정함**
+TASK 008-A 계획서에는 "JDK 21로 실행, 17로 컴파일"이라고 적혀 있었습니다. 이번에 하나로 정리했습니다.
+- AGP 9.x의 JDK 최소값과 기본값이 모두 **17**입니다 📄 [AGP](https://developer.android.com/build/releases/gradle-plugin)
+- Gradle은 JVM 17–27에서 실행되고, Java 17은 Gradle 7.3부터 지원됩니다 📄 [Gradle compatibility](https://docs.gradle.org/current/userguide/compatibility.html)
+- Android 공식 JDK 안내의 toolchain 예시도 17을 씁니다 📄 [JDKs](https://developer.android.com/build/jdks)
+- 실행용 JDK와 컴파일 대상을 모두 17로 맞추면, Gradle toolchain이 다른 JDK를 몰래 내려받을 일이 없습니다(핫스팟 데이터 절약).
+- 선택한 버전: **Temurin 17.0.21.1+2** (macOS x64 `tar.gz`, 180,911,434 B, SHA-256 `63a1469b…72858`). Adoptium 지원은 최소 2029년 1월까지입니다.
+- 21도 쓸 수 있지만, 21을 쓴다고 얻는 이점이 없습니다.
+
+### 13.4 빌드 도구 버전 (공식 호환표가 모두 겹치는 조합)
+| 도구 | 버전 | 근거 |
+|---|---|---|
+| AGP | **9.3.1** | KGP 2.4.20–2.4.21의 AGP 범위가 8.5.2–**9.3.1**입니다 📄 [Kotlin Gradle 호환표](https://kotlinlang.org/docs/gradle-configure-project.html). Google Maven에 실제로 있음 ✅ |
+| Gradle | **9.6.1** | AGP 9.3의 최소 Gradle은 9.5.0, KGP 2.4.21의 최대 Gradle은 9.7.0입니다. 9.6 계열의 최신 patch는 9.6.1입니다 📄 [Gradle releases](https://gradle.org/releases/). 140,682,664 B, SHA-256 `9c0f7fae…9e14` ✅ |
+| Kotlin / Compose compiler | **2.4.21** | 최신 정식 버전입니다. Compose compiler 플러그인 버전은 Kotlin 버전과 같아야 합니다 📄 |
+| Compose BOM | **2026.11.01** | ui/foundation 1.13.0 대응을 공식 표에서 확인했습니다. 2026.12.00은 라이브러리 대응을 확인하지 못해 쓰지 않습니다 |
+| activity-compose | 1.13.0 | 최신 정식 버전 📄 |
+| compileSdk / targetSdk / minSdk | 37 / 36 / 26 | API 37에는 AGP 9.1.1 이상이 필요합니다 📄. Compose 1.12 이상은 AGP 9와 compileSdk 37을 요구합니다 📄 |
+
+**최신 AGP 9.5.3을 쓰지 않는 이유:** Kotlin 공식 호환표에는 AGP 9.3.1까지만 올라 있습니다. 반면 AGP 문서의 예시는 9.5와 Kotlin 2.4.10을 함께 씁니다. 두 공식 문서가 서로 맞지 않아서, 두 표가 **모두 인정하는** 9.3.1을 골랐습니다. 이 정도 차이는 MVP 기능에 영향이 없습니다.
+
+### 13.5 설치 경로 (모두 iCloud 동기화 밖)
+| 항목 | 경로 |
+|---|---|
+| JDK | `~/Library/Java/JavaVirtualMachines/temurin-17.jdk` (`/usr/libexec/java_home`이 찾는 사용자 폴더, 관리자 권한 불필요) |
+| Android SDK | `~/Library/Android/sdk` |
+| AVD | `~/.android/avd` |
+| Gradle 캐시 | `~/.gradle` |
+| 빌드 결과물 | `~/Library/Caches/metro-pocket/android/` |
+
+- 환경 변수는 `.zshrc`에 넣지 않습니다. `scripts/android-env.sh`를 명령마다 불러서 씁니다.
+
+### 13.6 용량 (⚠️ 다운로드는 목록 기준, 설치 용량은 추정)
+| 구분 | 다운로드 | 설치 후 |
+|---|---|---|
+| JDK 17 | 181 MB | 약 0.3 GB |
+| cmdline-tools + platform-tools + build-tools + platform 37 | 약 0.31 GB | 약 0.7 GB |
+| Emulator | 488 MB | 약 1.1 GB |
+| 시스템 이미지 API 36 default | 0.84 GB | 약 2.5–3 GB |
+| AVD 1대 (데이터 2 GB, 실제 사용분만큼만 차지) | – | 약 1–3 GB |
+| Gradle 9.6.1 | 141 MB | 약 0.3 GB |
+| Maven 의존성 (AGP, Kotlin, Compose) | 약 0.3–0.6 GB ⚠️ | 약 0.5–1 GB |
+| **합계** | **약 2.3–2.6 GB** | **약 6.5–9.5 GB** |
+
+- Gradle 배포본은 Wrapper 캐시에 미리 넣어 두어 두 번 내려받지 않게 합니다.
+- 큰 파일은 하나씩 내려받고, 끊기면 이어받기(`curl -C -`)합니다.
+- 내려받은 파일은 공식 SHA-256으로 검증합니다.

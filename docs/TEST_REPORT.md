@@ -266,3 +266,9 @@ Not covered: real iPhone. The runner will appear again if someone runs the tests
 - They matched the global `git user.email`, which is now the GitHub noreply address (changed outside this task). That address is the identity CLAUDE.md requires.
 - **False positive.** Fix: check 5 skips a value only if it is a `@users.noreply.github.com` address. Username and hostname are still checked, and check 6 still requires noreply commit identities.
 - Re-run: `SECRET SCAN: CLEAN`, exit 0.
+
+## 2026-12-05 — TASK 008-B: iOS approval
+
+PO review of the iOS app on the simulator, done by the PO (not by Claude), reported in the TASK 008-B instruction. All items passed, no further feedback:
+app icon · address save · re-entry from the home screen · full quit and relaunch · address-search notice · screen navigation · FR/EN · Demo tools · countdown · overall design.
+**iOS DEMO MVP approved.** Not part of the approval (not verified): real iPhone, PRIM API, GPS / location, real address search, VoiceOver, iPhone SE 375 pt, landscape, iPad.
