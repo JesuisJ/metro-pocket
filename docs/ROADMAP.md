@@ -72,3 +72,7 @@
 - 완료: Kotlin + Jetpack Compose 앱 `apps/android` (`core` 로직 모듈 + `app` UI 모듈), 3개 화면, Mochi 6개 상태, DEMO 시나리오 14개, FR/EN, 주소·출발역·언어 저장
 - 검증: `sh scripts/test-android.sh` 33개 항목 통과(종료 코드 0), macOS `swift test` 78개 통과, macOS·iOS 빌드 확인
 - 다음: 사용자 검수 → 승인 시 #16 Done. 이후 Linux(TASK 009) 착수 여부는 사용자 결정
+
+## 2026-12-08 — TASK 008-D: Android 실행 스크립트 수정, 미확인 4개 항목 검증
+- `sh scripts/android-app.sh run`이 에뮬레이터가 꺼져 있어도 동작하도록 수정, 주소 저장·완전 종료 후 재실행·검색 안내·키보드/뒤로 가기 확인
+- `sh scripts/test-android.sh` 38개 항목 통과. #16은 사용자 최종 승인 대기(In Progress)

@@ -51,7 +51,18 @@ class MetroPocketUiTest {
             is String -> i.putExtra(k, v)
             is Boolean -> i.putExtra(k, v)
         }
-        return ActivityScenario.launch<MainActivity>(i).also { scenario = it }
+        return ActivityScenario.launch<MainActivity>(i).also { scenario = it; awaitCompose() }
+    }
+
+    /**
+     * After a launch, a lifecycle change or a recreate, the new Compose root can register a moment after the
+     * activity reports RESUMED ("No compose hierarchies found", seen once on a freshly booted emulator).
+     * Wait for the screen instead of depending on that timing.
+     */
+    private fun awaitCompose() {
+        rule.waitUntil(10_000) {
+            try { rule.onAllNodes(hasTestTag("scroll")).fetchSemanticsNodes().isNotEmpty() } catch (e: IllegalStateException) { false }
+        }
     }
 
     @After fun close() {
@@ -168,6 +179,7 @@ class MetroPocketUiTest {
         click("settings-save")
         tag("settings-status").assertTextContains("Enregistré", substring = true)
         scenario!!.close()
+        scenario = null
 
         // New activity + new ViewModel: everything must come back from storage.
         launch("screen" to "settings")
@@ -191,10 +203,12 @@ class MetroPocketUiTest {
         repeat(5) {
             scenario!!.moveToState(Lifecycle.State.CREATED) // app in the background (stopped)
             scenario!!.moveToState(Lifecycle.State.RESUMED) // back in front
+            awaitCompose()
             tag("settings-address").performScrollTo().assertTextContains(testAddress)
         }
         repeat(2) {
             scenario!!.recreate() // rotation / configuration change
+            awaitCompose()
             tag("settings-address").performScrollTo().assertTextContains(testAddress)
             rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("tabs")).fetchSemanticsNodes().isNotEmpty() }
             tag("tab-settings").assertIsSelected()

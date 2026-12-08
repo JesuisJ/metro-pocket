@@ -326,3 +326,24 @@ Screenshots: `docs/evidence/android/` (home/route/settings × fr/en, 6 Mochi sta
 
 Not verified: real Android phone, other screen sizes/AVDs, TalkBack with a real user, release signing, PRIM/real data.
 
+## 2026-12-08 — TASK 008-D: Android launch fix and the 4 items the PO could not confirm
+
+**Cause:** with the emulator off, `sh scripts/android-app.sh run` stopped at `adb wait-for-device` and waited forever without any message (reproduced: still waiting after 60 s). The emulator from the previous session had been closed normally; adb, AVD, environment and APK were fine.
+**Fix:** `run` now boots the AVD itself (timeout 300 s, clear `ERROR:` if the emulator exits), builds the APK if missing, installs with `-r` (keeps data), and exits 0 only when the app process is alive and in front.
+
+| Check | Result |
+|---|---|
+| `run` with the emulator off | ✅ exit 0 in 100 s, `OK: Métro Pocket is running on emulator-5554` |
+| `run` with the emulator on | ✅ exit 0 in 10 s, saved settings unchanged (sha-256) |
+| Address search notice | ✅ button disabled (`enabled=false`), "Recherche indisponible" + note shown, tapping changes nothing |
+| Keyboard + Back | ✅ tap → on-screen keyboard; Back #1 closes it and stays on Settings (tabs back); Back #2 → Home; Back #3 → leaves the app; no crash |
+| Address save | ✅ "Modifications non enregistrées." → Save → "Enregistré sur cet appareil." |
+| Full stop + relaunch | ✅ `force-stop` (process gone) → launcher icon → new process, fictional address and FR kept |
+| `sh scripts/test-android.sh` | ✅ **38/38 PASS, exit 0** (adds Back key checks and backup/restore of the PO's settings) |
+| PO's saved settings | ✅ backed up before, restored after, sha-256 identical (values never printed or committed) |
+
+Problems found during this task:
+- The UI tests reset settings and uninstall the app, so the test script used to erase the PO's saved settings → it now backs them up and restores them.
+- The first restore method (`adb exec-in run-as … cat >`) silently left the file unchanged; my first manual check "passed" only because the content was already identical. Re-tested against a different file → replaced by `push` + `run-as cp`, verified by hash.
+- Intermittent UI failure "No compose hierarchies found" (2 of 8 tests, once, right after a cold boot) → tests now wait for the Compose screen after launch, background return and recreate; 3 full runs since: 8/8.
+- Not tested: the "APK missing → build" path of `run` (the APK existed).

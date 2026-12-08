@@ -149,14 +149,16 @@ sh scripts/test-ios-ui.sh                    # XCUITest 실행 + 스크린샷 �
 필요: [docs/ANDROID_ENV.md](docs/ANDROID_ENV.md)의 명령줄 개발 환경(JDK 17, Android SDK, AVD `metro_pocket_api36`). Android Studio는 필요 없습니다. 빌드 결과물은 iCloud 밖(`~/Library/Caches/metro-pocket/android`)에 만들어집니다.
 
 ```bash
-sh scripts/android-app.sh emulator     # 에뮬레이터 실행 (이미 켜져 있으면 생략)
+sh scripts/android-app.sh run          # 이것 하나로 충분: 에뮬레이터가 꺼져 있으면 켜고(1–2분), APK가 없으면 빌드, 설치(저장된 설정 유지) 후 실행
+sh scripts/android-app.sh run MISSED   # DEMO 시나리오를 지정해 실행
 sh scripts/android-app.sh build        # 핵심 로직 테스트 + 디버그 APK 빌드
-sh scripts/android-app.sh run          # 설치 후 실행 (DEMO 시나리오 지정 가능: run MISSED)
-sh scripts/test-android.sh             # 전체 검증: 로직 테스트, APK 검사, UI 테스트, 재실행, 스크린샷
+sh scripts/test-android.sh             # 전체 검증(에뮬레이터 필요). 앱에 저장된 설정은 백업 후 원래대로 복원
 ```
 
 - 하단 탭(Accueil / Trajet / Réglages)으로 화면을 이동합니다. 설정 화면 아래의 "Outils de démo / Demo tools"에서 DEMO 시나리오와 시계 일시정지를 쓸 수 있습니다.
 - 인터넷 권한을 요청하지 않습니다. 주소는 이 기기에만 저장됩니다.
+- 마지막 줄에 `OK: Métro Pocket is running`이 나오면 성공입니다. 실패하면 `ERROR:`로 시작하는 이유가 나오고 종료 코드가 0이 아닙니다.
+- 에뮬레이터에는 Mac 키보드로 입력할 수 있습니다(화면 키보드는 기본으로 나오지 않음). 뒤로 가기: 에뮬레이터 하단의 ◀ 버튼.
 - 실제 Android 기기 설치와 Google Play 배포는 범위 밖입니다.
 
 ### 환경 변수 (실제 API, 개발 예정)

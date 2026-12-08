@@ -25,7 +25,14 @@ check() { if eval "$2"; then ok "$1"; else ko "$1"; fi; }
 gradle() { "$P/gradlew" -p "$P" --project-cache-dir "$OUT/.gradle" -Pkotlin.project.persistent.dir="$OUT/.kotlin" --console=plain "$@"; }
 
 # UI helpers (uiautomator dump of Compose test tags exposed as resource ids).
-dump() { adb shell uiautomator dump /sdcard/mp-ui.xml >/dev/null 2>&1; adb pull /sdcard/mp-ui.xml "$TMP/ui.xml" >/dev/null 2>&1; }
+dump() { # retried: a dump taken while the screen is still changing can fail
+  rm -f "$TMP/ui.xml"
+  for _ in 1 2 3 4 5; do
+    adb shell uiautomator dump /sdcard/mp-ui.xml 2>&1 | grep -q dumped && adb pull /sdcard/mp-ui.xml "$TMP/ui.xml" >/dev/null 2>&1 && return 0
+    sleep 1
+  done
+  echo '<hierarchy/>' > "$TMP/ui.xml"
+}
 node() { # node <resource-id> <field: center|text|all-text>
   python3 -I - "$TMP/ui.xml" "$1" "$2" <<'PY'
 import sys, re, xml.etree.ElementTree as ET
@@ -40,12 +47,30 @@ for n in root.iter('node'):
         break
 PY
 }
-tap() { dump; C="$(node "$1" center)"; [ -n "$C" ] && adb shell input tap $C; sleep 1; }
+tap() { for _ in 1 2 3 4 5; do dump; C="$(node "$1" center)"; [ -n "$C" ] && { adb shell input tap $C; sleep 1; return 0; }; sleep 1; done; }
 pid() { adb shell pidof "$PKG" | tr -d '\r'; }
 launcher_start() { adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 3; }
 shot() { adb exec-out screencap -p > "$EVID/$1.png"; }
 
 adb get-state >/dev/null 2>&1 || { echo "No emulator. Run: sh scripts/android-app.sh emulator"; exit 2; }
+
+# The PO's own settings (address, station, language) must survive this run: the UI tests reset them and
+# uninstall the app. Back them up (private temp file, never printed) and restore them at the end (hash checked).
+PREFS=shared_prefs/metro-pocket-settings.xml
+BACKUP=""
+if adb shell run-as "$PKG" cat "$PREFS" > "$TMP/prefs.xml" 2>/dev/null && grep -q '<map' "$TMP/prefs.xml"; then
+  chmod 600 "$TMP/prefs.xml"; BACKUP="$TMP/prefs.xml"; echo "existing app settings backed up (restored at the end)"
+fi
+restore_prefs() {
+  [ -n "$BACKUP" ] || return 0
+  adb shell am force-stop "$PKG"
+  # Not "adb exec-in run-as … cat >": that silently left the file unchanged (TASK 008-D). Push to a temp file,
+  # copy it in as the app user, delete the temp file at once.
+  adb push "$BACKUP" /data/local/tmp/mp-prefs.xml >/dev/null && adb shell chmod 644 /data/local/tmp/mp-prefs.xml
+  adb shell "run-as $PKG cp /data/local/tmp/mp-prefs.xml $PREFS"
+  adb shell rm -f /data/local/tmp/mp-prefs.xml
+  check "existing app settings restored unchanged (sha-256 match)" "[ \"\$(adb shell run-as $PKG cat $PREFS | shasum -a 256)\" = \"\$(shasum -a 256 < '$BACKUP')\" ]"
+}
 
 echo "== 1. core JVM unit tests + debug APK"
 gradle :core:test :app:assembleDebug > "$TMP/build.log" 2>&1
@@ -120,6 +145,19 @@ for i in 1 2 3 4 5; do
 done
 dump; check "language FR kept after relaunch" "node tab-home all-text | grep -q 'Accueil'"
 
+echo "== 4b. Back key"
+IME1="$(adb shell settings get secure show_ime_with_hard_keyboard | tr -d '\r')"
+adb shell settings put secure show_ime_with_hard_keyboard 1; sleep 1
+adb shell am force-stop "$PKG"; launcher_start; tap gear; tap settings-address; sleep 2
+check "tapping the address field opens the on-screen keyboard" "adb shell dumpsys input_method | grep -q 'mInputShown=true'"
+adb shell input keyevent KEYCODE_BACK; sleep 2
+dump; check "Back #1 closes the keyboard and stays on Settings" "adb shell dumpsys input_method | grep -q 'mInputShown=false' && [ -n \"\$(node settings-address center)\" ] && [ -n \"\$(node tabs center)\" ]"
+adb shell input keyevent KEYCODE_BACK; sleep 2
+dump; check "Back #2 on Settings returns to Home" "[ -n \"\$(node countdown center)\" ]"
+adb shell input keyevent KEYCODE_BACK; sleep 2
+check "Back #3 on Home leaves the app (launcher in front), no crash" "! adb shell dumpsys activity activities | grep -q 'topResumedActivity.*$PKG' && ! adb logcat -d -b crash | grep -q '$PKG'"
+adb shell settings put secure show_ime_with_hard_keyboard "$IME1"
+
 echo "== 5. Running DEMO clock and animations"
 adb shell am start -W -n "$PKG/.MainActivity" --es scenario READY --es screen home > /dev/null; sleep 3
 dump; C0="$(node countdown all-text)"; T0="$(node demo-clock all-text)"
@@ -159,8 +197,10 @@ echo "== 7. Crash log"
 adb logcat -d -b crash > "$TMP/crash.txt"
 check "no crash in the crash buffer since install" "! grep -q '$PKG' '$TMP/crash.txt'"
 
-# Leave the app for the reviewer: saved test settings removed, French, Home, clock running.
-adb shell am start -W -n "$PKG/.MainActivity" --ez reset true > /dev/null
+# Leave the app for the reviewer: test settings removed, the PO's own settings (if any) restored, Home, clock running.
+adb shell am start -W -n "$PKG/.MainActivity" --ez reset true > /dev/null; sleep 2
+restore_prefs
+adb shell am start -W -n "$PKG/.MainActivity" > /dev/null
 rm -rf "$TMP"
 echo "log: $LOG"
 if [ $FAIL -eq 0 ]; then echo "ANDROID TESTS: ALL PASSED"; exit 0; else echo "ANDROID TESTS: FAILED"; exit 1; fi
