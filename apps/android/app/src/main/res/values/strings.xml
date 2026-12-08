@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher label only. Every in-app text comes from shared/translations/strings.json (FR/EN switch in the app). -->
+<resources>
+    <string name="app_name" translatable="false">Métro Pocket</string>
+</resources>

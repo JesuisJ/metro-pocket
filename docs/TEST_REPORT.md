@@ -297,3 +297,32 @@ Details, sizes and reproduction steps: [ANDROID_ENV.md](ANDROID_ENV.md). Everyth
 | Analytics off | spool file count before/after `--no-metrics` commands | ✅ unchanged (4, created by the first runs before the flag was known). ⚠️ Later one `sdkmanager --version` (wrapper, no flag) added a 5th record — operator error, documented in ANDROID_ENV.md §3 |
 
 Not verified: real Android phone, ARM images, Android Studio, instrumented (androidTest) tests, the Métro Pocket Android app itself (TASK 008-C).
+
+## 2026-12-08 — TASK 008-C: Android native MVP (Kotlin + Jetpack Compose, DEMO data)
+
+All rows were run on this Mac, emulator `metro_pocket_api36` (Android 16, API 36, x86_64). One command reproduces everything: `sh scripts/test-android.sh` (exit 0 only if every step passed; per-step log in `~/Library/Caches/metro-pocket/android/test-android.log`).
+
+| Check | How | Result |
+|---|---|---|
+| Core logic (JVM) | `:core:test`, counts read from the JUnit XML | ✅ 65 run, 0 failures, 0 errors, 0 skipped (fixtures 10/10 + all checkpoints, 5/2 min margins, Mochi rules, midnight/DST, stale/missing data, settings store, FR/EN tables, Mochi sprite vs macOS golden, no-network scan) |
+| Debug APK | `:app:assembleDebug` | ✅ exit 0, ~10 MB, targetSdk 36, minSdk 26, label "Métro Pocket" (`aapt2 dump badging`) |
+| No network | `aapt2 dump permissions` | ✅ no `INTERNET` permission |
+| Shared data | `unzip -p` vs `cmp` | ✅ 10 fixtures, strings, tokens, fonts + OFL byte-identical to `shared/` and `design/` (generated at build time, not copied in the repo) |
+| Compose UI tests | `:app:connectedDebugAndroidTest`, gradle exit code + JUnit XML counts | ✅ 8 run, 0 failures (tabs, FR/EN, 6 Mochi states, all DEMO situations, search-disabled notice, save + relaunch, background ×5 + recreate ×2, DEMO clock, keyboard does not cover the field) |
+| Test APK cleanup | `pm list packages` | ✅ no `.test` package left; exactly one launcher entry |
+| Process kill | `am force-stop` ×5 + launcher start | ✅ new process each time, fictional address and FR language restored |
+| Background | Home key + launcher ×5 | ✅ same process, app in front |
+| Running clock | `uiautomator dump` 61 s apart | ✅ countdown 17 → 16 min, DEMO clock 23:49 → 23:50 |
+| Animation | 2 screenshots 0.45 s apart | ✅ differ |
+| Keyboard | on-screen keyboard forced on (AVD has a hardware keyboard), `mIsInputViewShown=true` | ✅ field above the keyboard, tabs hidden; setting restored to 0 |
+| Font scale 1.3 | screenshot | ✅ no clipping; setting restored to 1.0 |
+| Crashes | `adb logcat -b crash` | ✅ none for the app |
+| macOS regression | `cd apps/macos && swift test` / `scripts/build-macos-app.sh` | ✅ 78 tests passed, exit 0 / build exit 0 |
+| iOS regression | `scripts/build-ios-sim.sh "iPhone 16e"` | ✅ build + launch exit 0 (iPhone 17 Pro not touched) |
+
+Problems found and fixed: first launch crashed (`IndexOutOfBoundsException`, Int overflow in the animation step → `AnimationClock` with `floorMod`, regression test). One UI test was flaky (1 of 3 runs: tab bar still hidden because the keyboard was open) → the test now closes the keyboard like a user; 5/5 runs passed, then the full run passed.
+
+Screenshots: `docs/evidence/android/` (home/route/settings × fr/en, 6 Mochi states, keyboard, font 130 %).
+
+Not verified: real Android phone, other screen sizes/AVDs, TalkBack with a real user, release signing, PRIM/real data.
+

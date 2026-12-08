@@ -85,3 +85,6 @@ JDK, cmdline-tools, Gradle은 공식 체크섬을 확인한 뒤 수동으로 풀
 - Android Studio는 Intel Mac 지원을 줄여 가는 중이라 설치하지 않았습니다(TASK 008-A).
 - 에뮬레이터 로그의 `ERROR | Setting read-only feature 'GLAsyncSwap'`는 GPU 기능 설정 메시지이며, 부팅과 화면 표시에는 영향이 없었습니다.
 - 에뮬레이터 gRPC는 기본값(토큰 필요)을 유지했습니다. 외부에 포트를 열지 않습니다.
+- (TASK 008-C) AVD는 하드웨어 키보드가 켜져 있어(`hw.keyboard=yes`) 화면 키보드가 기본으로 나오지 않습니다. `scripts/test-android.sh`는 키보드 검증 동안만 `show_ime_with_hard_keyboard`를 1로 바꾸고 끝나면 원래 값(0)으로 되돌린 뒤 확인합니다. 글자 크기(`font_scale`)도 같은 방식입니다.
+- (TASK 008-C) Métro Pocket 앱: `sh scripts/android-app.sh build|emulator|run`, 전체 검증 `sh scripts/test-android.sh`. 빌드 결과물은 `~/Library/Caches/metro-pocket/android/metro-pocket/`에 생깁니다.
+

@@ -1,6 +1,6 @@
 # Métro Pocket
 
-> 🚧 **개발 초기 단계입니다.** macOS 앱은 **DEMO 데이터로 실행되며 사용자 검수를 거쳐 승인되었습니다**(2026-11-27). iOS 앱은 시뮬레이터에서 DEMO 데이터로 실행되며 사용자 검수를 거쳐 승인되었습니다(2026-12-05, 실제 iPhone 미검증). 실제 교통 API는 아직 연결하지 않았고, Android·Linux·Windows는 개발 예정입니다.
+> 🚧 **개발 초기 단계입니다.** macOS 앱은 **DEMO 데이터로 실행되며 사용자 검수를 거쳐 승인되었습니다**(2026-11-27). iOS 앱은 시뮬레이터에서 DEMO 데이터로 실행되며 사용자 검수를 거쳐 승인되었습니다(2026-12-05, 실제 iPhone 미검증). Android 앱은 에뮬레이터에서 DEMO 데이터로 실행과 자동 테스트를 마쳤고 **사용자 검수를 기다리고 있습니다**(실제 Android 기기 미검증). 실제 교통 API는 아직 연결하지 않았고, Linux·Windows는 개발 예정입니다.
 
 ## 프로젝트 소개
 
@@ -16,18 +16,18 @@ Métro Pocket은 파리와 일드프랑스(Île-de-France)의 실제 교통 데�
 
 ## 주요 기능
 
-아래 "macOS (DEMO)"는 macOS 앱에서 **가상 데이터로** 구현하고 자동 테스트와 실행으로 확인한 상태입니다. 실제 교통 데이터로 검증한 기능은 아직 없습니다.
+아래 "macOS·iOS·Android (DEMO)"는 각 앱에서 **가상 데이터로** 구현하고 자동 테스트와 실행으로 확인한 상태입니다. 실제 교통 데이터로 검증한 기능은 아직 없습니다.
 
 | 기능 | 우선순위 | 상태 |
 |---|---|---|
-| 집 주소 기기 내 저장, 수동 출발역 | P0 | macOS·iOS (DEMO): 저장과 재실행 후 복원 확인. **주소 검색과 위치 사용은 개발 예정**(화면에 "Recherche indisponible / Search unavailable" 버튼과 "연결되지 않음" 안내 표시, 주소는 직접 입력 후 저장) |
-| 마지막 귀가 가능 경로, 다음 교통편 | P0 | macOS·iOS (DEMO): 가상 시나리오 표시. **실제 경로 탐색은 개발 예정** |
-| 권장 출발 시각(여유 5분), 남은 시간, 탑승 가능 여부(여유 2분), 몬스터 6개 상태 | P0 | macOS·iOS (DEMO): 같은 로직(`MetroPocketCore`), 경계값 테스트 |
+| 집 주소 기기 내 저장, 수동 출발역 | P0 | macOS·iOS·Android (DEMO): 저장과 재실행 후 복원 확인. **주소 검색과 위치 사용은 개발 예정**(화면에 "Recherche indisponible / Search unavailable" 버튼과 "연결되지 않음" 안내 표시, 주소는 직접 입력 후 저장) |
+| 마지막 귀가 가능 경로, 다음 교통편 | P0 | macOS·iOS·Android (DEMO): 가상 시나리오 표시. **실제 경로 탐색은 개발 예정** |
+| 권장 출발 시각(여유 5분), 남은 시간, 탑승 가능 여부(여유 2분), 몬스터 6개 상태 | P0 | macOS·iOS (DEMO): 같은 로직(`MetroPocketCore`), Android: 같은 규칙을 Kotlin으로 옮김(같은 fixture로 테스트), 경계값 테스트 |
 | 실제 데이터 연결 | P0 | 개발 예정 (PRIM 보류) |
-| 명시적인 DEMO 모드 | P0 | macOS·iOS: 모든 화면에 DEMO 표시 (숨기는 설정 없음) |
-| 3개 화면: 메인, 경로 상세, 설정 | P0 | macOS·iOS: 구현. 첫 실행 안내(온보딩) 흐름은 개발 예정 |
-| 프랑스어 / 영어 전환 | P0 | macOS·iOS: 구현 |
-| 캐릭터 반복 애니메이션 | P1 | macOS·iOS: 2프레임 애니메이션 구현 ("동작 줄이기" 설정 존중) |
+| 명시적인 DEMO 모드 | P0 | macOS·iOS·Android: 모든 화면에 DEMO 표시 (숨기는 설정 없음) |
+| 3개 화면: 메인, 경로 상세, 설정 | P0 | macOS·iOS·Android: 구현. 첫 실행 안내(온보딩) 흐름은 개발 예정 |
+| 프랑스어 / 영어 전환 | P0 | macOS·iOS·Android: 구현 |
+| 캐릭터 반복 애니메이션 | P1 | macOS·iOS·Android: 2프레임 애니메이션 구현 ("동작 줄이기" 설정 존중) |
 | 대체 경로 | P1 | 개발 예정 |
 | 즐겨찾기, 알림, 커스터마이징 | P2 | 개발 예정 |
 
@@ -66,13 +66,14 @@ metro-pocket/
 ├── apps/
 │   ├── macos/                # Swift Package: MetroPocketCore(로직), MetroPocketUI(SwiftUI 공통 화면), macOS 앱, 테스트
 │   ├── ios/                  # Xcode 프로젝트(iPhone 앱 + XCUITest). 위 Swift Package를 그대로 참조
-│   └── android/  linux/  windows/   (예정)
+│   ├── android/              # Gradle 프로젝트: core(Kotlin 로직, JVM 테스트) + app(Jetpack Compose 앱, UI 테스트)
+│   └── linux/  windows/      (예정)
 ├── shared/                   # 5개 플랫폼 공통 명세 (작성됨, UI 코드는 공유하지 않음)
 │   ├── api-contracts/        # 데이터 계약 JSON Schema
 │   ├── test-fixtures/        # DEMO 시나리오 10종 + 기대 결과
 │   ├── translations/         # FR/EN 문구 원본
 │   └── design-tokens/        # 색상, 간격, 규칙 값
-├── scripts/                  # secret-scan.sh, build-macos-app.sh, build-ios-sim.sh, test-ios-ui.sh, sync-shared.sh
+├── scripts/                  # secret-scan.sh, build-macos-app.sh, build-ios-sim.sh, test-ios-ui.sh, android-app.sh, test-android.sh, sync-shared.sh
 ├── design/                   # 디자인 시안 HTML 프로토타입, 스크린샷, 검수 문서 (작성됨)
 ├── docs/                     # 기획 및 기록 문서 (작성됨)
 │   ├── PRD.md  DESIGN.md  ARCHITECTURE.md  ROADMAP.md
@@ -89,7 +90,7 @@ metro-pocket/
 |---|---|---|---|---|
 | macOS | 구현 (DEMO) | 빌드 검증 | 실행 검증, **사용자 검수 승인** (2026-11-27) | 미검증 |
 | iOS | 구현 (DEMO) | 시뮬레이터용 빌드 검증 | iOS 시뮬레이터 실행 + XCUITest 검증, 사용자 승인. 실제 iPhone 미검증 | 미검증 |
-| Android | 미착수 (개발 환경만 검증) | 미검증 | 미검증 | 미검증 |
+| Android | 구현 (DEMO), **사용자 검수 대기** | 디버그 APK 빌드 검증 | 에뮬레이터(API 36) 실행 + UI 테스트 검증. 실제 Android 기기 미검증 | 미검증 |
 | Linux | 미착수 | 미검증 | 미검증 | 미검증 |
 | Windows | 미착수 | 미검증 | 미검증 | 미검증 |
 
@@ -106,7 +107,7 @@ metro-pocket/
 - macOS MVP 사용자 검수 8개 항목 통과, 승인 (TASK 007)
 - iOS 네이티브 앱 (TASK 007): 시뮬레이터 실행, XCUITest 4개 통과, macOS와 같은 로직 사용
 - Android 명령줄 개발 환경 (TASK 008-B): JDK 17, Android SDK, 에뮬레이터 API 36, 검증용 Compose 앱 실행 확인 — [docs/ANDROID_ENV.md](docs/ANDROID_ENV.md)
-- 다음 단계: Android 네이티브 앱 (TASK 008-C, 개발 예정)
+- Android 네이티브 앱 (TASK 008-C): Kotlin + Jetpack Compose, 핵심 로직 테스트 65개와 에뮬레이터 UI 테스트 8개 통과, 실제 실행 검증 32개 항목 통과 (사용자 검수 대기)
 - 교통 API 문서 조사 (실제 요청은 아직 안 함)
 
 자세한 일정과 검증 증거: [docs/ROADMAP.md](docs/ROADMAP.md), [docs/TEST_REPORT.md](docs/TEST_REPORT.md)
@@ -142,6 +143,21 @@ sh scripts/test-ios-ui.sh                    # XCUITest 실행 + 스크린샷 �
 - Xcode에서 `apps/ios/MetroPocketiOS.xcodeproj`를 열고 ▶︎ 실행해도 됩니다.
 - 하단 탭으로 화면을 이동합니다. 설정 화면 아래의 "Outils de démo / Demo tools"에서 DEMO 시나리오 10종과 시계 일시정지를 쓸 수 있습니다.
 - 실제 iPhone 설치와 App Store 배포는 범위 밖입니다.
+
+### Android (에뮬레이터, DEMO 데이터)
+
+필요: [docs/ANDROID_ENV.md](docs/ANDROID_ENV.md)의 명령줄 개발 환경(JDK 17, Android SDK, AVD `metro_pocket_api36`). Android Studio는 필요 없습니다. 빌드 결과물은 iCloud 밖(`~/Library/Caches/metro-pocket/android`)에 만들어집니다.
+
+```bash
+sh scripts/android-app.sh emulator     # 에뮬레이터 실행 (이미 켜져 있으면 생략)
+sh scripts/android-app.sh build        # 핵심 로직 테스트 + 디버그 APK 빌드
+sh scripts/android-app.sh run          # 설치 후 실행 (DEMO 시나리오 지정 가능: run MISSED)
+sh scripts/test-android.sh             # 전체 검증: 로직 테스트, APK 검사, UI 테스트, 재실행, 스크린샷
+```
+
+- 하단 탭(Accueil / Trajet / Réglages)으로 화면을 이동합니다. 설정 화면 아래의 "Outils de démo / Demo tools"에서 DEMO 시나리오와 시계 일시정지를 쓸 수 있습니다.
+- 인터넷 권한을 요청하지 않습니다. 주소는 이 기기에만 저장됩니다.
+- 실제 Android 기기 설치와 Google Play 배포는 범위 밖입니다.
 
 ### 환경 변수 (실제 API, 개발 예정)
 
