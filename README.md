@@ -1,6 +1,6 @@
 # Métro Pocket
 
-> 🚧 **개발 초기 단계입니다.** macOS 앱은 **DEMO 데이터로 실행되며 사용자 검수를 거쳐 승인되었습니다**(2026-11-27). iOS 앱은 시뮬레이터에서 DEMO 데이터로 실행되며 사용자 검수를 거쳐 승인되었습니다(2026-12-05, 실제 iPhone 미검증). Android 앱은 에뮬레이터에서 DEMO 데이터로 실행과 자동 테스트를 마쳤고 **사용자 검수를 기다리고 있습니다**(실제 Android 기기 미검증). 실제 교통 API는 아직 연결하지 않았고, Linux·Windows는 개발 예정입니다.
+> 🚧 **개발 초기 단계입니다.** macOS 앱은 **DEMO 데이터로 실행되며 사용자 검수를 거쳐 승인되었습니다**(2026-11-27). iOS 앱은 시뮬레이터에서 DEMO 데이터로 실행되며 사용자 검수를 거쳐 승인되었습니다(2026-12-05, 실제 iPhone 미검증). Android 앱은 에뮬레이터에서 DEMO 데이터로 실행되며 사용자 검수를 거쳐 승인되었습니다(2026-12-09, 실제 Android 기기 미검증). 실제 교통 API는 아직 연결하지 않았고, Linux·Windows는 개발 예정입니다.
 
 ## 프로젝트 소개
 
@@ -90,7 +90,7 @@ metro-pocket/
 |---|---|---|---|---|
 | macOS | 구현 (DEMO) | 빌드 검증 | 실행 검증, **사용자 검수 승인** (2026-11-27) | 미검증 |
 | iOS | 구현 (DEMO) | 시뮬레이터용 빌드 검증 | iOS 시뮬레이터 실행 + XCUITest 검증, 사용자 승인. 실제 iPhone 미검증 | 미검증 |
-| Android | 구현 (DEMO), **사용자 검수 대기** | 디버그 APK 빌드 검증 | 에뮬레이터(API 36) 실행 + UI 테스트 검증. 실제 Android 기기 미검증 | 미검증 |
+| Android | 구현 (DEMO) | 디버그 APK 빌드 검증 | 에뮬레이터(API 36) 실행 + UI 테스트 검증, **사용자 검수 승인** (2026-12-09). 실제 Android 기기 미검증 | 미검증 |
 | Linux | 미착수 | 미검증 | 미검증 | 미검증 |
 | Windows | 미착수 | 미검증 | 미검증 | 미검증 |
 
@@ -107,7 +107,7 @@ metro-pocket/
 - macOS MVP 사용자 검수 8개 항목 통과, 승인 (TASK 007)
 - iOS 네이티브 앱 (TASK 007): 시뮬레이터 실행, XCUITest 4개 통과, macOS와 같은 로직 사용
 - Android 명령줄 개발 환경 (TASK 008-B): JDK 17, Android SDK, 에뮬레이터 API 36, 검증용 Compose 앱 실행 확인 — [docs/ANDROID_ENV.md](docs/ANDROID_ENV.md)
-- Android 네이티브 앱 (TASK 008-C): Kotlin + Jetpack Compose, 핵심 로직 테스트 65개와 에뮬레이터 UI 테스트 8개 통과, 실제 실행 검증 32개 항목 통과 (사용자 검수 대기)
+- Android 네이티브 앱 (TASK 008-C): Kotlin + Jetpack Compose, 핵심 로직 테스트 65개와 에뮬레이터 UI 테스트 8개 통과, 실제 실행 검증 39개 항목 통과, 화면 키보드(프랑스어 악센트) 입력 확인, 사용자 검수 승인 (TASK 008-C~E, 2026-12-09)
 - 교통 API 문서 조사 (실제 요청은 아직 안 함)
 
 자세한 일정과 검증 증거: [docs/ROADMAP.md](docs/ROADMAP.md), [docs/TEST_REPORT.md](docs/TEST_REPORT.md)

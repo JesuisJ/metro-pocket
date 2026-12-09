@@ -376,3 +376,11 @@ Real on-screen keyboard check (touch = mouse click on keys, not `adb input text`
 Regression: `sh scripts/test-android.sh` **39/39 PASS, exit 0** (core 65, UI 8). Cold start 3.2–3.5 s ×3, warm (hot) start 0.34–0.62 s ×3. No crash. Analytics spool 0. The PO's saved settings were protected with an in-device copy (never on the Mac) and restored; sha-256 identical before/after.
 
 Test-script problems found on the way (the app was fine): ESC does not close the on-screen keyboard (→ Back + wait); after a fresh install the injected text arrived slower than Save was tapped, saving "12 rue Exemple 94300 V" (→ wait until the full text is in the field); `check` returned success on failure (→ returns 1).
+
+## 2026-12-09 — Android DEMO MVP: PO final approval
+
+- The PO reviewed keyboard input on the emulator directly and confirmed it works; the Android DEMO MVP is approved (Issue #16 → Done).
+- Evidence for the approval: TASK 008-C/D/E rows above (`sh scripts/test-android.sh` 39/39, exit 0; manual on-screen keyboard check; PO review of all 13 items).
+- Still not verified (unchanged): real Android phone, other screen sizes/AVDs, TalkBack with a real user, release signing, real data (PRIM on hold), Mac physical keyboard with the Korean input source.
+- Privacy cleanup: the approved backup file (`prefs-backup.xml`) is deleted (checked again 2026-12-09: file absent). The saved values were found only in the local Claude session transcript (4 places), not in the repository, its history or GitHub. Other local temp files that may show them are kept until the PO decides.
+
