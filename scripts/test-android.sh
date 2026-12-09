@@ -17,11 +17,12 @@ EVID="$ROOT/docs/evidence/android"
 TMP="$(mktemp -d)"
 LOG="$METRO_POCKET_ANDROID_BUILD/test-android.log"
 FAIL=0
+trap 'rm -rf "$TMP"' EXIT INT TERM   # the settings backup in $TMP never outlives the run
 mkdir -p "$EVID" "$OUT"
 : > "$LOG"
 ok() { echo "PASS  $1"; echo "PASS  $1" >> "$LOG"; }
 ko() { echo "FAIL  $1"; echo "FAIL  $1" >> "$LOG"; FAIL=1; }
-check() { if eval "$2"; then ok "$1"; else ko "$1"; fi; }
+check() { if eval "$2"; then ok "$1"; else ko "$1"; return 1; fi; }
 gradle() { "$P/gradlew" -p "$P" --project-cache-dir "$OUT/.gradle" -Pkotlin.project.persistent.dir="$OUT/.kotlin" --console=plain "$@"; }
 
 # UI helpers (uiautomator dump of Compose test tags exposed as resource ids).
@@ -48,6 +49,15 @@ for n in root.iter('node'):
 PY
 }
 tap() { for _ in 1 2 3 4 5; do dump; C="$(node "$1" center)"; [ -n "$C" ] && { adb shell input tap $C; sleep 1; return 0; }; sleep 1; done; }
+close_keyboard() { # Back hides the keyboard; wait until it is really gone (max 5 s)
+  adb shell dumpsys input_method | grep -q 'mInputShown=true' || return 0
+  adb shell input keyevent KEYCODE_BACK
+  for _ in 1 2 3 4 5 6 7 8 9 10; do adb shell dumpsys input_method | grep -q 'mInputShown=true' || return 0; sleep 0.5; done
+  echo "keyboard did not close"; return 1
+}
+wait_node() { # wait until a screen element is really shown (max 10 s); cold starts after a reinstall are slow
+  for _ in 1 2 3 4 5 6 7 8 9 10; do dump; [ -n "$(node "$1" center)" ] && return 0; sleep 1; done; return 1
+}
 pid() { adb shell pidof "$PKG" | tr -d '\r'; }
 launcher_start() { adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 3; }
 shot() { adb exec-out screencap -p > "$EVID/$1.png"; }
@@ -127,7 +137,9 @@ adb logcat -c
 adb shell am start -W -n "$PKG/.MainActivity" --ez reset true --es lang fr --es screen settings --ez pause true > /dev/null; sleep 3
 tap settings-address
 adb shell input text "12%srue%sExemple%s94300%sVincennes"      # fictional address (adb input: %s = space)
-adb shell input keyevent 111; sleep 1                             # ESC: close the keyboard
+for _ in 1 2 3 4 5 6 7 8 9 10; do dump; node settings-address all-text | grep -q '12 rue Exemple 94300 Vincennes' && break; sleep 1; done
+check "typed text fully arrived in the field before closing the keyboard" "node settings-address all-text | grep -q '12 rue Exemple 94300 Vincennes'"
+close_keyboard                                                   # like the user: Back (ESC does not close the on-screen keyboard)
 tap settings-save
 dump; check "address saved (status shows Enregistré)" "node settings-status all-text | grep -q 'Enregistré'"
 P0="$(pid)"
@@ -140,8 +152,9 @@ for i in 1 2 3 4 5; do
   adb shell am force-stop "$PKG"; sleep 1
   check "force-stop $i: process gone" "[ -z \"\$(pid)\" ]"
   launcher_start
-  tap gear
-  dump; check "relaunch $i: new process, saved address still there" "[ -n \"\$(pid)\" ] && node settings-address all-text | grep -q '12 rue Exemple 94300 Vincennes'"
+  tap gear; wait_node settings-address
+  check "relaunch $i: new process, saved address still there" "[ -n \"\$(pid)\" ] && node settings-address all-text | grep -q '12 rue Exemple 94300 Vincennes'" \
+    || { echo "  diag (fictional test data only): field=[$(node settings-address all-text)] pid=[$(pid)]" >> "$LOG"; adb exec-out screencap -p > "$METRO_POCKET_ANDROID_BUILD/diag-relaunch-$i.png"; }
 done
 dump; check "language FR kept after relaunch" "node tab-home all-text | grep -q 'Accueil'"
 
@@ -185,7 +198,7 @@ adb shell am force-stop "$PKG"
 adb shell am start -W -n "$PKG/.MainActivity" --es lang fr --es screen settings --ez pause true > /dev/null; sleep 3
 tap settings-address; sleep 3; shot settings-keyboard-fr
 check "on-screen keyboard visible in the keyboard screenshot" "adb shell dumpsys input_method | grep -q 'mIsInputViewShown=true'"
-adb shell input keyevent 111
+close_keyboard
 adb shell settings put secure show_ime_with_hard_keyboard "$IME0"
 FS0="$(adb shell settings get system font_scale | tr -d '\r')"
 adb shell settings put system font_scale 1.3; sleep 2

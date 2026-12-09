@@ -47,6 +47,23 @@ boot_emulator() {
   adb shell input keyevent KEYCODE_WAKEUP >/dev/null 2>&1 || true
   adb shell wm dismiss-keyguard >/dev/null 2>&1 || true
   echo "Emulator ready (Android $(adb shell getprop ro.build.version.release | tr -d '\r'))"
+  keyboard_setup
+}
+
+# Typing for review (TASK 008-E): the AVD has a hardware keyboard (Mac keys), so Android hides the on-screen
+# keyboard by default. Keep both: on-screen keyboard shown with the hardware one, AOSP keyboard with
+# English (US) + French (AZERTY, long-press e → é è ê ë). Only these Android settings are touched.
+IME=com.android.inputmethod.latin/.LatinIME
+IME_EN=-921088104          # subtypeId 0xc9194f98, en_US (res/xml/method.xml of LatinIME)
+IME_FR=843948332           # subtypeId 0x324da12c, fr
+keyboard_setup() {
+  [ "$(adb shell settings get secure show_ime_with_hard_keyboard | tr -d '\r')" = 1 ] || {
+    adb shell settings put secure show_ime_with_hard_keyboard 1; echo "On-screen keyboard: shown together with the Mac keyboard"; }
+  if ! adb shell settings get secure enabled_input_methods | grep -q "$IME;.*$IME_FR"; then
+    adb shell settings put secure enabled_input_methods "$IME\;$IME_EN\;$IME_FR"
+    adb shell settings put secure selected_input_method_subtype "$IME_FR"
+    echo "On-screen keyboard: French (AZERTY) + English, switch with the globe key"
+  fi
 }
 
 case "${1:-run}" in

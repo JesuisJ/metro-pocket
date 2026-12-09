@@ -88,3 +88,19 @@ JDK, cmdline-tools, Gradle은 공식 체크섬을 확인한 뒤 수동으로 풀
 - (TASK 008-C) AVD는 하드웨어 키보드가 켜져 있어(`hw.keyboard=yes`) 화면 키보드가 기본으로 나오지 않습니다. `scripts/test-android.sh`는 키보드 검증 동안만 `show_ime_with_hard_keyboard`를 1로 바꾸고 끝나면 원래 값(0)으로 되돌린 뒤 확인합니다. 글자 크기(`font_scale`)도 같은 방식입니다.
 - (TASK 008-C) Métro Pocket 앱: `sh scripts/android-app.sh build|emulator|run`, 전체 검증 `sh scripts/test-android.sh`. 빌드 결과물은 `~/Library/Caches/metro-pocket/android/metro-pocket/`에 생깁니다.
 
+## 7. 키보드 설정 (TASK 008-E, 2026-12-09)
+
+사용자가 에뮬레이터에서 키보드로 입력할 수 없다고 보고. 조사 결과와 바꾼 설정:
+
+| 설정 (에뮬레이터 안 Android 설정) | 변경 전 | 변경 후 | 이유 |
+|---|---|---|---|
+| `secure show_ime_with_hard_keyboard` | 0 | **1** | AVD에 하드웨어 키보드(`hw.keyboard=yes`)가 있어 Android가 화면 키보드를 숨겼음. 화면 키보드를 마우스로 눌러 입력할 수 있게 함 |
+| `secure enabled_input_methods` | `com.android.inputmethod.latin/.LatinIME` (영어만) | `…LatinIME;-921088104;843948332` (영어 + 프랑스어) | 영어 화면 키보드는 e를 길게 눌러도 "3"만 나와 é를 입력할 수 없었음. 프랑스어(AZERTY)는 é è ê ë 제공 |
+| `secure selected_input_method_subtype` | -921088104 (en_US) | 843948332 (fr) | 앱 기본 언어가 프랑스어. 🌐 키로 영어 전환 가능 |
+
+- 값은 LatinIME APK의 `res/xml/method.xml`에 적힌 subtypeId(en_US `0xc9194f98`, fr `0x324da12c`)입니다.
+- AVD 설정 파일(`config.ini`)은 바꾸지 않았습니다. `hw.keyboard=yes`(Mac 키보드 전달)는 그대로 둡니다.
+- `sh scripts/android-app.sh run`이 매번 이 세 값을 확인하고 다르면 다시 맞춥니다.
+- 확인된 사실: 앱은 하드웨어 키보드 입력을 받습니다(에뮬레이터 가상 키보드 장치로 보낸 글자가 입력칸에 들어감).
+- **확인하지 못한 것:** Mac의 물리 키 입력이 에뮬레이터 창까지 전달되는지는 자동으로 재현할 수 없었습니다(macOS 키 입력을 보내는 데 필요한 권한·도구를 사용하지 않음). 조사 당시 macOS 입력 소스가 **한글 2벌식**이었고, 한글 입력 상태에서는 키가 에뮬레이터에 전달되지 않을 수 있습니다. Mac 키보드로 입력할 때는 입력 소스를 **ABC**로 바꿔 주세요.
+

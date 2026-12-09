@@ -76,3 +76,9 @@
 ## 2026-12-08 — TASK 008-D: Android 실행 스크립트 수정, 미확인 4개 항목 검증
 - `sh scripts/android-app.sh run`이 에뮬레이터가 꺼져 있어도 동작하도록 수정, 주소 저장·완전 종료 후 재실행·검색 안내·키보드/뒤로 가기 확인
 - `sh scripts/test-android.sh` 38개 항목 통과. #16은 사용자 최종 승인 대기(In Progress)
+
+## 2026-12-09 — TASK 008-E: Android 키보드 입력 수정
+- 화면 키보드(프랑스어 AZERTY + 영어) 사용 가능, 악센트 입력·저장·재실행 확인, 전체 검증 39개 통과. #16 사용자 최종 승인 대기
+
+## 2026-12-09 — TASK 009-A: Linux 개발 환경 조사 (구현 전)
+- 조사·계획만 완료: [TASK009_LINUX_PLAN.md](TASK009_LINUX_PLAN.md). 추천: Docker + Xvfb/VNC(주) + GitHub Actions(재현). 설치·다운로드는 사용자 승인 후 TASK 009-B

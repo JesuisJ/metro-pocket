@@ -347,3 +347,32 @@ Problems found during this task:
 - The first restore method (`adb exec-in run-as … cat >`) silently left the file unchanged; my first manual check "passed" only because the content was already identical. Re-tested against a different file → replaced by `push` + `run-as cp`, verified by hash.
 - Intermittent UI failure "No compose hierarchies found" (2 of 8 tests, once, right after a cold boot) → tests now wait for the Compose screen after launch, background return and recreate; 3 full runs since: 8/8.
 - Not tested: the "APK missing → build" path of `run` (the APK existed).
+
+## 2026-12-09 — TASK 008-E: Android keyboard input (PO: "cannot type with the keyboard")
+
+| Investigated | Finding |
+|---|---|
+| AVD hardware keyboard | `hw.keyboard=yes`, Android sees "AT Translated Set 2 keyboard" (alphabetic) |
+| On-screen keyboard | hidden by Android because a hardware keyboard exists (`show_ime_with_hard_keyboard=0`) |
+| AOSP keyboard language | English (US) only: long-press e gives "3", **no é** |
+| App text field | standard Compose `BasicTextField`, no key handling that could block input; characters sent through the emulator's virtual keyboard device (`adb emu event text`) arrive in the field |
+| Mac keyboard → emulator window | **not reproducible automatically** (sending real macOS key events needs a permission I did not request). macOS input source at the time: **Korean 2-Set** — likely to block or alter keys in the emulator window (unconfirmed) |
+
+Fix (Android settings inside the emulator only, AVD file unchanged, details and before/after values in ANDROID_ENV.md §7): on-screen keyboard shown together with the hardware keyboard; AOSP keyboard French (AZERTY) + English. `scripts/android-app.sh run` applies and checks these values (verified from the original values: both messages printed, values set).
+
+Real on-screen keyboard check (touch = mouse click on keys, not `adb input text`), fictional data only:
+
+| Item | Result |
+|---|---|
+| Home address typed key by key | ✅ "Rue des pré" (é by long-press on e) |
+| Add / delete characters | ✅ +s → "prés", ⌫ → "pré", +s → "prés" |
+| French accent | ✅ é in address and station ("Opéra") |
+| Starting station | ✅ location off → station field → "Opéra" |
+| Close keyboard | ✅ ✓ key → keyboard hidden; Back → keyboard hidden, still on Settings |
+| Save | ✅ "Saved on this device." |
+| Relaunch | ✅ force-stop → launcher icon → new process, "Rue des prés" / "Opéra" kept |
+| Screenshots | `evidence/android/settings-typed-accents-fr-keyboard.png`, `settings-accents-after-relaunch.png` |
+
+Regression: `sh scripts/test-android.sh` **39/39 PASS, exit 0** (core 65, UI 8). Cold start 3.2–3.5 s ×3, warm (hot) start 0.34–0.62 s ×3. No crash. Analytics spool 0. The PO's saved settings were protected with an in-device copy (never on the Mac) and restored; sha-256 identical before/after.
+
+Test-script problems found on the way (the app was fine): ESC does not close the on-screen keyboard (→ Back + wait); after a fresh install the injected text arrived slower than Save was tapped, saving "12 rue Exemple 94300 V" (→ wait until the full text is in the field); `check` returned success on failure (→ returns 1).
