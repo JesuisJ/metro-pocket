@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Pure .NET library: business rules shared by the WinUI app and the unit tests (no Windows dependency,
+       so the same tests also run on Ubuntu in CI). -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>MetroPocket.Core</RootNamespace>
+    <AssemblyName>MetroPocket.Core</AssemblyName>
+    <IsTrimmable>true</IsTrimmable>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- WinUI 3 desktop app (native Windows UI, no web view). TASK 010-B: minimal window used to verify that the
+       GitHub Actions Windows runner can build, start, drive and screenshot a real WinUI 3 window.
+       Unpackaged + self-contained x64: the folder runs as is (no installer, no Windows App SDK runtime install). -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
+    <RootNamespace>MetroPocket.App</RootNamespace>
+    <AssemblyName>MetroPocket</AssemblyName>
+    <Product>Métro Pocket</Product>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Platforms>x64</Platforms>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <UseWinUI>true</UseWinUI>
+    <EnableMsixTooling>true</EnableMsixTooling>
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <SelfContained>true</SelfContained>
+    <PublishTrimmed>false</PublishTrimmed>
+    <PublishReadyToRun>false</PublishReadyToRun>
+    <!-- Our own Main: command-line options and clean error exits before any window is created. -->
+    <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Only the WinUI component of the Windows App SDK (stable 2.7.2), not the whole metapackage (AI, ML, Widgets…). -->
+    <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" Version="2.7.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\MetroPocket.Core\MetroPocket.Core.csproj" />
+  </ItemGroup>
+
+  <!-- Shared data copied next to the app from shared/ (single source of truth, never edited here). -->
+  <ItemGroup>
+    <Content Include="$(MpRepoRoot)shared\test-fixtures\*.json" Link="share\fixtures\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="$(MpRepoRoot)shared\translations\strings.json" Link="share\translations\strings.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="$(MpRepoRoot)shared\design-tokens\tokens.json" Link="share\tokens\tokens.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="$(MpRepoRoot)design\assets\fonts\PixelifySans-wght.ttf" Link="Assets\Fonts\PixelifySans-wght.ttf" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="$(MpRepoRoot)design\assets\fonts\OFL-PixelifySans.txt" Link="Assets\Fonts\OFL-PixelifySans.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

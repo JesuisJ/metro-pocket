@@ -1,0 +1,167 @@
+# Windows (TASK 010-B): C# core tests on Windows and Ubuntu, then a real WinUI 3 window on the Windows runner:
+# build → self-contained ZIP → run from the extracted ZIP → UI Automation clicks and typing → screenshots → artifacts.
+# A green build is NOT reported as a GUI success: the UI probe checks the window, input and screenshots separately.
+name: windows
+
+on:
+  push:
+    branches: [main, "task-*"]
+    paths:
+      - "apps/windows/**"
+      - "shared/**"
+      - "design/assets/fonts/**"
+      - "apps/macos/Tests/MetroPocketUITests/Golden/mochi-v2-cells.json"
+      - ".github/workflows/windows.yml"
+  pull_request:
+    paths:
+      - "apps/windows/**"
+      - "shared/**"
+      - "design/assets/fonts/**"
+      - "apps/macos/Tests/MetroPocketUITests/Golden/mochi-v2-cells.json"
+      - ".github/workflows/windows.yml"
+  workflow_dispatch:
+
+# Read-only token, no secrets used anywhere in this workflow.
+permissions:
+  contents: read
+
+# A newer push on the same branch cancels the older run (no piling up of runs).
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "1"
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1"
+  NUGET_XMLDOC_MODE: skip
+
+jobs:
+  core-ubuntu:
+    name: core tests (Ubuntu, 3 time zones)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/windows
+    steps:
+      # Third-party code is limited to GitHub's own actions, pinned to full commit SHAs.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: apps/windows/global.json
+      - name: Build core tests
+        run: dotnet build tests/MetroPocket.Core.Tests/MetroPocket.Core.Tests.csproj -c Release
+      - name: Run core tests in 3 PC time zones
+        run: |
+          set -eu
+          for tz in UTC Asia/Seoul America/New_York; do
+            echo "::group::TZ=$tz"
+            TZ=$tz MP_SWEEP_OUT="$RUNNER_TEMP/sweep-${tz//\//_}.txt" \
+              dotnet tests/MetroPocket.Core.Tests/bin/Release/net10.0/MetroPocket.Core.Tests.dll
+            echo "::endgroup::"
+          done
+
+  windows:
+    name: core tests + WinUI 3 window (Windows)
+    runs-on: windows-2025
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: powershell
+        working-directory: apps/windows
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Runner environment (report only)
+        run: |
+          $os = Get-CimInstance Win32_OperatingSystem
+          "OS: $($os.Caption) $($os.Version) build $($os.BuildNumber), $($os.OSArchitecture)"
+          "CPU: $((Get-CimInstance Win32_Processor | Select-Object -First 1).Name), cores $([Environment]::ProcessorCount)"
+          "RAM: {0:N1} GB" -f ($os.TotalVisibleMemorySize / 1MB)
+          "Session: $((Get-Process -Id $PID).SessionId), interactive=$([Environment]::UserInteractive), user=$env:USERNAME"
+          Add-Type -AssemblyName System.Windows.Forms
+          "Screen: $([System.Windows.Forms.Screen]::PrimaryScreen.Bounds)"
+          "Time zone: $((Get-TimeZone).Id)"
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          if (Test-Path $vswhere) { & $vswhere -all -format text -property displayName; & $vswhere -all -property installationVersion }
+          "Windows SDKs: $((Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\Include' -Directory -ErrorAction SilentlyContinue).Name -join ', ')"
+          "Preinstalled .NET SDKs:"; dotnet --list-sdks
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: apps/windows/global.json
+
+      - name: .NET in use
+        run: dotnet --version
+
+      - name: Core tests (Windows time zone data)
+        run: |
+          dotnet build tests/MetroPocket.Core.Tests/MetroPocket.Core.Tests.csproj -c Release
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $env:MP_SWEEP_OUT = "$env:RUNNER_TEMP\sweep-windows.txt"
+          dotnet tests/MetroPocket.Core.Tests/bin/Release/net10.0/MetroPocket.Core.Tests.dll
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Build and publish the WinUI 3 app (x64, unpackaged, self-contained)
+        run: |
+          $out = "$env:RUNNER_TEMP\publish\MetroPocket"
+          $sw = [Diagnostics.Stopwatch]::StartNew()
+          dotnet publish src/MetroPocket.App/MetroPocket.App.csproj -c Release -r win-x64 -p:Platform=x64 -o $out
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "publish: {0:N0} s" -f $sw.Elapsed.TotalSeconds
+          if (-not (Test-Path "$out\MetroPocket.exe")) { Write-Error 'MetroPocket.exe missing'; exit 1 }
+          $files = Get-ChildItem $out -Recurse -File
+          "files: $($files.Count), size: {0:N1} MB" -f (($files | Measure-Object Length -Sum).Sum / 1MB)
+          New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\dist" | Out-Null
+          Compress-Archive -Path "$out\*" -DestinationPath "$env:RUNNER_TEMP\dist\MetroPocket-win-x64.zip"
+          "zip: {0:N1} MB" -f ((Get-Item "$env:RUNNER_TEMP\dist\MetroPocket-win-x64.zip").Length / 1MB)
+          (Get-FileHash "$env:RUNNER_TEMP\dist\MetroPocket-win-x64.zip" -Algorithm SHA256).Hash | Out-File "$env:RUNNER_TEMP\dist\MetroPocket-win-x64.zip.sha256" -Encoding ascii
+
+      - name: Run the app from the extracted ZIP and drive it (UI Automation)
+        run: |
+          $run = "$env:RUNNER_TEMP\zip-run"
+          Expand-Archive "$env:RUNNER_TEMP\dist\MetroPocket-win-x64.zip" -DestinationPath $run -Force
+          .\tools\ui-probe.ps1 -AppDir $run -OutDir "$env:RUNNER_TEMP\ui-probe"
+          exit $LASTEXITCODE
+
+      - name: Collect NuGet lock files
+        if: always()
+        run: |
+          New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\locks" | Out-Null
+          Get-ChildItem -Recurse -Filter packages.lock.json | ForEach-Object {
+            Copy-Item $_.FullName ("$env:RUNNER_TEMP\locks\" + $_.Directory.Name + '.packages.lock.json')
+          }
+
+      - name: Upload UI probe results (screenshots, app log, checks)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-ui-probe
+          path: ${{ runner.temp }}/ui-probe
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Upload app ZIP
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: MetroPocket-win-x64
+          path: ${{ runner.temp }}/dist
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Upload NuGet lock files and Windows sweep
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-locks-and-sweep
+          path: |
+            ${{ runner.temp }}/locks
+            ${{ runner.temp }}/sweep-windows.txt
+          if-no-files-found: warn
+          retention-days: 14

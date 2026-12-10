@@ -1,0 +1,19 @@
+<Project>
+  <!-- Shared settings for every Windows project: strict compiler, no telemetry-dependent features, reproducible builds. -->
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <WarningLevel>9999</WarningLevel>
+    <AnalysisLevel>latest</AnalysisLevel>
+    <Deterministic>true</Deterministic>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <!-- NuGet: lock files + vulnerability audit (warnings are errors above). -->
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <NuGetAudit>true</NuGetAudit>
+    <NuGetAuditMode>all</NuGetAuditMode>
+    <!-- Repository root, for the shared/ data (single source of truth, never copied by hand). -->
+    <MpRepoRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../../'))</MpRepoRoot>
+  </PropertyGroup>
+</Project>
