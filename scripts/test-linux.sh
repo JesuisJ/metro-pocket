@@ -33,7 +33,10 @@ sh "$ENV" down >/dev/null 2>&1
 sh "$ENV" run > "$TMP/run.txt" 2>&1
 check "linux-env.sh run (cold) exit code 0" "[ $? -eq 0 ]"
 grep -E "^OK|ERROR" "$TMP/run.txt" | tee -a "$LOG"
-check "cold start reported" "grep -q 'OK: app window shown (cold start' '$TMP/run.txt'"
+check "cold start reported" "grep -q 'OK: Métro Pocket window shown (cold start' '$TMP/run.txt'"
+# `run` now opens the Métro Pocket MVP (TASK 009-C); these environment checks use the smoke app.
+sh "$ENV" smoke > "$TMP/smoke.txt" 2>&1
+check "smoke app built and shown (linux-env.sh smoke)" "[ $? -eq 0 ]"
 
 echo "== 2. Real Linux environment"
 sh "$ENV" versions > "$TMP/ver.txt" 2>&1; cat "$TMP/ver.txt" >> "$LOG"
@@ -148,8 +151,8 @@ check "VNC password file is private (0600) and not in the repository" "[ \"\$(st
 check "password never printed by run/vnc output" "! grep -qF \"\$(cat '$PW')\" '$TMP/run.txt' '$LOG'"
 check "container: not privileged, all capabilities dropped, no-new-privileges, 3 GB limit" \
   "[ \"\$(docker inspect -f '{{.HostConfig.Privileged}} {{.HostConfig.CapDrop}} {{.HostConfig.SecurityOpt}} {{.HostConfig.Memory}}' $NAME)\" = 'false [ALL] [no-new-privileges] 3221225472' ]"
-check "only tools/linux-smoke mounted, read-only" \
-  "[ \"\$(docker inspect -f '{{range .Mounts}}{{.Destination}}:{{.RW}} {{end}}' $NAME)\" = '/src/linux-smoke:false ' ]"
+check "only the build inputs mounted, all read-only (apps/linux, shared, fonts, golden, linux-smoke)" \
+  "[ \"\$(docker inspect -f '{{range .Mounts}}{{.Destination}}:{{.RW}} {{end}}' $NAME | tr ' ' '\\n' | LC_ALL=C sort | tr '\\n' ' ')\" = ' /src/fonts:false /src/golden/mochi-v2-cells.json:false /src/linux-smoke:false /src/linux:false /src/shared:false ' ]"
 docker stats --no-stream --format '{{.MemUsage}} {{.CPUPerc}}' "$NAME" | tee -a "$LOG" | sed 's/^/  container memory: /'
 
 echo "== 6. Clear errors instead of waiting forever"

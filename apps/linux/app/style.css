@@ -1,0 +1,104 @@
+/* Concept D for GTK 4. Colour names (@shell, @lcd, …) are generated from shared/design-tokens/tokens.json.
+   No shadows, no gradients (DESIGN.md). Pixel fonts only for logo, bubble, card titles, countdown and clock. */
+
+window, .app-root { background-color: @shell; color: @pixelPrimary; font-feature-settings: "tnum" 1; }
+.app-root { font-size: 14px; }
+scrolledwindow#content > viewport { background-color: @shell; }
+.page { padding: 12px 16px 24px 16px; }
+.wide .page, .regular .page { padding: 16px 24px 24px 24px; }
+
+/* top bar / tabs */
+.topbar { background-color: @shell; border-bottom: 2px solid @shellDark; padding: 8px 16px; min-height: 44px; }
+.logo { font-family: "Pixelify Sans"; font-weight: 700; font-size: 20px; font-feature-settings: "liga" 0, "calt" 0; }
+.clock { font-family: "Press Start 2P"; font-size: 11px; color: @shellInk; }
+.tabs { background-color: @shellDark; border-radius: 12px; padding: 3px; }
+button.tab, button.tab-on { border-radius: 10px; min-height: 38px; min-width: 44px; padding: 0 14px; border: none;
+                            background: none; box-shadow: none; color: @pixelPrimary; font-weight: 600; }
+button.tab:hover { background-color: alpha(@paper, 0.6); }
+button.tab-on { background-color: @pixelPrimary; color: @paper; }
+.bottom-tabs { background-color: @paper; border-top: 2px solid @shellDark; padding: 4px; }
+button.tab-bottom { border-radius: 12px; min-height: 48px; padding: 2px; font-size: 12px; }
+
+/* DEMO marks */
+.demo-chip { background-color: @paper; color: @alert; border: 2px solid @alert; border-radius: 6px;
+             padding: 2px 8px; font-weight: 800; font-size: 12px; }
+.lcd-demo { background-color: @lcdHighlight; color: @pixelPrimary; border: 2px solid @pixelPrimary; border-radius: 4px;
+            padding: 1px 5px; font-weight: 800; font-size: 10px; margin: 6px; }
+
+/* LCD device: cream device → dark bezel → green LCD */
+.device { background-color: @shell; border: 2px solid @shellDark; border-radius: 22px; padding: 12px; }
+.bezel { background-color: @shellInk; border-radius: 14px; padding: 10px; }
+.lcd { background-color: @lcd; border-radius: 6px; padding: 16px 14px; color: @pixelPrimary; }
+.bubble { font-family: "Pixelify Sans"; font-weight: 600; font-size: 16px; background-color: @lcdHighlight;
+          border: 2px solid @pixelPrimary; border-radius: 6px; padding: 4px 10px; font-feature-settings: "liga" 0, "calt" 0; }
+.countdown-label { font-size: 12px; font-weight: 700; margin-top: 6px; }
+.countdown-mobile { font-family: "Press Start 2P"; font-size: 40px; letter-spacing: 3px; }
+.countdown-desktop { font-family: "Press Start 2P"; font-size: 60px; letter-spacing: 5px; }
+.countdown-unit { font-family: "Press Start 2P"; font-size: 14px; }
+.leave-by { font-size: 16px; font-weight: 600; margin-top: 4px; }
+.alert-note { background-color: @paper; border: 2px solid @alert; border-radius: 12px; padding: 8px 12px; color: @pixelPrimary; }
+
+/* cards */
+.card { background-color: @paper; border: 2px solid @shellDark; border-radius: 16px; padding: 16px; }
+.card > * { margin-bottom: 6px; }
+.card-title { font-family: "Pixelify Sans"; font-weight: 700; font-size: 17px; margin-bottom: 8px;
+              font-feature-settings: "liga" 0, "calt" 0; }
+.place { font-weight: 700; font-size: 15px; }
+.place-arrow { color: @pixelSecondary; }
+.origin-row, .walk-row, .chips { margin-top: 2px; margin-bottom: 6px; }
+.stat-row { margin-top: 6px; margin-bottom: 6px; }
+.stat { background-color: @shell; border-radius: 12px; padding: 8px 10px; }
+.stat-label { font-size: 12px; color: @pixelSecondary; font-weight: 600; }
+.stat-value { color: @pixelPrimary; }
+.note, .secondary, .search-how { font-size: 13px; color: @pixelSecondary; }
+.body { font-size: 14px; }
+.body-large { font-size: 16px; }
+.strong { font-weight: 700; }
+.next-in { font-size: 22px; font-weight: 800; }
+
+/* chips and badges: always text + shape, never colour alone */
+.chip { background-color: @lcd; color: @pixelPrimary; border: 2px solid @pixelPrimary; border-radius: 6px;
+        padding: 1px 7px; font-weight: 800; font-size: 13px; }
+.chip-rer { background-color: @pixelSecondary; color: @paper; border: 2px solid @pixelPrimary; border-radius: 6px;
+            padding: 1px 7px; font-weight: 800; font-size: 13px; }
+.badge-ok, .badge-tight, .badge-late { border-radius: 6px; padding: 2px 8px; font-weight: 800; font-size: 13px; }
+.badge-ok { background-color: @lcd; color: @pixelPrimary; border: 2px solid @pixelPrimary; }
+.badge-tight { background-color: @paper; color: @pixelPrimary; border: 2px dashed @pixelPrimary; }
+.badge-late { background-color: @paper; color: @alert; border: 2px solid @alert; }
+.track { background-color: @lcd; border-radius: 6px; margin-top: 6px; }
+
+/* buttons */
+button.primary { background: none; background-color: @pixelPrimary; color: @paper; border-radius: 12px; min-height: 44px;
+                 border: none; box-shadow: none; font-weight: 700; padding: 0 18px; }
+button.primary:hover { background-color: @pixelSecondary; }
+button.ghost, button.scenario, button.scenario-on, button.segment-off, button.segment-on, button.search-off {
+    background: none; background-color: @paper; color: @pixelPrimary; border: 2px solid @shellDark; border-radius: 12px;
+    min-height: 40px; box-shadow: none; font-weight: 600; padding: 0 12px; }
+button.ghost:hover, button.scenario:hover, button.segment-off:hover { border-color: @pixelSecondary; }
+button.scenario-on, button.segment-on { background-color: @pixelPrimary; color: @paper; border-color: @pixelPrimary; }
+button.search-off:disabled { color: @pixelSecondary; border-style: dashed; }
+.segment button { border-radius: 0; min-width: 110px; }
+.segment button:first-child { border-radius: 12px 0 0 12px; }
+.segment button:last-child { border-radius: 0 12px 12px 0; }
+button:focus-visible, entry:focus-within, switch:focus-visible { outline: 3px solid @alert; outline-offset: 2px; }
+
+/* settings */
+.field-label { font-weight: 700; font-size: 14px; }
+entry.retro-entry { background-color: @shell; color: @pixelPrimary; border: 2px solid @shellDark; border-radius: 12px;
+                    min-height: 40px; box-shadow: none; }
+switch { background-color: @shellDark; border: 2px solid @pixelPrimary; }
+switch:checked { background-color: @pixelPrimary; }
+switch slider { background-color: @paper; }
+
+/* route timeline */
+.timeline-row { min-height: 44px; }
+.row-time { font-feature-settings: "tnum" 1; }
+.node-title { font-weight: 700; font-size: 15px; }
+.leg-title { font-size: 14px; }
+.node-icon, .leg-icon { background-color: @paper; }
+.node-icon { border: 2px solid @pixelPrimary; border-radius: 6px; padding: 2px; }
+.transfer-box { background-color: @lcdHighlight; border-radius: 12px; padding: 6px 10px; margin: 4px 0; }
+.row-text { padding: 6px 0 10px 0; }
+.strip-node { background-color: @shell; border-radius: 12px; padding: 6px 10px; }
+.strip-leg { padding: 6px 2px; }
+.strip-name { font-size: 12px; }

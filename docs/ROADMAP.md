@@ -38,7 +38,7 @@
 - [x] TASK 008-B: Android 명령줄 개발 환경 설치, 에뮬레이터 부팅, 최소 Compose 앱 빌드·설치·실행 검증 (#15, docs/ANDROID_ENV.md)
 - [x] TASK 008-C~E: Android DEMO MVP 구현, 사용자 최종 승인 (#16 Done, 2026-12-09). 실제 기기·TalkBack·PRIM·GPS·주소 검색 미검증/미구현
 - [x] TASK 009-B: Linux 개발 환경 (Docker + Ubuntu 24.04 + VNC 5902, GitHub Actions) — 조건부 승인 2026-12-10 (#17 Done, VNC의 ô·복사/붙여넣기는 미해결로 기록)
-- [ ] TASK 009-C: Linux 네이티브 MVP (C11 + GTK4) — 진행 중
+- [ ] TASK 009-C: Linux 네이티브 MVP (C11 + GTK4) — 구현·자동 검증 완료(94개, 연속 3회), 사용자 VNC 검수 대기 (#25 In Progress). [LINUX_MVP.md](LINUX_MVP.md)
 - [x] iOS 구현 및 시뮬레이터 빌드/실행 (TASK 007)
 - [ ] Git commit, 승인된 공개 push
 
@@ -64,7 +64,7 @@
 | macOS | 구현 (DEMO) | 검증 | 실행 검증, 사용자 승인 | 미검증 |
 | iOS | 구현 (DEMO) | 시뮬레이터 빌드 검증 | 시뮬레이터 실행 검증, 사용자 승인 (실기기 미검증) | 미검증 |
 | Android | 구현 (DEMO) | 디버그 APK 빌드 검증 | 에뮬레이터 실행 + UI 테스트 검증, 사용자 승인 (2026-12-09, 실기기 미검증) | 미검증 |
-| Linux | 환경 조건부 승인, MVP 개발 중 (TASK 009-C) | 검증 앱 Docker 빌드 검증 | 검증 앱 VNC 실행 검증 (자동 45개) | 미검증 |
+| Linux | 구현 (DEMO), 사용자 검수 대기 (TASK 009-C) | Docker(Ubuntu 24.04) 빌드 검증 | Xvfb + VNC 실행 검증 (자동 94개, 연속 3회), 실제 Linux PC 미검증 | 미검증 |
 | Windows | 미착수 | 미검증 | 미검증 | 미검증 |
 
 ## 향후
@@ -96,3 +96,8 @@
 - `sh scripts/test-linux.sh` 34/34 통과(빌드, ctest, ASan/UBSan, Valgrind, xdotool·VNC 클릭/악센트 입력, 종료/재실행, 보안 설정)
 - GitHub Actions `linux` 워크플로 추가 (결과는 TEST_REPORT)
 - 다음: 사용자 VNC 검수 → 승인 시 TASK 009-C(Linux MVP) 착수 여부 결정
+
+## 2026-12-10 — TASK 009-C: Linux 네이티브 MVP (Issue #25, 사용자 검수 대기)
+- 완료: C11 + GTK 4 + json-glib 앱 `apps/linux` (`core` 로직 + `app` 화면), 홈·경로·설정 3개 화면, Mochi 6상태, DEMO 시나리오 14개, FR/EN, 주소·출발역·언어 저장, 좁은/보통/넓은 창 배치
+- 검증: `sh scripts/test-linux-app.sh` 94/94 연속 3회, 환경 회귀 46/46, macOS 78개·iOS 빌드·Android core 65개 회귀 통과
+- 다음: 사용자 VNC 검수 → 승인 시 #25 Done. TASK 009-D·TASK 010·Windows는 사용자 지시 전까지 시작하지 않음

@@ -6,8 +6,11 @@
 ## 1. 사용 방법
 
 ```sh
-sh scripts/linux-env.sh run      # Docker 시작 → 이미지 → 컨테이너 → 빌드 → 앱 창 → VNC 접속 안내 (첫 실행 후 약 4초)
-sh scripts/test-linux.sh         # 환경 자동 검증 45개(최소 GTK4 검증 앱), 종료 코드 0 = 전부 통과
+sh scripts/linux-env.sh run      # Docker 시작 → 이미지 → 컨테이너 → apps/linux 빌드 → Métro Pocket 창 → VNC 접속 안내 (TASK 009-C부터)
+sh scripts/linux-env.sh run --scenario=RUN --lang=en   # 앱 옵션 전달 (목록: LINUX_MVP.md)
+sh scripts/linux-env.sh smoke    # 009-B의 최소 GTK4 검증 앱 실행 (환경 확인용)
+sh scripts/test-linux.sh         # 환경 자동 검증 46개(최소 GTK4 검증 앱), 종료 코드 0 = 전부 통과
+sh scripts/test-linux-app.sh     # Métro Pocket Linux MVP 자동 검증 94개 (LINUX_MVP.md)
 sh scripts/linux-env.sh vnc      # 접속 방법 + VNC 비밀번호를 Mac 클립보드에 복사 (화면·로그에 출력하지 않음)
 sh scripts/linux-env.sh new-password  # VNC 비밀번호 교체 (출력하지 않음)
 sh scripts/linux-env.sh restart-app   # 앱만 다시 실행 (warm start)
@@ -20,7 +23,8 @@ sh scripts/linux-env.sh status | versions | stop-app | down
 - 검수용 키 기록(`MP_KEYLOG`, `keylog`)과 클립보드 브리지 로그는 **제거**(2026-12-10). 클립보드 브리지 자체는 유지
 - 복사/붙여넣기: Linux 안에서는 **Ctrl+C / Ctrl+V**. Mac→Linux는 Mac에서 ⌘C 후 Linux에서 Ctrl+V. Linux→Mac은 Linux에서 Ctrl+C 후 Mac에서 ⌘V — 단, **접속 후 15초가 지난 뒤**부터 전달됨(x11vnc 0.9.16에 고정된 규칙)
 - 5900이 아닌 5902를 쓰는 이유: 이 Mac은 macOS 자체 화면 공유가 켜져 있어 5900을 이미 사용 중입니다(시스템 설정은 바꾸지 않음)
-- 가상 화면에는 창 관리자가 없어 앱 창에 제목 표시줄이 없고 왼쪽 위에 붙어 있습니다. 앱 종료는 앱 안의 "Quitter / Quit" 버튼
+- 가상 화면에는 창 관리자가 없어 앱 창에 제목 표시줄이 없고 왼쪽 위에 붙어 있습니다. Métro Pocket 종료는 **Ctrl+Q**(검증 앱은 "Quitter / Quit" 버튼)
+- 컨테이너에는 빌드에 필요한 폴더만 **읽기 전용**으로 연결: `apps/linux`, `shared`, `design/assets/fonts`, Mochi 골든 파일, `tools/linux-smoke` (테스트가 확인)
 - 프랑스어 악센트를 Mac 키보드로 입력할 때는 macOS 입력 소스를 ABC(또는 French)로 바꾼 뒤 입력합니다(한글 입력 소스는 확인하지 않음)
 
 ## 2. 구성 파일
@@ -40,7 +44,7 @@ sh scripts/linux-env.sh status | versions | stop-app | down
 ## 3. 보안 설정 (자동 검증 항목)
 
 - 컨테이너: privileged 아님, 모든 capability 제거(`--cap-drop ALL`), `no-new-privileges`, 일반 사용자 `ubuntu`(uid 1000), 메모리 3 GB·CPU 4·프로세스 512개 제한
-- 마운트: `tools/linux-smoke` 하나만 읽기 전용. Docker 소켓, SSH 키, Claude 설정, 홈 폴더는 연결하지 않음
+- 마운트: 모두 읽기 전용. 009-B는 `tools/linux-smoke` 하나, 009-C부터 `apps/linux`, `shared`, `design/assets/fonts`, Mochi 골든 파일 1개 추가(빌드 입력만). Docker 소켓, SSH 키, Claude 설정, 홈 폴더는 연결하지 않음
 - VNC: Mac의 `127.0.0.1:5902`에만 공개. Wi-Fi 주소로는 접속 불가 확인. 비밀번호 인증만 허용(인증 없음 방식 없음), 틀린 비밀번호 거부 확인
 - VNC 비밀번호: 무작위 8자(VNC 프로토콜 최대 길이), `~/Library/Caches/metro-pocket/linux/vnc-password`(폴더 0700, 파일 0600, 저장소 밖). **2026-12-10 교체**(이전 비밀번호가 대화에 출력되었기 때문). 이제 어떤 명령도 비밀번호를 출력하지 않고, 테스트가 run 출력·테스트 로그에 비밀번호가 없음을 확인
 - 키 기록과 클립보드 로그 없음(테스트로 확인). 클립보드 내용은 브리지의 메모리에만 있음

@@ -1,14 +1,17 @@
 #!/bin/sh
 # Métro Pocket — Linux (GTK4) development environment in Docker (TASK 009-B). No VM, nothing installed on the Mac.
 #
-#   sh scripts/linux-env.sh run        # everything for review: Docker → image → container → build → app window → VNC info
-#   sh scripts/linux-env.sh test       # automated checks (build, ctest, ASan/UBSan, Valgrind, window, click, typing, animation)
+#   sh scripts/linux-env.sh run        # everything for review: Docker → image → container → build → Métro Pocket window → VNC info
+#   sh scripts/linux-env.sh run --scenario=RUN --lang=en   # same, with app options (see: metro-pocket --help)
+#   sh scripts/linux-env.sh test       # environment checks (smoke app: build, VNC, keyboard, clipboard, security)
+#   sh scripts/test-linux-app.sh       # Métro Pocket Linux MVP checks (TASK 009-C)
 #   sh scripts/linux-env.sh vnc        # how to connect with macOS Screen Sharing (copies the password to the clipboard)
 #   sh scripts/linux-env.sh new-password   # replace the VNC password (never printed)
 #   sh scripts/linux-env.sh restart-app | stop-app | down | status | versions | image
 #
 # Safety: the container is not privileged, drops all capabilities, cannot gain privileges, runs as the unprivileged
-# user "ubuntu", has a 3 GB memory limit, and sees only tools/linux-smoke (read-only). VNC is published on
+# user "ubuntu", has a 3 GB memory limit, and sees only the folders it builds from, all read-only: apps/linux,
+# shared, design/assets/fonts, the Mochi golden file and tools/linux-smoke. VNC is published on
 # 127.0.0.1:5902 only (this Mac; 5900 is macOS Screen Sharing's own port), protected by a random password
 # stored outside the repository (mode 0600) and never printed.
 # Every wait has a time limit; any failure prints "ERROR: …" and exits non-zero.
@@ -23,6 +26,8 @@ PASSFILE="$STATE/vnc-password"
 MAC_PORT=5902
 SRC="$ROOT/tools/linux-smoke"
 APP=/work/build/mp-smoke
+MVP=/work/app/metro-pocket
+GOLDEN=apps/macos/Tests/MetroPocketUITests/Golden/mochi-v2-cells.json
 mkdir -p "$STATE"; chmod 700 "$STATE"
 
 die() { echo "ERROR: $*" >&2; exit 1; }
@@ -66,6 +71,8 @@ ensure_container() {
     --cap-drop ALL --security-opt no-new-privileges \
     -p "127.0.0.1:${MAC_PORT}:5901" \
     -v "$SRC:/src/linux-smoke:ro" \
+    -v "$ROOT/apps/linux:/src/linux:ro" -v "$ROOT/shared:/src/shared:ro" \
+    -v "$ROOT/design/assets/fonts:/src/fonts:ro" -v "$ROOT/$GOLDEN:/src/golden/mochi-v2-cells.json:ro" \
     "$IMAGE" >/dev/null
   wait_for 30 "virtual display :1" docker exec "$NAME" xdotool getdisplaygeometry
   install_password
@@ -89,6 +96,29 @@ build_app() {
   inside sh -c 'cmake -S /src/linux-smoke -B /work/build -G Ninja -DCMAKE_BUILD_TYPE=Debug >/tmp/metro-pocket/cmake.log 2>&1 && ninja -C /work/build >>/tmp/metro-pocket/cmake.log 2>&1' \
     || { inside tail -20 /tmp/metro-pocket/cmake.log >&2; die "build failed"; }
   inside readelf -h "$APP" | grep -q 'Machine:.*X86-64' || die "built file is not a Linux x86-64 executable"
+}
+
+# Métro Pocket Linux MVP (apps/linux). Shared data is copied into /work/app/share/metro-pocket at configure time.
+build_mvp() {
+  echo "Building Métro Pocket (apps/linux, CMake + Ninja, inside Linux)…"
+  inside sh -c 'cmake -S /src/linux -B /work/app -G Ninja -DCMAKE_BUILD_TYPE=Debug -DMP_SHARED_DIR=/src/shared -DMP_FONTS_DIR=/src/fonts -DMP_GOLDEN_FILE=/src/golden/mochi-v2-cells.json >/tmp/metro-pocket/mvp-build.log 2>&1 && ninja -C /work/app >>/tmp/metro-pocket/mvp-build.log 2>&1' \
+    || { inside tail -30 /tmp/metro-pocket/mvp-build.log >&2; die "Métro Pocket build failed"; }
+  inside readelf -h "$MVP" | grep -q 'Machine:.*X86-64' || die "metro-pocket is not a Linux x86-64 executable"
+}
+
+mvp_window() { inside xdotool search --name '^Métro Pocket$'; }
+stop_mvp() {
+  inside pkill -x metro-pocket >/dev/null 2>&1 || return 0
+  wait_for 10 "Métro Pocket exit" sh -c "! docker exec $NAME pgrep -x metro-pocket"
+}
+# start_mvp [app options…]: one copy only; its stderr goes to /tmp/metro-pocket/mvp.log inside the container.
+start_mvp() {
+  stop_mvp
+  t0=$(now)
+  docker exec -d "$NAME" dbus-run-session -- sh -c 'exec "$0" "$@" >/tmp/metro-pocket/mvp.log 2>&1' "$MVP" "$@"
+  wait_for 30 "Métro Pocket window" mvp_window
+  t1=$(now)
+  python3 -c "print(f'{($t1-$t0):.2f}')"
 }
 
 app_window() { inside xdotool search --name 'Métro Pocket — Linux smoke'; }
@@ -130,13 +160,19 @@ case "${1:-run}" in
   run)
     ensure_docker; ensure_image
     if container_running; then MODE=warm; else MODE=cold; fi
-    T0=$(now); ensure_container; build_app
-    A=$(start_app)
+    shift || true
+    T0=$(now); ensure_container; build_mvp
+    stop_app
+    A=$(start_mvp "$@")
     T1=$(now)
-    echo "OK: app window shown ($MODE start: $(python3 -c "print(f'{($T1-$T0):.1f}')") s total, app ${A} s)"
+    echo "OK: Métro Pocket window shown ($MODE start: $(python3 -c "print(f'{($T1-$T0):.1f}')") s total, app ${A} s)"
     print_vnc ;;
-  restart-app) container_running || die "container not running (sh scripts/linux-env.sh run)"; echo "OK: app window shown in $(start_app) s" ;;
-  stop-app) container_running || die "container not running"; if inside pgrep -x mp-smoke >/dev/null; then stop_app; echo "app stopped"; else echo "app was not running"; fi ;;
+  restart-app) container_running || die "container not running (sh scripts/linux-env.sh run)"; shift
+           stop_app; echo "OK: Métro Pocket window shown in $(start_mvp "$@") s" ;;
+  smoke)   container_running || die "container not running (sh scripts/linux-env.sh run)"; build_app; stop_mvp
+           echo "OK: smoke app window shown in $(start_app) s" ;;
+  stop-app) container_running || die "container not running"
+           if inside pgrep -x metro-pocket >/dev/null || inside pgrep -x mp-smoke >/dev/null; then stop_mvp; stop_app; echo "app stopped"; else echo "app was not running"; fi ;;
   vnc)     container_running || die "container not running (sh scripts/linux-env.sh run)"; print_vnc
            tr -d '\n' < "$PASSFILE" | pbcopy && echo "The VNC password is now in the Mac clipboard: paste it into the Screen Sharing password field." ;;
   new-password)
@@ -145,7 +181,7 @@ case "${1:-run}" in
   status)
     docker info >/dev/null 2>&1 && echo "docker: running" || echo "docker: not running"
     container_running && echo "container: running" || echo "container: not running"
-    container_running && { app_window >/dev/null 2>&1 && echo "app window: shown" || echo "app window: none"; } || true
+    container_running && { mvp_window >/dev/null 2>&1 && echo "Métro Pocket window: shown" || echo "Métro Pocket window: none"; } || true
     lsof -nP -iTCP:"$MAC_PORT" -sTCP:LISTEN 2>/dev/null | awk 'NR>1{print "VNC listening on", $9}' | sort -u ;;
   versions)
     ensure_docker; ensure_image; ensure_container
@@ -158,5 +194,5 @@ case "${1:-run}" in
       echo "tzdata: $(dpkg-query -W -f "\${Version}" tzdata), TZ=$TZ, now $(date +%Z%z)"' ;;
   test)    sh "$ROOT/scripts/test-linux.sh" ;;
   down)    container_running && docker stop -t 10 "$NAME" >/dev/null && echo "container stopped (image kept)" || echo "container was not running" ;;
-  *) echo "usage: $0 run | test | vnc | new-password | restart-app | stop-app | status | versions | image | down"; exit 2 ;;
+  *) echo "usage: $0 run [app options] | test | vnc | new-password | restart-app [app options] | smoke | stop-app | status | versions | image | down"; exit 2 ;;
 esac

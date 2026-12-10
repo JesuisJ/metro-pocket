@@ -431,3 +431,57 @@ Changes: single VNC server (Mac Option mode) on 127.0.0.1:5902; former 5901 swit
 
 `sh scripts/test-linux.sh` → **45/45 PASS, exit 0** (new: 5901 closed, only 5902 published, no key/clipboard log; accents, clipboard both ways and Option sequences all through 5902).
 
+
+## 2026-12-10 — TASK 009-C: Linux native MVP (C11 + GTK 4), Issue #25
+
+Run on this Mac in the Docker container `metro-pocket-linux` (Ubuntu 24.04.5 x86_64, GTK 4.14.5, GLib 2.80.0, json-glib 1.8.0, gcc 13.3). Real GTK 4 app on Xvfb; clicks and keys are real X events (xdotool). Details: [LINUX_MVP.md](LINUX_MVP.md).
+
+| # | Check | Command | Result |
+|---|---|---|---|
+| 1 | Core build + tests | `ctest` in the container (3 runs: Paris, `TZ=America/New_York`, `TZ=Asia/Seoul`) | ✅ 100% passed; 55 g_test cases, all 10 shared fixtures, 29 checkpoints |
+| 2 | Strict JSON | in test-core | ✅ empty input, `"\uZZZZ"`, short `\u`, `\u0000`, lone/unpaired surrogates, control chars, bad numbers, trailing data, depth > 64 all rejected |
+| 3 | Sanitizers (core) | ASan + UBSan, `detect_leaks=1` | ✅ no error, no leak (LeakSanitizer ran) |
+| 4 | Valgrind (core) | `valgrind --leak-check=full --errors-for-leak-kinds=definite` | ✅ exit 0 |
+| 5 | Full MVP suite | `sh scripts/test-linux-app.sh` | ✅ **94/94 PASS, exit 0, three consecutive runs on the final code** (300 s, 297 s, 282 s) |
+| 6 | Environment regression | `sh scripts/test-linux.sh` | ✅ 46/46 PASS, exit 0 (45 from TASK 009-B + smoke build) |
+| 7 | CI script, locally | `tools/linux-env/ci-app-check.sh` in a one-off container, same flags as the workflow | ✅ exit 0, 27 s |
+| 8 | macOS regression | `cd apps/macos && swift test` | ✅ 78 tests passed |
+| 9 | iOS regression | `sh scripts/build-ios-sim.sh "iPhone 16e"` | ✅ build + launch exit 0 |
+| 10 | Android regression | `gradlew --offline :core:test --rerun` + `:app:assembleDebug` | ✅ 65 core tests re-run and passed, debug APK built (emulator UI suite not run: no Android file changed) |
+
+What the 94 MVP checks cover:
+- cold start 6.6–6.8 s, warm start 1.2–1.6 s, app window 0.7–1.0 s;
+- ELF x86-64 linked to GTK 4, shared data copied;
+- error exits: bad option/scenario → 2, missing data folder or fonts → 1, always `ERROR:`;
+- every Home / Route / Settings element present;
+- tab clicks, "See route", FR↔EN with immediate save;
+- fictional address typed → unsaved → Save → file 0600 → relaunch restores it, and the test log never contains it;
+- location switch shows the manual station field;
+- countdown −1 within 61 s, tabs not rebuilt on the minute tick;
+- Mochi shows exactly 2 frames in more than one cycle (capture timing verified);
+- the simulated train moves, and `--no-animation` freezes it;
+- DEMO tools: pause / resume / scenario / restart;
+- all 14 scenarios (6 Mochi states checked by name), stale / UNKNOWN / MISSED specifics;
+- 400 / 1000 / 1280 px layouts;
+- GUI app under ASan + UBSan: 8 clicks applied, Ctrl+Q exit, no error;
+- GUI app under Valgrind (cairo renderer): 3 clicks applied, exit 0;
+- 18 evidence screenshots;
+- app left running for review.
+
+Fixed while testing:
+- **App defects:**
+  - the top bar was rebuilt on every minute change, so a click or keyboard focus could be lost;
+  - the LCD column widened when an alert note was shown (GTK passes expand up from the label).
+- **Test defects:** fixed without loosening any condition.
+  - Mochi sampling aliasing: one screenshot took about 0.85 s, roughly the 0.9 s cycle.
+  - Scroll logic for the bottom tabs and for widgets above the visible area.
+  - Widget positions were logged on a timer instead of after a painted frame.
+  - Clicks were sent before the new screen was drawn (about 20 s under Valgrind).
+
+Not verified:
+- real Linux PC (window manager, Wayland, HiDPI, GPU);
+- mouse resizing;
+- Orca / at-spi;
+- GTK live region (not in GTK 4.14);
+- whole-GUI leak check (LSan off for the GUI app; leaks are checked on the core);
+- the GitHub Actions run for this commit (recorded after push).

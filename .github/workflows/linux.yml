@@ -8,12 +8,19 @@ on:
     paths:
       - "tools/linux-env/**"
       - "tools/linux-smoke/**"
+      - "apps/linux/**"
+      - "shared/**"
+      - "design/assets/fonts/**"
+      - "apps/macos/Tests/MetroPocketUITests/Golden/mochi-v2-cells.json"
       - "scripts/xwd2png.py"
       - ".github/workflows/linux.yml"
   pull_request:
     paths:
       - "tools/linux-env/**"
       - "tools/linux-smoke/**"
+      - "apps/linux/**"
+      - "shared/**"
+      - "design/assets/fonts/**"
       - ".github/workflows/linux.yml"
   workflow_dispatch:
 
@@ -55,6 +62,43 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: linux-smoke-screenshot
+          path: out/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # Métro Pocket Linux MVP (TASK 009-C): C11 + GTK 4 app in apps/linux.
+  mvp:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Build image (Ubuntu 24.04, pinned digest)
+        run: docker build -t metro-pocket-linux:24.04 tools/linux-env
+
+      - name: Build, core tests, sanitizers, Valgrind and GTK 4 app checks inside Linux
+        run: |
+          mkdir -p out && chmod 777 out
+          docker run --rm --cap-drop ALL --security-opt no-new-privileges --memory 3g \
+            -v "$PWD/apps/linux:/src/linux:ro" -v "$PWD/shared:/src/shared:ro" \
+            -v "$PWD/design/assets/fonts:/src/fonts:ro" \
+            -v "$PWD/apps/macos/Tests/MetroPocketUITests/Golden/mochi-v2-cells.json:/src/golden/mochi-v2-cells.json:ro" \
+            -v "$PWD/tools/linux-env/ci-app-check.sh:/ci-app-check.sh:ro" \
+            -v "$PWD/out:/out" \
+            metro-pocket-linux:24.04 sh /ci-app-check.sh /out
+
+      - name: Convert screenshot
+        if: always()
+        run: |
+          if [ -f out/mvp.xwd ]; then python3 scripts/xwd2png.py < out/mvp.xwd > out/mvp.png && rm out/mvp.xwd; fi
+
+      - name: Upload screenshot (reference only)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-mvp-screenshot
           path: out/
           if-no-files-found: ignore
           retention-days: 7

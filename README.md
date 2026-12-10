@@ -1,6 +1,6 @@
 # Métro Pocket
 
-> 🚧 **개발 초기 단계입니다.** macOS 앱은 **DEMO 데이터로 실행되며 사용자 검수를 거쳐 승인되었습니다**(2026-11-27). iOS 앱은 시뮬레이터에서 DEMO 데이터로 실행되며 사용자 검수를 거쳐 승인되었습니다(2026-12-05, 실제 iPhone 미검증). Android 앱은 에뮬레이터에서 DEMO 데이터로 실행되며 사용자 검수를 거쳐 승인되었습니다(2026-12-09, 실제 Android 기기 미검증). 실제 교통 API는 아직 연결하지 않았고, Linux·Windows 앱은 개발 예정입니다. Linux 개발 환경(Docker + Ubuntu 24.04 + GTK4, VNC로 화면 확인)은 조건부 승인되었습니다(2026-12-10, VNC 경유 ô 입력·복사/붙여넣기는 미해결).
+> 🚧 **개발 초기 단계입니다.** macOS 앱은 **DEMO 데이터로 실행되며 사용자 검수를 거쳐 승인되었습니다**(2026-11-27). iOS 앱은 시뮬레이터에서 DEMO 데이터로 실행되며 사용자 검수를 거쳐 승인되었습니다(2026-12-05, 실제 iPhone 미검증). Android 앱은 에뮬레이터에서 DEMO 데이터로 실행되며 사용자 검수를 거쳐 승인되었습니다(2026-12-09, 실제 Android 기기 미검증). 실제 교통 API는 아직 연결하지 않았습니다. Linux 앱(C11 + GTK 4)은 Docker의 Ubuntu 24.04에서 DEMO 데이터로 실행되며 자동 검증을 마치고 사용자 검수를 기다립니다(2026-12-10, 실제 Linux PC 미검증). Windows 앱은 개발 예정입니다. Linux 개발 환경(Docker + Ubuntu 24.04 + GTK4, VNC로 화면 확인)은 조건부 승인되었습니다(2026-12-10, VNC 경유 ô 입력·복사/붙여넣기는 미해결).
 
 ## 프로젝트 소개
 
@@ -67,7 +67,8 @@ metro-pocket/
 │   ├── macos/                # Swift Package: MetroPocketCore(로직), MetroPocketUI(SwiftUI 공통 화면), macOS 앱, 테스트
 │   ├── ios/                  # Xcode 프로젝트(iPhone 앱 + XCUITest). 위 Swift Package를 그대로 참조
 │   ├── android/              # Gradle 프로젝트: core(Kotlin 로직, JVM 테스트) + app(Jetpack Compose 앱, UI 테스트)
-│   └── linux/  windows/      (예정)
+│   ├── linux/                # C11 + GTK 4 + CMake: core(로직, GLib 테스트) + app(GTK 4 화면)
+│   └── windows/              (예정)
 ├── shared/                   # 5개 플랫폼 공통 명세 (작성됨, UI 코드는 공유하지 않음)
 │   ├── api-contracts/        # 데이터 계약 JSON Schema
 │   ├── test-fixtures/        # DEMO 시나리오 10종 + 기대 결과
@@ -91,7 +92,7 @@ metro-pocket/
 | macOS | 구현 (DEMO) | 빌드 검증 | 실행 검증, **사용자 검수 승인** (2026-11-27) | 미검증 |
 | iOS | 구현 (DEMO) | 시뮬레이터용 빌드 검증 | iOS 시뮬레이터 실행 + XCUITest 검증, 사용자 승인. 실제 iPhone 미검증 | 미검증 |
 | Android | 구현 (DEMO) | 디버그 APK 빌드 검증 | 에뮬레이터(API 36) 실행 + UI 테스트 검증, **사용자 검수 승인** (2026-12-09). 실제 Android 기기 미검증 | 미검증 |
-| Linux | 개발 중 (환경 조건부 승인 2026-12-10, MVP는 TASK 009-C) | 검증 앱 Docker(Ubuntu 24.04) 빌드 검증 | 검증 앱 가상 디스플레이 + VNC(5902) 실행 검증 (자동 45개) | 미검증 |
+| Linux | 구현 (DEMO), **사용자 검수 대기** | Docker(Ubuntu 24.04)에서 빌드 검증 | 가상 디스플레이 + VNC(5902) 실행 검증 (자동 94개, 3회 연속 통과). 실제 Linux PC 미검증 | 미검증 |
 | Windows | 미착수 | 미검증 | 미검증 | 미검증 |
 
 완료한 준비 작업:
@@ -108,6 +109,7 @@ metro-pocket/
 - iOS 네이티브 앱 (TASK 007): 시뮬레이터 실행, XCUITest 4개 통과, macOS와 같은 로직 사용
 - Android 명령줄 개발 환경 (TASK 008-B): JDK 17, Android SDK, 에뮬레이터 API 36, 검증용 Compose 앱 실행 확인 — [docs/ANDROID_ENV.md](docs/ANDROID_ENV.md)
 - Linux 개발 환경 (TASK 009-B): Docker + Ubuntu 24.04 + GTK 4.14 + VNC(5902), GitHub Actions. 조건부 승인(2026-12-10). 사용 방법: [docs/LINUX_ENV.md](docs/LINUX_ENV.md)
+- Linux 네이티브 앱 (TASK 009-C): C11 + GTK 4 + json-glib, 3개 화면, Mochi 6상태, DEMO 시나리오 14개, FR/EN, 설정 저장. 공통 fixture 전체 검증, ASan·UBSan·LeakSanitizer·Valgrind 통과, 자동 검증 94개 통과. **사용자 검수 대기** — [docs/LINUX_MVP.md](docs/LINUX_MVP.md)
 - Android 네이티브 앱 (TASK 008-C): Kotlin + Jetpack Compose, 핵심 로직 테스트 65개와 에뮬레이터 UI 테스트 8개 통과, 실제 실행 검증 39개 항목 통과, 화면 키보드(프랑스어 악센트) 입력 확인, 사용자 검수 승인 (TASK 008-C~E, 2026-12-09)
 - 교통 API 문서 조사 (실제 요청은 아직 안 함)
 
