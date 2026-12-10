@@ -1,6 +1,6 @@
 # Linux 개발 환경 (TASK 009-B)
 
-상태: **환경 구축·자동 검증 완료, 사용자 VNC 검수 대기 (2026-12-10).** Métro Pocket Linux MVP는 아직 구현하지 않았습니다(TASK 009-C, 승인 대기).
+상태: **환경 구축·자동 검증·GitHub Actions 완료, 사용자 VNC 검수 대기 (2026-12-10).** Métro Pocket Linux MVP는 아직 구현하지 않았습니다(TASK 009-C, 승인 대기).
 승인된 방식: A(Docker + Ubuntu 24.04 + 가상 디스플레이 + VNC) + C(GitHub Actions). VM과 macOS용 GTK4는 설치하지 않았습니다. 계획: [TASK009_LINUX_PLAN.md](TASK009_LINUX_PLAN.md)
 
 ## 1. 사용 방법
@@ -92,7 +92,7 @@ sh scripts/linux-env.sh status | versions | stop-app | down
 | 디스크: Docker 가상 디스크 `Docker.raw` | 6.4 GB → 8.9 GB (**+2.5 GB**) |
 | RAM: 컨테이너(Xvfb + x11vnc + 앱) | 약 38 MB |
 | RAM: Docker VM 안에서 실제 사용 | 781 MB (+ 파일 캐시 3.1 GB) |
-| RAM: Mac에서 본 Docker VM 프로세스 | 약 7.0 GB — 이미지 빌드 때 쌓인 캐시를 macOS가 바로 돌려받지 않음. Docker Desktop 메모리 한도가 8 GB로 설정되어 있음 → 결과는 아래 "Docker 재시작 후" 참고 |
+| RAM: Mac에서 본 Docker VM 프로세스 | 이미지 빌드 직후 약 7.0 GB(빌드 때 쌓인 파일 캐시를 macOS가 바로 돌려받지 않음, Docker Desktop 메모리 한도 8 GB 설정) → **`docker desktop restart` 후 VM 1.6 GB, Docker 전체 2.5 GB**(목표 2–4 GB 이내). 빌드 중에도 4 GB 안으로 묶으려면 사용자가 Docker Desktop 설정 → Resources → Memory를 4 GB로 낮추면 됨(권장, 선택) |
 
 ## 8. 검증 결과
 
@@ -109,6 +109,8 @@ sh scripts/linux-env.sh status | versions | stop-app | down
 | GUI (VNC 경유) | 틀린 비밀번호 거부, 비밀번호 로그인, VNC로 읽은 화면 색이 앱 색과 일치, VNC 클릭 → 1, VNC 키 입력 → `Gare de l'Est è` |
 | 종료·warm start | 앱의 종료 버튼 → 프로세스 종료·창 사라짐 → `restart-app`으로 1초 안에 다시 표시 |
 | 오류 처리 | 컨테이너가 꺼진 상태에서 `restart-app` → `ERROR:` 메시지와 종료 코드 1(기다리지 않음). 모든 대기에 시간 제한 |
+
+GitHub Actions: run 48560051957 (commit 32d3cf0) **success, 65초**. 로그에서 Ubuntu 24.04.5, GTK 4.14.5, ctest 4/4, ASan/UBSan, Valgrind, GUI 확인 통과를 직접 확인. 무료 GitHub 호스팅 러너, 권한 `contents: read`, 비밀정보 없음. 다른 플랫폼 워크플로는 없음(기존 워크플로 영향 없음)
 
 증거 화면: [evidence/linux/smoke-app-typed.png](evidence/linux/smoke-app-typed.png) (가상 텍스트만)
 

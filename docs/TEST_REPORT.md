@@ -396,8 +396,8 @@ Not the Métro Pocket Linux MVP: only a minimal GTK4 check app (`tools/linux-smo
 | Sanitizer negative control | deliberate bugs compiled in the container | ASan heap-buffer-overflow, UBSan signed overflow, LeakSanitizer leak, Valgrind invalid write + 8 bytes definitely lost (exit 9): all detected |
 | VNC path | `scripts/vnc-check.py` inside the suite | wrong password refused; password login; screen colours (228,226,214)/(184,201,154) match the app; VNC click → 1; VNC keys → `Gare de l'Est è` |
 | Cold / warm start | suite steps 1, 5, 6 | cold 3.2–4.0 s (image present), warm (app only) under 1 s |
-| Memory | `docker stats` | container ~38 MiB of its 3 GiB limit |
-| GitHub Actions | `.github/workflows/linux.yml` | see the CI row below |
+| Memory | `docker stats`, `ps` | container ~38 MiB (182 MiB right after a build) of its 3 GiB limit; Docker VM on the Mac ~7.0 GB after image builds (file cache), **1.6 GB VM / 2.5 GB all Docker processes after `docker desktop restart`** |
+| GitHub Actions | run 48560051957 (`linux`, push of 32d3cf0, ubuntu-24.04 hosted runner) | **success in 65 s**, result seen with `gh run view`: log shows Ubuntu 24.04.5 x86_64, GTK 4.14.5, ctest 4/4 ok, ASan+UBSan, Valgrind, "GUI checks passed"; screenshot artifact checked (3 clicks, `Opéra Châtelet `) |
 
 Found and fixed during the run: `$NAME…` parsed as a variable name by macOS `/bin/sh`; port 5900 taken by macOS Screen Sharing (Linux VNC moved to 5901); `pkill -x` never matched the 18-character process name (two app copies ran; binary renamed `mp-smoke`, single-window check added); GTK warnings (GL, D-Bus session, a11y bus); 24-bit xwd screenshots; json-glib accepts empty input (NULL root) and invalid `\u` escapes (now pinned by tests, to handle in TASK 009-C).
 
