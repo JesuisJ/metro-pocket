@@ -1,0 +1,60 @@
+# Linux (GTK4) environment check — TASK 009-B. Builds the same Docker image as the Mac setup and runs
+# build, unit checks, ASan/UBSan, Valgrind and a headless click/typing check. Free GitHub-hosted runner, no secrets.
+# A green run is NOT a GUI review (that is done by the reviewer over VNC).
+name: linux
+
+on:
+  push:
+    paths:
+      - "tools/linux-env/**"
+      - "tools/linux-smoke/**"
+      - "scripts/xwd2png.py"
+      - ".github/workflows/linux.yml"
+  pull_request:
+    paths:
+      - "tools/linux-env/**"
+      - "tools/linux-smoke/**"
+      - ".github/workflows/linux.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: linux-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gtk4-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Build image (Ubuntu 24.04, pinned digest)
+        run: docker build -t metro-pocket-linux:24.04 tools/linux-env
+
+      - name: Build, test and GUI check inside Linux
+        run: |
+          mkdir -p out && chmod 777 out
+          docker run --rm --cap-drop ALL --security-opt no-new-privileges --memory 3g \
+            -v "$PWD/tools/linux-smoke:/src/linux-smoke:ro" \
+            -v "$PWD/tools/linux-env/ci-check.sh:/ci-check.sh:ro" \
+            -v "$PWD/out:/out" \
+            metro-pocket-linux:24.04 sh /ci-check.sh /out
+
+      - name: Convert screenshot
+        if: always()
+        run: |
+          if [ -f out/smoke.xwd ]; then python3 scripts/xwd2png.py < out/smoke.xwd > out/smoke.png && rm out/smoke.xwd; fi
+
+      - name: Upload screenshot (reference only)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-smoke-screenshot
+          path: out/
+          if-no-files-found: ignore
+          retention-days: 7

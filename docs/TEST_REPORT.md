@@ -384,3 +384,22 @@ Test-script problems found on the way (the app was fine): ESC does not close the
 - Still not verified (unchanged): real Android phone, other screen sizes/AVDs, TalkBack with a real user, release signing, real data (PRIM on hold), Mac physical keyboard with the Korean input source.
 - Privacy cleanup: the approved backup file (`prefs-backup.xml`) is deleted (checked again 2026-12-09: file absent). The saved values were found only in the local Claude session transcript (4 places), not in the repository, its history or GitHub. Other local temp files that may show them are kept until the PO decides.
 
+## 2026-12-10 — TASK 009-B: Linux development environment (Docker + Ubuntu 24.04 + GTK4 + VNC)
+
+Not the Métro Pocket Linux MVP: only a minimal GTK4 check app (`tools/linux-smoke`). Details: `docs/LINUX_ENV.md`.
+
+| Check | Command | Result |
+|---|---|---|
+| Image build | `docker build -t metro-pocket-linux:24.04 tools/linux-env` | exit 0, 123 s, 304 MB downloaded; later rebuilds 0 MB (cache) |
+| Versions | `sh scripts/linux-env.sh versions` | Ubuntu 24.04.5 x86_64, gcc 13.3.0, CMake 3.28.3, GTK 4.14.5, GLib 2.80.0, json-glib 1.8.0, Valgrind 3.22.0, tzdata 2026f |
+| Full automated suite | `sh scripts/test-linux.sh` | **34/34 PASS, exit 0** (cold start, Linux/ELF checks, ctest, ASan+UBSan, Valgrind, xdotool GUI, VNC GUI, quit + warm start, VNC/container security, clear error when stopped) |
+| Sanitizer negative control | deliberate bugs compiled in the container | ASan heap-buffer-overflow, UBSan signed overflow, LeakSanitizer leak, Valgrind invalid write + 8 bytes definitely lost (exit 9): all detected |
+| VNC path | `scripts/vnc-check.py` inside the suite | wrong password refused; password login; screen colours (228,226,214)/(184,201,154) match the app; VNC click → 1; VNC keys → `Gare de l'Est è` |
+| Cold / warm start | suite steps 1, 5, 6 | cold 3.2–4.0 s (image present), warm (app only) under 1 s |
+| Memory | `docker stats` | container ~38 MiB of its 3 GiB limit |
+| GitHub Actions | `.github/workflows/linux.yml` | see the CI row below |
+
+Found and fixed during the run: `$NAME…` parsed as a variable name by macOS `/bin/sh`; port 5900 taken by macOS Screen Sharing (Linux VNC moved to 5901); `pkill -x` never matched the 18-character process name (two app copies ran; binary renamed `mp-smoke`, single-window check added); GTK warnings (GL, D-Bus session, a11y bus); 24-bit xwd screenshots; json-glib accepts empty input (NULL root) and invalid `\u` escapes (now pinned by tests, to handle in TASK 009-C).
+
+Not verified: the PO's own Screen Sharing session and Mac keyboard input (pending review), real Linux hardware/GPU/Wayland, a desktop with a window manager, accessibility (at-spi2 not in the image), arm64.
+

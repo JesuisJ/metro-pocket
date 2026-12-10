@@ -1,6 +1,6 @@
 # TASK 009-A — Linux 네이티브 개발 환경 조사와 계획 (2026-12-09)
 
-상태: **조사와 계획만 완료. 아무것도 설치하지 않았고 구현은 시작하지 않았습니다(TASK 009-B는 사용자 승인 후).**
+상태: **TASK 009-B(환경 구축) 완료, 사용자 VNC 검수 대기 (2026-12-10).** 결과는 [LINUX_ENV.md](LINUX_ENV.md). 변경점: JSON은 json-glib로 결정(사용자 승인), Linux VNC 포트는 5901(macOS 화면 공유가 5900 사용). Métro Pocket Linux MVP(TASK 009-C)는 시작하지 않았습니다.
 기술 스택(변경 없음): C · GTK 4 · CMake · Linux x86_64 · Concept D · `shared/` 자산 재사용. GitHub Issue #17.
 
 ## 1. 현재 환경 (이 Mac에서 직접 확인, 읽기 전용 명령만 사용)
