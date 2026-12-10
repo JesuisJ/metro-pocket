@@ -419,5 +419,7 @@ PO review: VNC connection, window, mouse, plain typing, animation, quit/relaunch
 
 `sh scripts/test-linux.sh` → **47/47 PASS, exit 0** (new: both VNC ports, Option sequences, dead key, keymap-stable check, clipboard Latin-1/UTF-8 both directions, copy/paste inside Linux, bridge log without text, password file 0600 and never printed). VNC password replaced (the old one had been printed in the conversation); no command prints it any more.
 
+GitHub Actions run 48578828621 (commit c9e5c07): **success** (~63 s), log checked: ctest 4/4, "GUI checks passed" with the new keymap and `-noreset`.
+
 Not verified: the PO's real Mac keyboard through Screen Sharing after the fix (ABC / French input sources, ports 5901 and 5902), which keys and clipboard encoding Screen Sharing really sends (to be read from `keylog` and the bridge log during re-review), Korean input source.
 
