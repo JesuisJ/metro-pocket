@@ -119,10 +119,11 @@ public static class Program
 
         TestLog.Write($"start pid={Environment.ProcessId} scenario={options.Scenario.Id} size={options.Width}x{options.Height}");
         WinRT.ComWrappersSupport.InitializeComWrappers();
-        Application.Start(_ =>
+        Application.Start(startParams =>
         {
             var context = new DispatcherQueueSynchronizationContext(DispatcherQueue.GetForCurrentThread());
             SynchronizationContext.SetSynchronizationContext(context);
+            // The App instance is kept alive by WinUI (Application.Current) once constructed.
             _ = new App(options);
         });
         TestLog.Write("exit=0");
