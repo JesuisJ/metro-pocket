@@ -46,6 +46,14 @@ public static class Native {
     [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
     [DllImport("user32.dll")] public static extern void mouse_event(uint f, uint dx, uint dy, uint d, UIntPtr e);
     [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
+    [DllImport("dwmapi.dll")] public static extern int DwmGetWindowAttribute(IntPtr h, int attr, out RECT r, int size);
+    /// Visible window frame (DWMWA_EXTENDED_FRAME_BOUNDS): GetWindowRect also covers the invisible resize border,
+    /// which would put a strip of desktop into the screen capture.
+    public static RECT VisibleRect(IntPtr h) {
+        RECT r;
+        if (DwmGetWindowAttribute(h, 9, out r, Marshal.SizeOf(typeof(RECT))) != 0) GetWindowRect(h, out r);
+        return r;
+    }
     [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr hdc, uint flags);
     [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll", SetLastError = true)] public static extern uint SendInput(uint n, INPUT[] inputs, int size);
@@ -168,17 +176,20 @@ function Shot($win, [string]$name) {
     [Native]::ShowWindow($h, 9) | Out-Null
     [Native]::SetForegroundWindow($h) | Out-Null
     Start-Sleep -Milliseconds 600
-    $r = New-Object Native+RECT
-    [Native]::GetWindowRect($h, [ref]$r) | Out-Null
+    $r = [Native]::VisibleRect($h)
+    $full = New-Object Native+RECT
+    [Native]::GetWindowRect($h, [ref]$full) | Out-Null
     foreach ($kind in @('screen', 'printwindow')) {
-        $bmp = if ($kind -eq 'screen') { [Native]::CaptureScreen($r) } else { [Native]::CapturePrintWindow($h, $r) }
+        # PrintWindow draws the whole window rectangle into the bitmap; the screen capture uses the visible frame only.
+        $bmp = if ($kind -eq 'screen') { [Native]::CaptureScreen($r) } else { [Native]::CapturePrintWindow($h, $full) }
         $file = Join-Path $OutDir "$name-$kind.png"
+        $size = "$($bmp.Width)x$($bmp.Height)"
         $bmp.Save($file, [System.Drawing.Imaging.ImageFormat]::Png)
         $distinct = 0
         $share = [Native]::ColourShare($bmp, 0xB8C79B, 6, [ref]$distinct)
         $bmp.Dispose()
         # Real render: the Concept D LCD green covers a large part of the window and the image is not a flat colour.
-        Check "screenshot_$name`_$kind" (($share -gt 0.30) -and ($distinct -gt 20)) ("lcd green {0:P0}, {1} colours, {2}x{3}, {4}" -f $share, $distinct, ($r.Right - $r.Left), ($r.Bottom - $r.Top), (Split-Path $file -Leaf))
+        Check "screenshot_$name`_$kind" (($share -gt 0.30) -and ($distinct -gt 20)) ("lcd green {0:P0}, {1} colours, {2}, {3}" -f $share, $distinct, $size, (Split-Path $file -Leaf))
     }
 }
 

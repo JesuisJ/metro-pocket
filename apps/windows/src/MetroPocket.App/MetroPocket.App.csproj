@@ -22,6 +22,10 @@
     <PublishReadyToRun>false</PublishReadyToRun>
     <!-- Our own Main: command-line options and clean error exits before any window is created. -->
     <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
+    <!-- Supply chain: exact versions and content hashes of every NuGet package (Windows App SDK and its dependencies)
+         are in packages.lock.json; CI (CI=true) refuses any restore that does not match it. -->
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <RestoreLockedMode Condition="'$(CI)' == 'true'">true</RestoreLockedMode>
   </PropertyGroup>
 
   <ItemGroup>

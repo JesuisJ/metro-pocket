@@ -9,8 +9,8 @@
     <AnalysisLevel>latest</AnalysisLevel>
     <Deterministic>true</Deterministic>
     <InvariantGlobalization>false</InvariantGlobalization>
-    <!-- NuGet: lock files + vulnerability audit (warnings are errors above). -->
-    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <!-- NuGet vulnerability audit (warnings are errors above). The lock file lives in the app project only:
+         Core and tests use no external package (their only entry would be the SDK's own ILLink, which moves with the SDK). -->
     <NuGetAudit>true</NuGetAudit>
     <NuGetAuditMode>all</NuGetAuditMode>
     <!-- Repository root, for the shared/ data (single source of truth, never copied by hand). -->
