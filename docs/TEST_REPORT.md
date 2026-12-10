@@ -489,3 +489,29 @@ Not verified:
 GitHub Actions run 48648125074 (commit 66cf3ce): **success**.
 - `mvp` job: success, 76 s. The log shows ctest 100% (3/3), the ASan/UBSan step, and "GUI checks passed".
 - `gtk4-smoke` job: success, 113 s.
+
+## 2026-12-10 — TASK 009-D: PO final review → Linux DEMO MVP approved, Issue #25
+
+Reviewer: PO, over VNC (vnc://localhost:5902) with the Mac keyboard. Result reported by the PO: **12/12 PASS, no further feedback.** Claude did not run these steps; this section records the PO's report.
+
+| # | Item | Result |
+|---|---|---|
+| 1 | VNC connection and Linux app running | PASS |
+| 2 | Home design and Mochi animation | PASS |
+| 3 | Countdown and train animation | PASS |
+| 4 | Home / Trajet / Réglages navigation | PASS |
+| 5 | FR / EN switch | PASS |
+| 6 | Fictional address typed and saved | PASS |
+| 7 | Address kept after quitting and relaunching the app | PASS |
+| 8 | "Address search / GPS not connected" notices | PASS |
+| 9 | DEMO scenario change and clock pause | PASS |
+| 10 | Bottom tabs in a narrow window | PASS |
+| 11 | Wide-window layout | PASS |
+| 12 | French accent input and copy/paste | PASS |
+
+Scope of these results:
+- **Item 12:** the TASK 009-B open issue (ô, Mac↔Linux copy/paste over VNC) is recorded as passed in this review. The PO did not report individual characters or clipboard directions, so this is not a claim that every accented character or both clipboard directions were checked.
+- **Item 7:** this covers relaunching the app. Settings live in `~/.config/metro-pocket/settings.ini` inside the `--rm` container with no volume. They are not kept after the container stops; this is by design.
+- **Still not verified:** real Linux PC, Wayland, real GPU, HiDPI, Orca, whole-GUI leak check.
+- **Still not implemented:** PRIM, GPS, real address search, Compact Mode, Linux packaging.
+
