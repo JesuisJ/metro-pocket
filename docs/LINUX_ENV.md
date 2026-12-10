@@ -1,20 +1,27 @@
 # Linux 개발 환경 (TASK 009-B)
 
-상태: **환경 구축·자동 검증·GitHub Actions 완료, 사용자 VNC 검수 대기 (2026-12-10).** Métro Pocket Linux MVP는 아직 구현하지 않았습니다(TASK 009-C, 승인 대기).
+상태: **사용자 1차 검수(2026-12-10): 접속·화면·마우스·일반 입력·애니메이션·종료/재실행 성공, 악센트 직접 입력·복사/붙여넣기 실패 → 원인 수정, 자동 검증 47/47, 사용자 재검수 대기.** Métro Pocket Linux MVP는 아직 구현하지 않았습니다(TASK 009-C, 승인 대기).
 승인된 방식: A(Docker + Ubuntu 24.04 + 가상 디스플레이 + VNC) + C(GitHub Actions). VM과 macOS용 GTK4는 설치하지 않았습니다. 계획: [TASK009_LINUX_PLAN.md](TASK009_LINUX_PLAN.md)
 
 ## 1. 사용 방법
 
 ```sh
 sh scripts/linux-env.sh run      # Docker 시작 → 이미지 → 컨테이너 → 빌드 → 앱 창 → VNC 접속 안내 (첫 실행 후 약 4초)
-sh scripts/test-linux.sh         # 자동 검증 34개, 종료 코드 0 = 전부 통과
-sh scripts/linux-env.sh vnc      # VNC 접속 방법 다시 보기 (비밀번호 포함)
+sh scripts/test-linux.sh         # 자동 검증 47개, 종료 코드 0 = 전부 통과
+sh scripts/linux-env.sh vnc      # 접속 방법 + VNC 비밀번호를 Mac 클립보드에 복사 (화면·로그에 출력하지 않음)
+sh scripts/linux-env.sh new-password  # VNC 비밀번호 교체 (출력하지 않음)
+MP_KEYLOG=1 sh scripts/linux-env.sh run   # 검수용: VNC 서버가 받은 키 이름을 컨테이너 안에 기록
+sh scripts/linux-env.sh keylog   # 받은 키 이름 보기 (검수 진단용)
 sh scripts/linux-env.sh restart-app   # 앱만 다시 실행 (warm start)
 sh scripts/linux-env.sh status | versions | stop-app | down
 ```
 
-화면 보기: macOS **화면 공유(Screen Sharing)** 앱 → `vnc://localhost:5901` → 비밀번호(`sh scripts/linux-env.sh vnc`가 표시).
-- 5900이 아닌 5901을 쓰는 이유: 이 Mac은 macOS 자체 화면 공유가 켜져 있어 5900을 이미 사용 중입니다(시스템 설정은 바꾸지 않음)
+화면 보기: macOS **화면 공유(Screen Sharing)** 앱 → 아래 주소 → 비밀번호 칸에 붙여넣기(`sh scripts/linux-env.sh vnc`가 클립보드에 복사).
+- `vnc://localhost:5901` — **표준 키보드**: 화면 공유 앱이 보낸 "문자"를 그대로 입력 (French 입력 소스의 é 키 등)
+- `vnc://localhost:5902` — **Mac Option 키보드**: Option을 Mac처럼 처리 (ABC 입력 소스에서 Option+e 다음 e = é, Option+c = ç, Option+i 다음 o = ô, Option+` 다음 a = à, Option+u 다음 u = ü)
+- 같은 화면·같은 비밀번호. 화면 공유 앱이 Mac 키를 어떤 VNC 키로 보내는지 공개 문서가 없어 두 방식을 모두 준비했고, 사용자 검수 결과로 하나를 고릅니다
+- 복사/붙여넣기: Linux 안에서는 **Ctrl+C / Ctrl+V**. Mac→Linux는 Mac에서 ⌘C 후 Linux에서 Ctrl+V. Linux→Mac은 Linux에서 Ctrl+C 후 Mac에서 ⌘V — 단, **접속 후 15초가 지난 뒤**부터 전달됨(x11vnc 0.9.16에 고정된 규칙)
+- 5900이 아닌 5901/5902를 쓰는 이유: 이 Mac은 macOS 자체 화면 공유가 켜져 있어 5900을 이미 사용 중입니다(시스템 설정은 바꾸지 않음)
 - 가상 화면에는 창 관리자가 없어 앱 창에 제목 표시줄이 없고 왼쪽 위에 붙어 있습니다. 앱 종료는 앱 안의 "Quitter / Quit" 버튼
 - 프랑스어 악센트를 Mac 키보드로 입력할 때는 macOS 입력 소스를 ABC(또는 French)로 바꾼 뒤 입력합니다(한글 입력 소스는 확인하지 않음)
 
@@ -36,8 +43,9 @@ sh scripts/linux-env.sh status | versions | stop-app | down
 
 - 컨테이너: privileged 아님, 모든 capability 제거(`--cap-drop ALL`), `no-new-privileges`, 일반 사용자 `ubuntu`(uid 1000), 메모리 3 GB·CPU 4·프로세스 512개 제한
 - 마운트: `tools/linux-smoke` 하나만 읽기 전용. Docker 소켓, SSH 키, Claude 설정, 홈 폴더는 연결하지 않음
-- VNC: Mac의 `127.0.0.1:5901`에만 공개. Wi-Fi 주소로는 접속 불가 확인. 비밀번호 인증만 허용(인증 없음 방식 없음), 틀린 비밀번호 거부 확인
-- VNC 비밀번호: 무작위 8자(VNC 프로토콜 최대 길이), `~/Library/Caches/metro-pocket/linux/vnc-password`(폴더 0700, 파일 0600, 저장소 밖)
+- VNC: Mac의 `127.0.0.1:5901`, `127.0.0.1:5902`에만 공개. Wi-Fi 주소로는 접속 불가 확인. 비밀번호 인증만 허용(인증 없음 방식 없음), 두 포트 모두 틀린 비밀번호 거부 확인
+- VNC 비밀번호: 무작위 8자(VNC 프로토콜 최대 길이), `~/Library/Caches/metro-pocket/linux/vnc-password`(폴더 0700, 파일 0600, 저장소 밖). **2026-12-10 교체**(이전 비밀번호가 대화에 출력되었기 때문). 이제 어떤 명령도 비밀번호를 출력하지 않고, 테스트가 run 출력·테스트 로그에 비밀번호가 없음을 확인
+- 키 기록(`MP_KEYLOG=1`, 검수 진단용)과 클립보드 브리지 로그는 컨테이너 안 `/tmp`에만 있고 컨테이너를 멈추면 사라짐. 브리지 로그에는 클립보드 내용 없이 바이트 수·인코딩 종류만 기록(테스트로 확인)
 - 앱은 입력 내용을 기록하지 않음. 자동 테스트일 때만(`MP_SMOKE_LOG`) 가상 텍스트를 컨테이너 안 테스트 로그에 기록
 - 기존 Docker 이미지 8개·볼륨 9개(다른 프로젝트)는 건드리지 않음
 
@@ -96,7 +104,7 @@ sh scripts/linux-env.sh status | versions | stop-app | down
 
 ## 8. 검증 결과
 
-`sh scripts/test-linux.sh` → **34/34 통과, 종료 코드 0** (2026-12-10). 로그: `~/Library/Caches/metro-pocket/linux/test-linux.log`
+`sh scripts/test-linux.sh` → **47/47 통과, 종료 코드 0** (2026-12-10, 입력 문제 수정 후). 로그: `~/Library/Caches/metro-pocket/linux/test-linux.log`
 
 | 구분 | 항목 |
 |---|---|
@@ -106,7 +114,9 @@ sh scripts/linux-env.sh status | versions | stop-app | down
 | ASan + UBSan | 빌드 성공, 단위 검사 오류 없음. **음성 대조:** 일부러 넣은 heap overflow, signed overflow, 메모리 누수를 ASan, UBSan, LeakSanitizer가 각각 잡음(컨테이너 안에서 LeakSanitizer도 동작) |
 | Valgrind | 단위 검사 오류·확정 누수 없음. 음성 대조: invalid write와 8 bytes 누수 검출, 종료 코드 9 |
 | GUI (xdotool, X 서버 경유) | 창 정확히 1개, 버튼 3회 클릭 → 3, `Opéra Châtelet çà` 입력, Backspace 2회, `ê` 추가, 애니메이션 프레임 변화, 오류 출력 없음 |
-| GUI (VNC 경유) | 틀린 비밀번호 거부, 비밀번호 로그인, VNC로 읽은 화면 색이 앱 색과 일치, VNC 클릭 → 1, VNC 키 입력 → `Gare de l'Est è` |
+| GUI (VNC 5901 표준) | 틀린 비밀번호 거부, 비밀번호 로그인, 화면 색 일치, 클릭 → 1, 악센트 키 + 죽은 키(´ 다음 e) → `Gare de l'Est éèêàçôùÉé`, 입력 중 키보드 맵 변경 0회 |
+| GUI (VNC 5902 Mac Option) | Option(Meta/Alt로 전송)+e e, +c, +i o, +` a, +u u, Shift 대문자·기호 → `Opera éçôàü Nord!` |
+| 클립보드 (VNC) | Mac→Linux: Latin-1로 보낸 `Gare du Nord é`, UTF-8로 보낸 `Opéra œ € 한` 붙여넣기. Linux→Mac: `Châtelet ç`(Latin-1 뷰어), `Gare œ`(UTF-8 뷰어). Linux 안 복사·붙여넣기 `OpéraOpéra`. 브리지 로그에 내용 없음 |
 | 종료·warm start | 앱의 종료 버튼 → 프로세스 종료·창 사라짐 → `restart-app`으로 1초 안에 다시 표시 |
 | 오류 처리 | 컨테이너가 꺼진 상태에서 `restart-app` → `ERROR:` 메시지와 종료 코드 1(기다리지 않음). 모든 대기에 시간 제한 |
 
@@ -128,9 +138,34 @@ GitHub Actions: run 48560051957 (commit 32d3cf0) **success, 65초**. 로그에�
 | json-glib 테스트 실패 | 빈 입력·잘못된 `\u`를 json-glib이 허용 (5절) | 실제 동작을 테스트로 고정, 009-C 처리 사항으로 기록 |
 | 다운로드 크기 계산이 실제 설치가 됨 (12-09) | `-y`와 `--assume-no`를 함께 사용 | 크기 계산은 `--simulate`만 사용 |
 
+## 9-1. 사용자 1차 검수의 입력 문제 (2026-12-10)
+
+사용자 결과: 접속·화면·마우스·일반 문자·애니메이션·종료/재실행 성공. **악센트 직접 입력 실패, 복사/붙여넣기 실패.**
+
+| 문제 | 원인 (실측) | 어느 쪽 문제인가 | 해결 |
+|---|---|---|---|
+| 악센트가 들어가지 않거나 처음 한 번 사라짐 | Xvfb 기본 키보드 맵(US)에 é 등이 없어 x11vnc가 입력 도중 키를 맵에 추가함 → GTK가 맵이 바뀌는 순간의 키를 버림. 같은 입력이 두 번째에는 성공 | x11vnc + Xvfb 설정 (GTK4 자체 문제 아님) | 모든 프랑스어 문자와 Mac Option 층을 미리 넣은 키보드 맵(`tools/linux-env/xkb/symbols/metropocket`)을 시작 시 적재 |
+| 키보드 맵이 시작 직후 사라짐 | Xvfb는 마지막 X 클라이언트가 끊기면 초기화되어 맵이 US로 돌아감 | Xvfb 기본 동작 | `Xvfb -noreset` |
+| Option+e 다음 e(ABC 입력 소스)가 é가 안 됨 | 화면 공유 앱은 Option을 Meta(또는 Alt) 키로 보내는 것으로 알려짐([참고](https://runz0rd.github.io/posts/macos-vnc)). x11vnc 표준 방식은 "e를 원한다"는 뜻으로 받아 Option을 일부러 떼고 e를 입력함 | VNC 표준 방식의 한계 | 5902 포트: Option(Meta/Alt) → Linux 3단계 키, 키 보정 끔(`-noxkb -nomodtweak`). 대신 Shift 없이 대문자·기호를 보내는 뷰어에는 맞지 않아 5901(표준)과 함께 제공 |
+| 복사/붙여넣기가 전혀 안 됨 | x11vnc 0.9.16은 옛 로그인 화면 대비로 **뷰어가 45초 연결된 뒤에야** 클립보드 창을 만듦. Linux→Mac은 **접속 15초 후**부터만 보냄(코드에 고정) | x11vnc 제한 | `X11VNC_AVOID_WINDOWS=never`로 45초 대기 제거. 15초 규칙은 바꿀 옵션이 없어 안내 |
+| é가 든 텍스트 붙여넣기가 통째로 사라짐 | x11vnc는 받은 바이트를 UTF-8 요청에도 그대로 줌. 뷰어가 Latin-1(VNC 표준)로 보내면 GTK가 잘못된 UTF-8로 보고 버림 | x11vnc | 클립보드 브리지(`tools/linux-env/clipbridge.c`): UTF-8이면 그대로, 아니면 Latin-1→UTF-8 변환 후 제공 |
+| Linux에서 복사한 é가 Mac에서 `Ã©`로 깨짐 | GTK 4.14가 STRING 형식을 잘못 제공(UTF-8을 두 번 인코딩: `Châtelet ç` → `ChÃ¢telet Ã§`), x11vnc는 STRING만 요청 | GTK4 (X11 STRING) | 브리지가 Linux 앱의 복사본을 넘겨받아 STRING을 올바르게 제공(뷰어가 UTF-8을 쓰면 UTF-8) |
+| œ, €, 한글 같은 Latin-1 밖 문자 | VNC 표준 클립보드는 Latin-1뿐, x11vnc는 확장(UTF-8) 미지원 | VNC 프로토콜 | 뷰어가 UTF-8로 보내면 통과(테스트 확인). Latin-1 뷰어면 Linux→Mac에서 `?`로 바뀜 — 화면 공유 앱이 어느 쪽인지는 재검수에서 확인 |
+| (테스트 도구) 새 창의 첫 클릭 무시 | 창 관리자 없는 X에서 움직이지 않은 포인터 아래 새 창이 뜨면 GTK가 "들어옴" 이벤트를 받지 못함 | GTK4 + 창 관리자 없음. 실제 마우스는 움직이므로 사용자 영향 없음 | 테스트 클라이언트가 클릭 전에 포인터를 움직임 |
+
+**해결할 수 없을 때의 대안 비교** (재검수에서 화면 공유 앱 제한으로 판명될 경우; 아래는 모두 사용자 승인 필요):
+
+| 대안 | 내용 | 장점 | 단점 |
+|---|---|---|---|
+| TigerVNC 서버(Xvnc) | x11vnc 대신 Ubuntu 패키지 (추가 다운로드 수 MB 예상, 미측정) | 확장 클립보드(UTF-8), 활발한 유지보수 | 화면 공유 앱 쪽 제한이면 효과 없음 |
+| Mac용 다른 VNC 뷰어 | TigerVNC Viewer 등 설치 | 키·클립보드 처리가 문서화됨 | Mac에 프로그램 설치 필요 |
+| XQuartz (이미 설치됨 2.8.5) | 컨테이너 앱을 Mac의 X 서버에 직접 표시 | Mac 키보드 배치·클립보드 연동이 X 수준에서 처리, 추가 다운로드 없음 | XQuartz 네트워크 연결 허용 설정 변경 필요, X11 TCP 보안 설정 필요 |
+
 ## 10. 미검증
 
-- 사용자가 화면 공유 앱으로 직접 접속, 클릭, Mac 키보드 입력(악센트 포함)
+- **수정 후** 사용자 Mac 키보드 입력(ABC·French 입력 소스, 두 포트)과 Mac↔Linux 복사/붙여넣기 — 재검수 대기
+- 화면 공유 앱이 보내는 실제 키 이름과 클립보드 인코딩(재검수 때 `keylog`와 브리지 로그로 확인)
+- 한글 입력 소스로 입력
 - 실제 Linux PC·실제 GPU·Wayland, 창 관리자가 있는 데스크톱(GNOME 등)
 - 접근성(at-spi2, 스크린 리더) — 이미지에 아직 없음
 - arm64 Linux

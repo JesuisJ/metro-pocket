@@ -1,0 +1,30 @@
+// Métro Pocket review keyboard for the virtual X display (TASK 009-B).
+// Why: x11vnc turns each VNC key event (a keysym) into a key press on this keymap. A stock US keymap has no
+// accented letters, so x11vnc adds them on the fly; the keymap then changes while typing and GTK drops those keys.
+// Here every French character already exists in ONE group (x11vnc does not switch groups), so nothing is added:
+//  - base: US Mac layout, whose 3rd level is the Mac Option layer (Option+e = dead acute, Option+c = ç, …)
+//  - spare keycodes (no physical key on a Mac) carry the French accented letters, lower + upper case.
+// Loaded by tools/linux-env/session.sh with setxkbmap + xkbcomp. No system file is changed.
+default partial alphanumeric_keys
+xkb_symbols "basic" {
+    include "us(mac)"
+    name[Group1] = "Metro Pocket (US Mac + French letters)";
+
+    key <I120> { [ eacute,       Eacute       ] };
+    key <AB11> { [ egrave,       Egrave       ] };
+    key <JPCM> { [ ecircumflex,  Ecircumflex  ] };
+    key <AE13> { [ ediaeresis,   Ediaeresis   ] };
+    key <I149> { [ agrave,       Agrave       ] };
+    key <I154> { [ acircumflex,  Acircumflex  ] };
+    key <I168> { [ ccedilla,     Ccedilla     ] };
+    key <I178> { [ icircumflex,  Icircumflex  ] };
+    key <I183> { [ idiaeresis,   Idiaeresis   ] };
+    key <I184> { [ ocircumflex,  Ocircumflex  ] };
+    key <FK19> { [ ugrave,       Ugrave       ] };
+    key <FK24> { [ ucircumflex,  Ucircumflex  ] };
+    key <I217> { [ udiaeresis,   Udiaeresis   ] };
+    key <I219> { [ ydiaeresis,   Ydiaeresis   ] };
+    key <I222> { [ oe,           OE           ] };
+    key <I230> { [ ae,           AE           ] };
+    key <I248> { [ EuroSign,     guillemotleft, guillemotright, degree ] };
+};

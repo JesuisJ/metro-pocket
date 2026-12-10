@@ -403,3 +403,21 @@ Found and fixed during the run: `$NAME…` parsed as a variable name by macOS `/
 
 Not verified: the PO's own Screen Sharing session and Mac keyboard input (pending review), real Linux hardware/GPU/Wayland, a desktop with a window manager, accessibility (at-spi2 not in the image), arm64.
 
+## 2026-12-10 — TASK 009-B: PO review round 1 → accent input and copy/paste fixed (Linux)
+
+PO review: VNC connection, window, mouse, plain typing, animation, quit/relaunch OK; **typing French accents and copy/paste failed.**
+
+| Root cause (measured) | Layer | Fix |
+|---|---|---|
+| Stock Xvfb keymap has no accented keysyms; x11vnc adds them while typing and GTK drops keys during the keymap change (same input failed once, then worked) | x11vnc + Xvfb | single-group keymap `tools/linux-env/xkb/symbols/metropocket` (US Mac + all French letters) loaded at start; test asserts 0 keysyms added while typing |
+| Xvfb reset the keymap to US when its last X client disconnected (right after loading) | Xvfb | `-noreset` |
+| Option arrives as Meta/Alt; x11vnc's standard keysym mode releases it to produce exactly "e" | VNC standard behaviour | second port 5902: Option → ISO_Level3_Shift, no modifier tweaking; port 5901 keeps the standard mode |
+| x11vnc 0.9.16 creates its clipboard window only after a viewer has been connected 45 s; Linux→viewer only after 15 s (hard-coded) | x11vnc | `X11VNC_AVOID_WINDOWS=never`; 15 s rule documented |
+| x11vnc serves the viewer's raw bytes for UTF-8 requests (Latin-1 "é" → GTK drops the paste) | x11vnc | `clipbridge` converts Latin-1 or keeps UTF-8 |
+| GTK 4.14 serves STRING double-encoded (`Châtelet ç` → `ChÃ¢telet Ã§`), x11vnc only asks for STRING | GTK4 X11 | `clipbridge` takes over copies and serves STRING correctly |
+| Test client: GTK ignores the first click on a new window under a pointer that never moved | GTK4 without WM (real mice move) | test client moves before clicking |
+
+`sh scripts/test-linux.sh` → **47/47 PASS, exit 0** (new: both VNC ports, Option sequences, dead key, keymap-stable check, clipboard Latin-1/UTF-8 both directions, copy/paste inside Linux, bridge log without text, password file 0600 and never printed). VNC password replaced (the old one had been printed in the conversation); no command prints it any more.
+
+Not verified: the PO's real Mac keyboard through Screen Sharing after the fix (ABC / French input sources, ports 5901 and 5902), which keys and clipboard encoding Screen Sharing really sends (to be read from `keylog` and the bridge log during re-review), Korean input source.
+

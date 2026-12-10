@@ -39,8 +39,10 @@ end
 
 step "GUI on a virtual display"
 mkdir -p /tmp/metro-pocket
-Xvfb :1 -screen 0 1280x800x24 -nolisten tcp >/tmp/metro-pocket/xvfb.log 2>&1 &
+Xvfb :1 -screen 0 1280x800x24 -nolisten tcp -noreset >/tmp/metro-pocket/xvfb.log 2>&1 &
 i=0; until xdotool getdisplaygeometry >/dev/null 2>&1; do i=$((i + 1)); [ $i -gt 40 ] && { echo "ERROR: Xvfb did not start"; exit 1; }; sleep 0.5; done
+# Same keyboard map as the review session (US Mac + all French letters preloaded).
+setxkbmap -I/usr/local/share/metro-pocket/xkb -layout metropocket -print | xkbcomp -w 0 -I/usr/local/share/metro-pocket/xkb - :1
 L=/tmp/metro-pocket/smoke-test.log
 MP_SMOKE_LOG=$L dbus-run-session -- $B/mp-smoke >/tmp/metro-pocket/app.log 2>&1 &
 val() { grep "^$1=" $L 2>/dev/null | tail -1 | cut -d= -f2-; }

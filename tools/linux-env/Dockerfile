@@ -20,7 +20,10 @@ RUN apt-get update \
 ENV LANG=C.UTF-8 TZ=Europe/Paris GSK_RENDERER=cairo GDK_DEBUG=gl-disable GTK_A11Y=none DISPLAY=:1
 
 COPY session.sh /usr/local/bin/metro-pocket-session
-RUN chmod 0755 /usr/local/bin/metro-pocket-session
+COPY xkb /usr/local/share/metro-pocket/xkb
+COPY clipbridge.c /usr/local/src/clipbridge.c
+RUN chmod 0755 /usr/local/bin/metro-pocket-session \
+ && cc -std=c11 -D_GNU_SOURCE -Wall -Wextra -Werror -O2 /usr/local/src/clipbridge.c -o /usr/local/bin/metro-pocket-clipbridge -lX11
 
 # Ubuntu 24.04 ships an unprivileged user "ubuntu" (uid 1000). Everything runs as that user; builds go to /work.
 RUN install -d -o ubuntu -g ubuntu -m 0755 /work

@@ -14,6 +14,7 @@ LOG="$HOME/Library/Caches/metro-pocket/linux/test-linux.log"
 TLOG=/tmp/metro-pocket/smoke-test.log
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT INT TERM
 FAIL=0
+export MP_KEYLOG=1   # x11vnc logs received key names, so the keymap check below is meaningful
 mkdir -p "$EVID" "$(dirname "$LOG")"; : > "$LOG"
 ok() { echo "PASS  $1" | tee -a "$LOG"; }
 ko() { echo "FAIL  $1" | tee -a "$LOG"; FAIL=1; }
@@ -80,17 +81,48 @@ check "animation: two screenshots 0.4 s apart differ" "! cmp -s '$TMP/a.png' '$T
 cp "$TMP/b.png" "$EVID/smoke-app-typed.png"
 check "app still running, no crash output" "inside pgrep -x mp-smoke >/dev/null && ! inside grep -qiE 'critical|segfault|error' /tmp/metro-pocket/app.log"
 
-echo "== 4b. Same checks through VNC (the Screen Sharing path: Mac 127.0.0.1:5901 → x11vnc → X → GTK)"
-sh "$ENV" stop-app >/dev/null
-docker exec -d -e MP_SMOKE_LOG=$TLOG "$NAME" sh -c 'dbus-run-session -- /work/build/mp-smoke >/tmp/metro-pocket/app.log 2>&1'
-check "app restarted for the VNC check" "wait_log ready 1 30"
-python3 "$ROOT/scripts/vnc-check.py" auth-wrong 5901 > "$TMP/vnc0.txt" 2>&1
-check "VNC: wrong password refused" "[ $? -eq 0 ]"
-python3 "$ROOT/scripts/vnc-check.py" drive 5901 "$HOME/Library/Caches/metro-pocket/linux/vnc-password" "$(center button | tr ' ' ,)" "$(center field | tr ' ' ,)" > "$TMP/vnc.txt" 2>&1
-V=$?; cat "$TMP/vnc.txt" | tee -a "$LOG" | sed 's/^/  /'
-check "VNC: logged in with the password, screen colours match the app (exit $V)" "[ $V -eq 0 ]"
-check "VNC pointer click → clicks=1" "wait_log clicks 1 5"
-check "VNC key events → field = Gare de l'Est è" "wait_log entry \"Gare de l'Est è\" 5"
+echo "== 4b. Through VNC (the Screen Sharing path: Mac 127.0.0.1 → x11vnc → X → GTK), both keyboard ports"
+PW="$HOME/Library/Caches/metro-pocket/linux/vnc-password"
+vnc() { python3 "$ROOT/scripts/vnc-check.py" run "$@" > "$TMP/vnc.txt" 2>&1; V=$?; sed 's/^/  /' "$TMP/vnc.txt" | tee -a "$LOG"; return $V; }
+fresh_app() { # restart the app in test-log mode and get the widget positions
+  sh "$ENV" stop-app >/dev/null
+  # Only the temporary test log inside the container (approved; exact path, no variables), so an old "ready=1"
+  # is never read before the new app writes its own.
+  docker exec metro-pocket-linux rm -f /tmp/metro-pocket/smoke-test.log
+  docker exec -d -e MP_SMOKE_LOG=$TLOG "$NAME" sh -c 'dbus-run-session -- /work/build/mp-smoke >/tmp/metro-pocket/app.log 2>&1'
+  wait_log ready 1 30 && B=$(center button | tr ' ' ,) && F=$(center field | tr ' ' ,)
+}
+for p in 5901 5902; do
+  python3 "$ROOT/scripts/vnc-check.py" auth-wrong $p > "$TMP/vnc0.txt" 2>&1
+  check "VNC $p: wrong password refused" "[ $? -eq 0 ]"
+done
+check "app restarted for the VNC checks" "fresh_app"
+vnc 5901 "$PW" colors click:$B click:$F "type:Gare de l'Est " key:0xe9 key:0xe8 key:0xea key:0xe0 key:0xe7 key:0xf4 key:0xf9 \
+  +Shift_L key:0xc9 -Shift_L key:dead_acute key:e
+check "VNC 5901 (standard): password login, screen colours match the app" "[ $V -eq 0 ]"
+check "VNC 5901: pointer click → clicks=1" "wait_log clicks 1 5"
+check "VNC 5901: accented keys + dead key → 'Gare de l'Est éèêàçôùÉé'" "wait_log entry \"Gare de l'Est éèêàçôùÉé\" 5"
+check "keyboard map: no key added while typing (all French letters preloaded)" "! inside grep -q 'added missing keysym' /tmp/metro-pocket/x11vnc-5900.log"
+fresh_app
+vnc 5902 "$PW" click:$F "type:Opera " +Meta_L key:e -Meta_L key:e +Meta_L key:c -Meta_L +Meta_L key:i -Meta_L key:o \
+  +Meta_L key:grave -Meta_L key:a +Alt_L key:u -Alt_L key:u "type: Nord!"
+check "VNC 5902 (Mac Option): Option+e e, Option+c, Option+i o, Option+\` a, Option+u u → 'Opera éçôàü Nord!'" "wait_log entry 'Opera éçôàü Nord!' 5"
+
+echo "== 4c. Clipboard through VNC (Mac ↔ Linux), Latin-1 and UTF-8 viewers"
+fresh_app
+vnc 5901 "$PW" click:$F "cut:Gare du Nord é" sleep:2 +Control_L key:v -Control_L
+check "Mac → Linux, viewer sends Latin-1: Ctrl+V pastes 'Gare du Nord é'" "wait_log entry 'Gare du Nord é' 5"
+vnc 5901 "$PW" click:$F +Control_L key:a -Control_L "type:Ch" key:0xe2 "type:telet " key:0xe7 +Control_L key:a key:c -Control_L "expectcut:Châtelet ç"
+check "Linux → Mac (viewer is Latin-1): Ctrl+A, Ctrl+C sends 'Châtelet ç' to the viewer" "[ $V -eq 0 ]"
+fresh_app
+vnc 5901 "$PW" click:$F "cut8:Opéra œ € 한" sleep:2 +Control_L key:v -Control_L
+check "Mac → Linux, viewer sends UTF-8: Ctrl+V pastes 'Opéra œ € 한'" "wait_log entry 'Opéra œ € 한' 5"
+vnc 5901 "$PW" click:$F +Control_L key:a -Control_L "type:Gare " key:0x13bd +Control_L key:a key:c -Control_L "expectcut:Gare œ"
+check "Linux → Mac (viewer is UTF-8): 'Gare œ' sent as UTF-8" "[ $V -eq 0 ]"
+fresh_app
+vnc 5902 "$PW" click:$F "type:Op" +Meta_L key:e -Meta_L key:e "type:ra" +Control_L key:a key:c -Control_L sleep:1.5 key:0xff57 +Control_L key:v -Control_L
+check "inside Linux: Option-typed 'Opéra', Ctrl+C, End, Ctrl+V → 'OpéraOpéra'" "wait_log entry 'OpéraOpéra' 5"
+check "clipboard bridge log has no clipboard text (privacy)" "! inside grep -qE 'Gare|Opéra|Châtelet' /tmp/metro-pocket/clipbridge.log"
 
 echo "== 5. Exit, warm start, VNC security"
 Q=$(center quit); inside xdotool mousemove $Q click 1
@@ -99,19 +131,23 @@ check "app exited (window gone)" "! inside xdotool search --name 'Métro Pocket 
 sh "$ENV" restart-app > "$TMP/warm.txt" 2>&1
 check "warm start: window shown again" "[ $? -eq 0 ]"
 grep OK "$TMP/warm.txt" | tee -a "$LOG"
-check "VNC published on 127.0.0.1 only" "[ \"\$(docker port $NAME 5900/tcp)\" = '127.0.0.1:5901' ]"
-python3 - > "$TMP/rfb.txt" 2>&1 <<'PY'
-import socket
-s = socket.create_connection(("127.0.0.1", 5901), timeout=5)
+check "VNC published on 127.0.0.1 only (5901, 5902)" "[ \"\$(docker port $NAME 5900/tcp) \$(docker port $NAME 5901/tcp)\" = '127.0.0.1:5901 127.0.0.1:5902' ]"
+LAN=$(ipconfig getifaddr en0 2>/dev/null || true)
+for p in 5901 5902; do
+  python3 - $p > "$TMP/rfb.txt" 2>&1 <<'PY'
+import socket, sys
+s = socket.create_connection(("127.0.0.1", int(sys.argv[1])), timeout=5)
 ver = s.recv(12); s.sendall(b"RFB 003.008\n")
 n = s.recv(1)[0]; types = list(s.recv(n))
 print(ver.decode().strip(), types)
 s.close()
 PY
-cat "$TMP/rfb.txt" >> "$LOG"
-check "VNC requires a password (security type 2 only, no 'None')" "grep -q 'RFB 003.008 \\[2\\]' '$TMP/rfb.txt'"
-LAN=$(ipconfig getifaddr en0 2>/dev/null || true)
-check "VNC not reachable from the network address ${LAN:-n/a}" "[ -z '$LAN' ] || ! nc -z -G 2 '$LAN' 5901"
+  cat "$TMP/rfb.txt" >> "$LOG"
+  check "VNC $p requires a password (security type 2 only, no 'None')" "grep -q 'RFB 003.008 \\[2\\]' '$TMP/rfb.txt'"
+  check "VNC $p not reachable from the network address ${LAN:-n/a}" "[ -z '$LAN' ] || ! nc -z -G 2 '$LAN' $p"
+done
+check "VNC password file is private (0600) and not in the repository" "[ \"\$(stat -f %Lp '$PW')\" = 600 ] && ! git -C '$ROOT' ls-files --error-unmatch '$PW' >/dev/null 2>&1"
+check "password never printed by run/vnc output" "! grep -qF \"\$(cat '$PW')\" '$TMP/run.txt' '$LOG'"
 check "container: not privileged, all capabilities dropped, no-new-privileges, 3 GB limit" \
   "[ \"\$(docker inspect -f '{{.HostConfig.Privileged}} {{.HostConfig.CapDrop}} {{.HostConfig.SecurityOpt}} {{.HostConfig.Memory}}' $NAME)\" = 'false [ALL] [no-new-privileges] 3221225472' ]"
 check "only tools/linux-smoke mounted, read-only" \
