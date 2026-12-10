@@ -484,4 +484,8 @@ Not verified:
 - Orca / at-spi;
 - GTK live region (not in GTK 4.14);
 - whole-GUI leak check (LSan off for the GUI app; leaks are checked on the core);
-- the GitHub Actions run for this commit (recorded after push).
+- MVP-specific behaviour on GitHub Actions: CI covers a subset of the local checks.
+
+GitHub Actions run 48648125074 (commit 66cf3ce): **success**.
+- `mvp` job: success, 76 s. The log shows ctest 100% (3/3), the ASan/UBSan step, and "GUI checks passed".
+- `gtk4-smoke` job: success, 113 s.

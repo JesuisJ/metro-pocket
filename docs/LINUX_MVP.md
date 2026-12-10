@@ -91,6 +91,7 @@ apps/linux/
 | Cold / warm start | `run` 전체 6.6–6.8 s (컨테이너 시작 + 빌드 포함) / 1.2–1.6 s, 앱 창 표시만 0.7–1.0 s |
 | 환경 회귀 `sh scripts/test-linux.sh` | 46/46 PASS (009-B 45개 + 검증 앱 빌드 1개) |
 | CI 스크립트 (로컬 컨테이너) | `tools/linux-env/ci-app-check.sh` exit 0, 27 s |
+| GitHub Actions | run 48648125074 (commit 66cf3ce) **success**: `mvp` 76 s(ctest 3/3, ASan/UBSan, GUI 확인), `gtk4-smoke` 113 s |
 | 다른 플랫폼 회귀 | macOS `swift test` 78개 통과, iOS 시뮬레이터 빌드·실행 exit 0, Android core 65개(다시 실행) 통과 + 디버그 APK 빌드 |
 
 스크린샷: `docs/evidence/linux/mvp-{narrow,regular,wide}-{home,route,settings}-{fr,en}.png`와 시나리오 RUN·MISSED·UNKNOWN·after-midnight. 모든 스크린샷은 설정을 초기화한 상태(주소 없음)에서 찍었습니다.
@@ -124,7 +125,6 @@ apps/linux/
   - GUI 앱 전체의 누수 검사: GTK·fontconfig·Mesa가 종료 시까지 캐시를 유지해 LeakSanitizer를 끄고 실행. 누수 검사는 코어(앱 로직 전체)에서 ASan+LSan·Valgrind로 수행
   - 실제 메모리 할당 실패: GLib 정책상 `g_malloc` 실패는 즉시 중단(abort). 테스트는 메모리 제한(RLIMIT_AS) 하에서 깨끗하게 "failed to allocate"로 중단되는지만 확인
   - VNC 경유 ô 입력·복사/붙여넣기 (009-B 조건부 승인 항목, 이번 범위 밖)
-  - GitHub Actions 결과는 push 후 TEST_REPORT에 기록
 
 ## 7. 작업 시간과 자원
 
