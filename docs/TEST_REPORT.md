@@ -515,3 +515,36 @@ Scope of these results:
 - **Still not verified:** real Linux PC, Wayland, real GPU, HiDPI, Orca, whole-GUI leak check.
 - **Still not implemented:** PRIM, GPS, real address search, Compact Mode, Linux packaging.
 
+
+## 2026-12-10 — TASK 010-B: Windows 개발 환경 검증 + C# 공통 로직 (Issue #18)
+
+상세: [WINDOWS_ENV.md](WINDOWS_ENV.md). 모든 Windows 결과는 GitHub Actions 표준 무료 runner에서 실제로 실행한 것이다. 최종 run은 [48666599149](https://github.com/JesuisJ/metro-pocket/actions/runs/48666599149)(commit 5afc231, success).
+
+| 검사 | 환경 | 결과 |
+|---|---|---|
+| 공통 로직 77개 | Windows Server 2025, .NET 10.0.16, PC 시간대 UTC | 77/77 PASS, sweep 해시 `fa844de6…aa43` 일치 |
+| 공통 로직 77개 | Ubuntu 24.04, PC 시간대 UTC / Asia/Seoul / America/New_York | 각 77/77 PASS, sweep 일치 |
+| 공통 로직 77개 (보조) | macOS, 기존 .NET 6 SDK로 scratchpad 컴파일 (새 설치 없음), 4개 시간대 | 각 77/77 PASS, sweep 일치 |
+| sweep 독립 비교 | Python `zoneinfo` | 1,359줄 중 불일치 0 |
+| WinUI 3 빌드 | `dotnet publish` Release win-x64 self-contained | 성공 (32초, 467개 파일 171.2 MB, ZIP 65.5 MB) |
+| 프로세스 실행 | ZIP을 새 폴더에 풀어 실행 | 3회 실행 모두 종료 코드 0. 오류 옵션은 2, 데이터 없음은 1 |
+| 실제 GUI | UI Automation (PID 기준 창 탐색) | 창 생성 2.7–4.7초, 재실행 0.5초 |
+| GUI 자동화 | 실제 마우스 클릭, SendInput 키보드, WindowPattern 닫기 | **43/43 PASS** |
+| 스크린샷 | CopyFromScreen 4장 + PrintWindow 4장 | 픽셀 검사 PASS, Claude가 8장을 직접 열어 확인 |
+| Artifact | windows-ui-probe, MetroPocket-win-x64, windows-locks-and-sweep | 업로드 확인 (API로 크기·만료일 조회) |
+
+기존 플랫폼 회귀 (Mac 로컬, 2026-12-10~11). 이번 변경은 `apps/windows/`와 `.github/workflows/windows.yml`만 추가했고 다른 파일은 바꾸지 않았다(`git diff --name-only main...HEAD`로 확인).
+
+| 플랫폼 | 명령 | 결과 |
+|---|---|---|
+| macOS | `swift test` (apps/macos) | 78 tests / 11 suites passed, exit 0 |
+| iOS | `sh scripts/build-ios-sim.sh "iPhone 16e"` | 시뮬레이터 빌드·설치·실행(LAUNCHED), exit 0. XCUITest는 이번에 실행하지 않음 |
+| Android | `gradlew --offline :core:test --rerun` + `sh scripts/android-app.sh build` | core 65 tests, 실패 0 / 디버그 APK 빌드 성공. 처음 실행 때는 Android SDK 환경 변수 없이 gradle을 직접 호출해 실패(SDK location not found)했다. 이는 회귀가 아닌 실행 방법 오류이며, 프로젝트 스크립트로 재실행해 통과 |
+| Linux | `sh scripts/test-linux.sh` / `sh scripts/test-linux-app.sh` | 환경 검사 46 PASS(ctest 100%) exit 0 / 앱 검사 94 passed, 0 failed |
+
+실패와 수정:
+1. run 48664560745: C# CS0029(람다 `_` 매개변수). XAML WMC0001은 연쇄 오류였다.
+2. run 48665080410: UI 스크립트에서 PowerShell 형식 문자열 오류. 스크립트 오류도 FAIL로 기록하도록 수정했다.
+3. run 48665804421: 성공. 다만 스크린샷을 직접 보니 화면 캡처에 창 바깥 테두리가 섞여 있어 DWM 영역으로 수정했다(48666599149).
+
+미검증: 실제 Windows PC, HiDPI, IME·키보드 배열, Narrator, Windows 10, ARM64, 사용자 직접 검수, NuGet 잠금 불일치 거부 동작, Windows에서 UTC가 아닌 PC 시간대.

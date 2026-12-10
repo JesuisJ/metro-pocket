@@ -1,5 +1,7 @@
 # TASK 010-A — Windows 개발 환경 조사와 MVP 계획
 
+> **2026-12-10 갱신:** TASK 010-B 완료. 방식 A로 환경 검증과 공통 로직 구현을 마쳤다. 실제 결과와 확정 버전(Windows App SDK 2.7.2 `WinUI` 구성 요소, .NET 10, unpackaged self-contained ZIP)은 [WINDOWS_ENV.md](WINDOWS_ENV.md) 참고.
+
 작성: 2026-12-10. Issue #18. **이번 TASK는 조사와 계획만 수행했습니다.**
 - 구현, 설치, 다운로드, 관리자 권한 사용, 유료 가입, 설정 변경은 하지 않았습니다.
 - TASK 010-B는 사용자 승인 후 시작합니다.

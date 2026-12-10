@@ -39,7 +39,8 @@
 - [x] TASK 008-C~E: Android DEMO MVP 구현, 사용자 최종 승인 (#16 Done, 2026-12-09). 실제 기기·TalkBack·PRIM·GPS·주소 검색 미검증/미구현
 - [x] TASK 009-B: Linux 개발 환경 (Docker + Ubuntu 24.04 + VNC 5902, GitHub Actions) — 조건부 승인 2026-12-10 (#17 Done, VNC의 ô·복사/붙여넣기는 미해결로 기록)
 - [x] TASK 009-C/D: Linux 네이티브 MVP (C11 + GTK4) — 자동 검증 94개, 사용자 검수 12/12, 최종 승인 (#25 Done, 2026-12-10). 실제 Linux PC·Wayland·GPU·HiDPI·Orca 미검증, PRIM·GPS·주소 검색·Compact Mode·패키징 미구현. [LINUX_MVP.md](LINUX_MVP.md)
-- [x] TASK 010-A: Windows 개발 환경 조사와 MVP 계획 (#18, [TASK010_WINDOWS_PLAN.md](TASK010_WINDOWS_PLAN.md)) — 010-B는 사용자 승인 후
+- [x] TASK 010-A: Windows 개발 환경 조사와 MVP 계획 (#18, [TASK010_WINDOWS_PLAN.md](TASK010_WINDOWS_PLAN.md))
+- [x] TASK 010-B: Windows CI 환경 검증(최소 WinUI 3 창, GUI 자동화 43/43, 스크린샷) + C# 공통 로직 77개 테스트 (#18, [WINDOWS_ENV.md](WINDOWS_ENV.md)) — Windows MVP UI는 사용자 승인 후
 - [x] iOS 구현 및 시뮬레이터 빌드/실행 (TASK 007)
 - [ ] Git commit, 승인된 공개 push
 
@@ -66,7 +67,7 @@
 | iOS | 구현 (DEMO) | 시뮬레이터 빌드 검증 | 시뮬레이터 실행 검증, 사용자 승인 (실기기 미검증) | 미검증 |
 | Android | 구현 (DEMO) | 디버그 APK 빌드 검증 | 에뮬레이터 실행 + UI 테스트 검증, 사용자 승인 (2026-12-09, 실기기 미검증) | 미검증 |
 | Linux | 구현 (DEMO) | Docker(Ubuntu 24.04) 빌드 검증 | Xvfb + VNC 실행 검증 (자동 94개), 사용자 승인 (2026-12-10, 실제 Linux PC 미검증) | 미검증 |
-| Windows | 미착수 (TASK 010-A 조사·계획 완료) | 미검증 | 미검증 | 미검증 |
+| Windows | 공통 로직 구현(C#), 환경 검증용 최소 WinUI 3 창 (MVP UI 개발 예정) | GitHub Actions(windows-2025)에서 x64 빌드·ZIP 검증 | CI runner에서 실제 창 실행 + GUI 자동화 43개 검증 (실제 Windows PC·사용자 검수 미검증) | 미검증 |
 
 ## 향후
 앱 데이터 계약 안정화 → 마이크로컨트롤러/OLED 또는 LCD → 통신 프로토콜 → 배터리/버튼 → 3D 프린팅 케이스. 이번에는 하드웨어 구매/구현 없음.
@@ -111,3 +112,8 @@
 ## 2026-12-10 — TASK 010-A: Windows 개발 환경 조사 (Issue #18)
 - 현재 Mac(Intel i5-1038NG7, 16 GB, macOS 26.2, 남은 디스크 69 GB) 재확인, 개발 방식 A~E 비교, 추천안과 010-B 이후 계획: [TASK010_WINDOWS_PLAN.md](TASK010_WINDOWS_PLAN.md)
 - 설치·다운로드·구현 없음. 다음: 사용자 승인 후 TASK 010-B
+
+## 2026-12-10 — TASK 010-B: Windows 개발 환경 검증과 공통 로직 (Issue #18)
+- GitHub Actions 표준 무료 runner(windows-2025)에서 WinUI 3(Windows App SDK 2.7.2, .NET 10) 빌드 → ZIP → 실행 → 실제 마우스·키보드 입력 → 스크린샷 → Artifact까지 검증. 최종 run 48666599149
+- C# 공통 로직 77개 테스트: Windows·Ubuntu(3개 시간대)·macOS(4개 시간대)에서 통과, 시간 계산 sweep 해시 일치
+- 다음: 사용자 승인 후 TASK 010-C(Windows MVP UI 3개 화면). 사용자 최종 검수에는 실제 Windows PC 또는 VM 필요(별도 승인)

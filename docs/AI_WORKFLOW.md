@@ -333,3 +333,12 @@ Claude Code: 파일 생성/수정, 실행, 테스트, Git 및 문서 관리.
 - Mac 현재 상태를 명령으로 재확인(CPU, macOS, RAM, 디스크, .NET, Docker, 가상화·원격 도구, Boot Camp, T2)
 - 공식 문서(Microsoft Learn, GitHub Docs, Apple Support, VMware/Parallels 문서)로 안정 버전·요구 사항 확인. 날짜가 엇갈리는 자료는 문서에 출처와 함께 "확인 필요"로 표시
 - 결과: [TASK010_WINDOWS_PLAN.md](TASK010_WINDOWS_PLAN.md). 010-B는 사용자 승인 후
+
+## TASK 010-B — Windows 개발 환경 검증 (2026-12-10)
+- 방식 A(GitHub Actions) 사용. Mac 설치·VM·ISO·관리자 권한·유료 서비스 없음. 작업 브랜치 `task-010b-windows`에서 CI를 반복한 뒤 main에 반영
+- C# 공통 로직은 Mac에 이미 있던 .NET 6 SDK로 scratchpad에서만 컴파일·실행해 먼저 확인(새 설치 없음). 최종 판정은 CI의 .NET 10
+- CI 실패 2회와 조치: 람다 `_` 매개변수 오류(CS0029, XAML 연쇄 오류 동반), PowerShell `-f` 우선순위 오류. 스크립트 오류도 FAIL로 남기도록 수정
+- 숫자 검사(LCD 그린 비율·색상 수)만 믿지 않고 스크린샷을 직접 열어 확인. 그 과정에서 화면 캡처에 창 바깥 테두리가 섞인 것을 발견해 DWM 영역으로 수정
+- NuGet 잠금 파일은 외부 패키지가 있는 앱 프로젝트에만 적용(코어의 ILLink는 SDK와 함께 바뀌어 잠그면 SDK 업데이트마다 CI가 깨짐)
+- **배운 점 13:** "빌드 성공"·"프로세스 실행"·"실제 GUI"는 서로 다른 검사로 증명한다. 창은 UI Automation으로 PID 기준으로 찾고, 입력은 실제 이벤트(SendInput)로 보내며, 화면은 픽셀로 검사한 뒤 사람이 이미지를 직접 본다
+
