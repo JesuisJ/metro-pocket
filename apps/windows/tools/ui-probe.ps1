@@ -17,6 +17,16 @@ New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 $results = New-Object System.Collections.Generic.List[string]
 $failed = 0
 
+# A script error is a failure too: record it, stop any app process left behind, keep the results file.
+trap {
+    $line = "CHECK script_error FAIL $($_.Exception.Message) at line $($_.InvocationInfo.ScriptLineNumber)"
+    Write-Host $line
+    $results.Add($line)
+    Get-Process -Name MetroPocket -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+    $results | Out-File (Join-Path $OutDir 'ui-probe-results.txt') -Encoding utf8
+    exit 1
+}
+
 function Check([string]$name, [bool]$ok, [string]$detail = '') {
     $line = "CHECK $name $(if ($ok) { 'PASS' } else { 'FAIL' }) $detail"
     Write-Host $line
@@ -242,7 +252,7 @@ if ($mochi) {
     }
     $span = $sw.Elapsed.TotalSeconds
     Check 'mochi_state_names' ($names.Count -eq 2 -and ($names.Keys -join ',') -match 'Mochi READY frame') "seen: $($names.Keys -join ' | ')"
-    Check 'mochi_pixels_animate' (($hashes.Count -eq 2) -and ($span -gt 0.9)) ("{0} distinct images in {1:N2} s ({2}x{3} px)" -f $hashes.Count, $span, $rect.Right - $rect.Left, $rect.Bottom - $rect.Top)
+    Check 'mochi_pixels_animate' (($hashes.Count -eq 2) -and ($span -gt 0.9)) ("{0} distinct images in {1:N2} s ({2}x{3} px)" -f $hashes.Count, $span, ($rect.Right - $rect.Left), ($rect.Bottom - $rect.Top))
 }
 Shot $win 'fr-1-start'
 
