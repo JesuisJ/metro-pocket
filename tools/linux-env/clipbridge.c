@@ -14,8 +14,8 @@
  *  - When a Linux app copies text, take it over as well: GTK 4.14 serves STRING wrongly (UTF-8 encoded twice,
  *    "é" → "Ã©") and x11vnc only asks for STRING. We serve STRING as Latin-1 (the VNC standard; characters
  *    outside Latin-1 become '?') or as UTF-8 bytes once the viewer was seen sending UTF-8.
- * Privacy: the log (/tmp/metro-pocket/clipbridge.log) holds only events, byte counts and the encoding class,
- * never the text.
+ * Privacy: no log at all (the review diagnostics log was switched off after TASK 009-B); the clipboard text is
+ * only held in memory, as long as it is the current clipboard.
  */
 #include <X11/Xatom.h>
 #include <X11/Xlib.h>
@@ -205,7 +205,7 @@ static void answer(XSelectionRequestEvent *r) {
 int main(void) {
     dpy = XOpenDisplay(NULL);
     if (!dpy) { fprintf(stderr, "clipbridge: cannot open display\n"); return 1; }
-    logf = fopen("/tmp/metro-pocket/clipbridge.log", "a");
+    /* No log file: the review diagnostics were switched off after TASK 009-B (logf stays NULL). */
     win = XCreateSimpleWindow(dpy, DefaultRootWindow(dpy), 0, 0, 1, 1, 0, 0, 0);
     A_CLIPBOARD = XInternAtom(dpy, "CLIPBOARD", False);
     A_TARGETS = XInternAtom(dpy, "TARGETS", False);

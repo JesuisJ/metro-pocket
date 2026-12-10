@@ -5,12 +5,11 @@
 #   sh scripts/linux-env.sh test       # automated checks (build, ctest, ASan/UBSan, Valgrind, window, click, typing, animation)
 #   sh scripts/linux-env.sh vnc        # how to connect with macOS Screen Sharing (copies the password to the clipboard)
 #   sh scripts/linux-env.sh new-password   # replace the VNC password (never printed)
-#   sh scripts/linux-env.sh keylog     # names of the keys the VNC servers received (when started with MP_KEYLOG=1)
 #   sh scripts/linux-env.sh restart-app | stop-app | down | status | versions | image
 #
 # Safety: the container is not privileged, drops all capabilities, cannot gain privileges, runs as the unprivileged
 # user "ubuntu", has a 3 GB memory limit, and sees only tools/linux-smoke (read-only). VNC is published on
-# 127.0.0.1:5901 and :5902 only (this Mac; 5900 is macOS Screen Sharing's own port), protected by a random password
+# 127.0.0.1:5902 only (this Mac; 5900 is macOS Screen Sharing's own port), protected by a random password
 # stored outside the repository (mode 0600) and never printed.
 # Every wait has a time limit; any failure prints "ERROR: …" and exits non-zero.
 set -eu
@@ -19,9 +18,8 @@ IMAGE=metro-pocket-linux:24.04
 NAME=metro-pocket-linux
 STATE="$HOME/Library/Caches/metro-pocket/linux"     # outside iCloud and outside the repository
 PASSFILE="$STATE/vnc-password"
-# 5900 on the Mac belongs to macOS Screen Sharing (when it is enabled), so the Linux display uses 5901 and 5902:
-# 5901 = standard VNC keyboard, 5902 = Mac Option keyboard (see tools/linux-env/session.sh). Same screen and password.
-VNC_PORT=5901
+# 5900 on the Mac belongs to macOS Screen Sharing (when it is enabled). The Linux display uses 5902, the Mac Option
+# keyboard mode approved in the TASK 009-B review (see tools/linux-env/session.sh). The former 5901 is switched off.
 MAC_PORT=5902
 SRC="$ROOT/tools/linux-smoke"
 APP=/work/build/mp-smoke
@@ -66,13 +64,12 @@ ensure_container() {
   docker run -d --rm --name "$NAME" \
     --memory 3g --memory-swap 3g --cpus 4 --pids-limit 512 \
     --cap-drop ALL --security-opt no-new-privileges \
-    -p "127.0.0.1:${VNC_PORT}:5900" -p "127.0.0.1:${MAC_PORT}:5901" -e MP_KEYLOG="${MP_KEYLOG:-0}" \
+    -p "127.0.0.1:${MAC_PORT}:5901" \
     -v "$SRC:/src/linux-smoke:ro" \
     "$IMAGE" >/dev/null
   wait_for 30 "virtual display :1" docker exec "$NAME" xdotool getdisplaygeometry
   install_password
-  wait_for 30 "VNC servers" sh -c "[ \$(docker exec $NAME pgrep -c -x x11vnc) -eq 2 ]"
-  wait_for 30 "VNC port 127.0.0.1:${VNC_PORT} on this Mac" nc -z 127.0.0.1 "$VNC_PORT"
+  wait_for 30 "VNC server" sh -c "[ \$(docker exec $NAME pgrep -c -x x11vnc) -eq 1 ]"
   wait_for 30 "VNC port 127.0.0.1:${MAC_PORT} on this Mac" nc -z 127.0.0.1 "$MAC_PORT"
 }
 
@@ -121,8 +118,7 @@ print_vnc() {
 
 Linux GTK4 app is running. To see and use it on this Mac:
   1. Open the Screen Sharing app (Spotlight "Screen Sharing", or Finder → Go → Connect to Server…).
-  2. Connect to:  vnc://localhost:${VNC_PORT}   (standard keyboard)
-             or:  vnc://localhost:${MAC_PORT}   (Mac Option keyboard: Option+e then e = é, Option+c = ç)
+  2. Connect to:  vnc://localhost:${MAC_PORT}   (Mac keyboard: Option+e then e = é, Option+c = ç, Option+u then u = ü)
   3. Password:    sh scripts/linux-env.sh vnc  copies it to the clipboard (it is never printed)
 Only this Mac can connect (127.0.0.1). Copy/paste inside Linux: Ctrl+C / Ctrl+V. Text copied in Linux reaches
 the Mac clipboard only from 15 s after connecting (x11vnc rule).
@@ -146,16 +142,11 @@ case "${1:-run}" in
   new-password)
            make_password; if container_running; then install_password; fi
            echo "New VNC password saved in $PASSFILE (not shown). To use it: sh scripts/linux-env.sh vnc" ;;
-  keylog)  container_running || die "container not running"
-           for p in 5900 5901; do
-             if [ "$p" = 5900 ]; then echo "== Mac port ${VNC_PORT} (standard)"; else echo "== Mac port ${MAC_PORT} (Mac Option)"; fi
-             inside sh -c "grep -o 'keyboard(down, 0x[0-9a-f]* \"[^\"]*\")' /tmp/metro-pocket/x11vnc-$p.log 2>/dev/null | sed 's/keyboard(down, //' | tail -n ${2:-80} | tr '\n' ' '"; echo
-           done ;;
   status)
     docker info >/dev/null 2>&1 && echo "docker: running" || echo "docker: not running"
     container_running && echo "container: running" || echo "container: not running"
     container_running && { app_window >/dev/null 2>&1 && echo "app window: shown" || echo "app window: none"; } || true
-    lsof -nP -iTCP:"$VNC_PORT" -iTCP:"$MAC_PORT" -sTCP:LISTEN 2>/dev/null | awk 'NR>1{print "VNC listening on", $9}' | sort -u ;;
+    lsof -nP -iTCP:"$MAC_PORT" -sTCP:LISTEN 2>/dev/null | awk 'NR>1{print "VNC listening on", $9}' | sort -u ;;
   versions)
     ensure_docker; ensure_image; ensure_container
     echo "docker: client $(docker version -f '{{.Client.Version}}') / server $(docker version -f '{{.Server.Version}}'), kernel $(docker info -f '{{.KernelVersion}}')"
@@ -167,5 +158,5 @@ case "${1:-run}" in
       echo "tzdata: $(dpkg-query -W -f "\${Version}" tzdata), TZ=$TZ, now $(date +%Z%z)"' ;;
   test)    sh "$ROOT/scripts/test-linux.sh" ;;
   down)    container_running && docker stop -t 10 "$NAME" >/dev/null && echo "container stopped (image kept)" || echo "container was not running" ;;
-  *) echo "usage: $0 run | test | vnc | new-password | keylog | restart-app | stop-app | status | versions | image | down"; exit 2 ;;
+  *) echo "usage: $0 run | test | vnc | new-password | restart-app | stop-app | status | versions | image | down"; exit 2 ;;
 esac

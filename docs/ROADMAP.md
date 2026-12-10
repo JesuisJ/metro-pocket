@@ -37,8 +37,8 @@
 - [x] TASK 008-A: Android 개발 환경 조사와 구현 계획 (docs/TASK008_ANDROID_PLAN.md, #15)
 - [x] TASK 008-B: Android 명령줄 개발 환경 설치, 에뮬레이터 부팅, 최소 Compose 앱 빌드·설치·실행 검증 (#15, docs/ANDROID_ENV.md)
 - [x] TASK 008-C~E: Android DEMO MVP 구현, 사용자 최종 승인 (#16 Done, 2026-12-09). 실제 기기·TalkBack·PRIM·GPS·주소 검색 미검증/미구현
-- [ ] TASK 009-B: Linux 개발 환경 (Docker + Ubuntu 24.04 + VNC, GitHub Actions) — 구축·자동 검증 완료, 사용자 VNC 검수 대기 (#17 In Progress)
-- [ ] TASK 009-C: Linux 네이티브 MVP (C11 + GTK4) — 사용자 승인 전 시작하지 않음
+- [x] TASK 009-B: Linux 개발 환경 (Docker + Ubuntu 24.04 + VNC 5902, GitHub Actions) — 조건부 승인 2026-12-10 (#17 Done, VNC의 ô·복사/붙여넣기는 미해결로 기록)
+- [ ] TASK 009-C: Linux 네이티브 MVP (C11 + GTK4) — 진행 중
 - [x] iOS 구현 및 시뮬레이터 빌드/실행 (TASK 007)
 - [ ] Git commit, 승인된 공개 push
 
@@ -64,7 +64,7 @@
 | macOS | 구현 (DEMO) | 검증 | 실행 검증, 사용자 승인 | 미검증 |
 | iOS | 구현 (DEMO) | 시뮬레이터 빌드 검증 | 시뮬레이터 실행 검증, 사용자 승인 (실기기 미검증) | 미검증 |
 | Android | 구현 (DEMO) | 디버그 APK 빌드 검증 | 에뮬레이터 실행 + UI 테스트 검증, 사용자 승인 (2026-12-09, 실기기 미검증) | 미검증 |
-| Linux | 환경만 (최소 GTK4 검증 앱) | 검증 앱 Docker 빌드 검증 | 검증 앱 VNC 실행 검증, 사용자 검수 대기 | 미검증 |
+| Linux | 환경 조건부 승인, MVP 개발 중 (TASK 009-C) | 검증 앱 Docker 빌드 검증 | 검증 앱 VNC 실행 검증 (자동 45개) | 미검증 |
 | Windows | 미착수 | 미검증 | 미검증 | 미검증 |
 
 ## 향후

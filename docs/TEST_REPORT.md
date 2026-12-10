@@ -423,3 +423,11 @@ GitHub Actions run 48578828621 (commit c9e5c07): **success** (~63 s), log checke
 
 Not verified: the PO's real Mac keyboard through Screen Sharing after the fix (ABC / French input sources, ports 5901 and 5902), which keys and clipboard encoding Screen Sharing really sends (to be read from `keylog` and the bridge log during re-review), Korean input source.
 
+## 2026-12-10 — TASK 009-B: PO re-review → conditional approval (Linux environment)
+
+PO re-review on port 5902 (real Mac keyboard): English typing OK, é / ç / ü OK, ô failed or unconfirmed, copy/paste failed or unconfirmed. PO decision: conditional approval, no more VNC input work; open points documented in LINUX_ENV §9-2 (VNC-path limits vs. checks that need a real Linux PC).
+
+Changes: single VNC server (Mac Option mode) on 127.0.0.1:5902; former 5901 switched off; key logging (`MP_KEYLOG`, `keylog`) and the clipboard-bridge log removed (bridge kept).
+
+`sh scripts/test-linux.sh` → **45/45 PASS, exit 0** (new: 5901 closed, only 5902 published, no key/clipboard log; accents, clipboard both ways and Option sequences all through 5902).
+

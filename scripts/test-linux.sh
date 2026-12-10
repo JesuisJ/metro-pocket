@@ -14,7 +14,6 @@ LOG="$HOME/Library/Caches/metro-pocket/linux/test-linux.log"
 TLOG=/tmp/metro-pocket/smoke-test.log
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT INT TERM
 FAIL=0
-export MP_KEYLOG=1   # x11vnc logs received key names, so the keymap check below is meaningful
 mkdir -p "$EVID" "$(dirname "$LOG")"; : > "$LOG"
 ok() { echo "PASS  $1" | tee -a "$LOG"; }
 ko() { echo "FAIL  $1" | tee -a "$LOG"; FAIL=1; }
@@ -81,7 +80,7 @@ check "animation: two screenshots 0.4 s apart differ" "! cmp -s '$TMP/a.png' '$T
 cp "$TMP/b.png" "$EVID/smoke-app-typed.png"
 check "app still running, no crash output" "inside pgrep -x mp-smoke >/dev/null && ! inside grep -qiE 'critical|segfault|error' /tmp/metro-pocket/app.log"
 
-echo "== 4b. Through VNC (the Screen Sharing path: Mac 127.0.0.1 → x11vnc → X → GTK), both keyboard ports"
+echo "== 4b. Through VNC (the Screen Sharing path: Mac 127.0.0.1:5902 → x11vnc → X → GTK), Mac keyboard mode"
 PW="$HOME/Library/Caches/metro-pocket/linux/vnc-password"
 vnc() { python3 "$ROOT/scripts/vnc-check.py" run "$@" > "$TMP/vnc.txt" 2>&1; V=$?; sed 's/^/  /' "$TMP/vnc.txt" | tee -a "$LOG"; return $V; }
 fresh_app() { # restart the app in test-log mode and get the widget positions
@@ -92,17 +91,16 @@ fresh_app() { # restart the app in test-log mode and get the widget positions
   docker exec -d -e MP_SMOKE_LOG=$TLOG "$NAME" sh -c 'dbus-run-session -- /work/build/mp-smoke >/tmp/metro-pocket/app.log 2>&1'
   wait_log ready 1 30 && B=$(center button | tr ' ' ,) && F=$(center field | tr ' ' ,)
 }
-for p in 5901 5902; do
-  python3 "$ROOT/scripts/vnc-check.py" auth-wrong $p > "$TMP/vnc0.txt" 2>&1
-  check "VNC $p: wrong password refused" "[ $? -eq 0 ]"
-done
+python3 "$ROOT/scripts/vnc-check.py" auth-wrong 5902 > "$TMP/vnc0.txt" 2>&1
+check "VNC 5902: wrong password refused" "[ $? -eq 0 ]"
+check "VNC 5901 (former standard port) switched off" "! nc -z -G 2 127.0.0.1 5901"
 check "app restarted for the VNC checks" "fresh_app"
-vnc 5901 "$PW" colors click:$B click:$F "type:Gare de l'Est " key:0xe9 key:0xe8 key:0xea key:0xe0 key:0xe7 key:0xf4 key:0xf9 \
-  +Shift_L key:0xc9 -Shift_L key:dead_acute key:e
-check "VNC 5901 (standard): password login, screen colours match the app" "[ $V -eq 0 ]"
-check "VNC 5901: pointer click → clicks=1" "wait_log clicks 1 5"
-check "VNC 5901: accented keys + dead key → 'Gare de l'Est éèêàçôùÉé'" "wait_log entry \"Gare de l'Est éèêàçôùÉé\" 5"
-check "keyboard map: no key added while typing (all French letters preloaded)" "! inside grep -q 'added missing keysym' /tmp/metro-pocket/x11vnc-5900.log"
+vnc 5902 "$PW" colors click:$B click:$F "type:Gare de l'Est " key:0xe9 key:0xe8 key:0xea key:0xe0 key:0xe7 key:0xf4 key:0xf9 \
+  +Shift_L key:0xc9 -Shift_L
+check "VNC 5902: password login, screen colours match the app" "[ $V -eq 0 ]"
+check "VNC 5902: pointer click → clicks=1" "wait_log clicks 1 5"
+check "VNC 5902: accented keys sent as characters (French input source) → 'Gare de l'Est éèêàçôùÉ'" "wait_log entry \"Gare de l'Est éèêàçôùÉ\" 5"
+check "keyboard map: no key added while typing (all French letters preloaded)" "! inside grep -q 'added missing keysym' /tmp/metro-pocket/x11vnc-5901.log"
 fresh_app
 vnc 5902 "$PW" click:$F "type:Opera " +Meta_L key:e -Meta_L key:e +Meta_L key:c -Meta_L +Meta_L key:i -Meta_L key:o \
   +Meta_L key:grave -Meta_L key:a +Alt_L key:u -Alt_L key:u "type: Nord!"
@@ -110,19 +108,19 @@ check "VNC 5902 (Mac Option): Option+e e, Option+c, Option+i o, Option+\` a, Opt
 
 echo "== 4c. Clipboard through VNC (Mac ↔ Linux), Latin-1 and UTF-8 viewers"
 fresh_app
-vnc 5901 "$PW" click:$F "cut:Gare du Nord é" sleep:2 +Control_L key:v -Control_L
+vnc 5902 "$PW" click:$F "cut:Gare du Nord é" sleep:2 +Control_L key:v -Control_L
 check "Mac → Linux, viewer sends Latin-1: Ctrl+V pastes 'Gare du Nord é'" "wait_log entry 'Gare du Nord é' 5"
-vnc 5901 "$PW" click:$F +Control_L key:a -Control_L "type:Ch" key:0xe2 "type:telet " key:0xe7 +Control_L key:a key:c -Control_L "expectcut:Châtelet ç"
+vnc 5902 "$PW" click:$F +Control_L key:a -Control_L "type:Ch" key:0xe2 "type:telet " key:0xe7 +Control_L key:a key:c -Control_L "expectcut:Châtelet ç"
 check "Linux → Mac (viewer is Latin-1): Ctrl+A, Ctrl+C sends 'Châtelet ç' to the viewer" "[ $V -eq 0 ]"
 fresh_app
-vnc 5901 "$PW" click:$F "cut8:Opéra œ € 한" sleep:2 +Control_L key:v -Control_L
+vnc 5902 "$PW" click:$F "cut8:Opéra œ € 한" sleep:2 +Control_L key:v -Control_L
 check "Mac → Linux, viewer sends UTF-8: Ctrl+V pastes 'Opéra œ € 한'" "wait_log entry 'Opéra œ € 한' 5"
-vnc 5901 "$PW" click:$F +Control_L key:a -Control_L "type:Gare " key:0x13bd +Control_L key:a key:c -Control_L "expectcut:Gare œ"
+vnc 5902 "$PW" click:$F +Control_L key:a -Control_L "type:Gare " key:0x13bd +Control_L key:a key:c -Control_L "expectcut:Gare œ"
 check "Linux → Mac (viewer is UTF-8): 'Gare œ' sent as UTF-8" "[ $V -eq 0 ]"
 fresh_app
 vnc 5902 "$PW" click:$F "type:Op" +Meta_L key:e -Meta_L key:e "type:ra" +Control_L key:a key:c -Control_L sleep:1.5 key:0xff57 +Control_L key:v -Control_L
 check "inside Linux: Option-typed 'Opéra', Ctrl+C, End, Ctrl+V → 'OpéraOpéra'" "wait_log entry 'OpéraOpéra' 5"
-check "clipboard bridge log has no clipboard text (privacy)" "! inside grep -qE 'Gare|Opéra|Châtelet' /tmp/metro-pocket/clipbridge.log"
+check "no key log and no clipboard log (review diagnostics off)" "! inside test -e /tmp/metro-pocket/clipbridge.log && ! inside grep -q 'keyboard(' /tmp/metro-pocket/x11vnc-5901.log"
 
 echo "== 5. Exit, warm start, VNC security"
 Q=$(center quit); inside xdotool mousemove $Q click 1
@@ -131,9 +129,9 @@ check "app exited (window gone)" "! inside xdotool search --name 'Métro Pocket 
 sh "$ENV" restart-app > "$TMP/warm.txt" 2>&1
 check "warm start: window shown again" "[ $? -eq 0 ]"
 grep OK "$TMP/warm.txt" | tee -a "$LOG"
-check "VNC published on 127.0.0.1 only (5901, 5902)" "[ \"\$(docker port $NAME 5900/tcp) \$(docker port $NAME 5901/tcp)\" = '127.0.0.1:5901 127.0.0.1:5902' ]"
+check "VNC published on 127.0.0.1:5902 only" "[ \"\$(docker port $NAME | tr '\\n' ' ')\" = '5901/tcp -> 127.0.0.1:5902 ' ]"
 LAN=$(ipconfig getifaddr en0 2>/dev/null || true)
-for p in 5901 5902; do
+for p in 5902; do
   python3 - $p > "$TMP/rfb.txt" 2>&1 <<'PY'
 import socket, sys
 s = socket.create_connection(("127.0.0.1", int(sys.argv[1])), timeout=5)
