@@ -84,7 +84,8 @@ public sealed partial class MainWindow : Window, IShell
         Root.Loaded += (_, _) =>
         {
             Log($"ready=1 lang={A.Settings.Language.Code()} scenario={A.Scenario.Id} address_set={(A.Settings.HomeAddress.Length > 0 ? 1 : 0)} " +
-                $"window={AppWindow.Size.Width}x{AppWindow.Size.Height} scale={Root.XamlRoot.RasterizationScale.ToString(CultureInfo.InvariantCulture)}");
+                $"window={AppWindow.Size.Width}x{AppWindow.Size.Height} scale={Root.XamlRoot.RasterizationScale.ToString(CultureInfo.InvariantCulture)} " +
+                $"animations={(A.Animations ? 1 : 0)}");
             CompositionTarget.Rendering += OnFirstRender;
             // Keyboard starts in the window content (first tab), so shortcuts and Tab work without a first click.
             if (FocusManager.FindFirstFocusableElement(Root) is Control first) first.Focus(FocusState.Programmatic);
@@ -221,7 +222,7 @@ public sealed partial class MainWindow : Window, IShell
         var anim = A.Animations;
         foreach (var m in _mochis)
             if (m.State is { } st) m.ShowFrame(anim ? AnimationClock.MochiFrame(ms, st.FramePeriod()) : 0);
-        foreach (var t in _tracks) t.SetStep(t.Animated && anim ? AnimationClock.Step(ms, 250) : 0);
+        foreach (var t in _tracks) t.SetStep(anim ? AnimationClock.Step(ms, 250) : -1); // -1: reduced motion, train at rest
     }
 
     private void Tick()

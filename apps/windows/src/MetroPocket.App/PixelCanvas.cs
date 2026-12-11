@@ -156,7 +156,7 @@ public sealed partial class TrackView : Canvas
     {
         if (_inMinutes is not { } m || ActualWidth <= 0) return;
         double from = Math.Max(0.0, _index - m / 2.0), to = _index;
-        var phase = Animated ? (_step % 24) / 24.0 : 1.0;
+        var phase = Animated && _step >= 0 ? (_step % 24) / 24.0 : 1.0;
         var x = Math.Round(ActualWidth * Pos(from + (to - from) * Math.Floor(phase * 24) / 24));
         SetLeft(_train, x - 10);
         SetTop(_train, 2);

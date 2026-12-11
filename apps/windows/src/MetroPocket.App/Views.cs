@@ -261,7 +261,7 @@ public static class Views
             c.Children.Add(walk);
             if (d.Track is { } stops && d.TrackStopIndex is { } idx)
             {
-                var t = new TrackView(stops, idx, n.InMinutes, s.A.Animations, sim);
+                var t = new TrackView(stops, idx, n.InMinutes, true, sim);
                 s.Animate(t);
                 c.Children.Add(TrackBox(t));
                 c.Children.Add(Ui.Note(sim, "sim-note"));

@@ -28,6 +28,7 @@ trap {
     Write-Host $line
     $results.Add($line)
     Get-Process -Name MetroPocket -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+    if ((Get-Variable animOriginal -ErrorAction SilentlyContinue) -and ('Native' -as [type])) { [Native]::SetClientAnimations($animOriginal) | Out-Null }
     $results | Out-File (Join-Path $OutDir 'ui-probe-results.txt') -Encoding utf8
     exit 1
 }
@@ -61,6 +62,11 @@ public static class Native {
     [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr hdc, uint flags);
     [DllImport("dwmapi.dll")] public static extern int DwmGetWindowAttribute(IntPtr h, int attr, out RECT r, int size);
     [DllImport("user32.dll", SetLastError = true)] public static extern uint SendInput(uint n, INPUT[] inputs, int size);
+    [DllImport("user32.dll")] static extern bool SystemParametersInfo(uint action, uint param, ref bool value, uint ini);
+    [DllImport("user32.dll")] static extern bool SystemParametersInfo(uint action, uint param, IntPtr value, uint ini);
+    /// "Show animations in Windows" (SPI_GET/SETCLIENTAREAANIMATION) for this session only: fWinIni = 0, never saved.
+    public static bool ClientAnimations() { bool v = false; SystemParametersInfo(0x1042, 0, ref v, 0); return v; }
+    public static bool SetClientAnimations(bool on) { return SystemParametersInfo(0x1043, 0, on ? new IntPtr(1) : IntPtr.Zero, 0); }
     [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
     [StructLayout(LayoutKind.Sequential)] public struct KEYBDINPUT { public ushort wVk; public ushort wScan; public uint dwFlags; public uint time; public IntPtr dwExtraInfo; }
     [StructLayout(LayoutKind.Sequential)] public struct MOUSEINPUT { public int dx; public int dy; public uint mouseData; public uint dwFlags; public uint time; public IntPtr dwExtraInfo; }
@@ -280,7 +286,20 @@ function Rect($e) { $e.Current.BoundingRectangle }
 function Content($s) { Find $s 'content' }
 
 # Real mouse wheel over the content until the element is fully visible (max 30 notches).
+function InContent($e) {
+    $walker = [System.Windows.Automation.TreeWalker]::ControlViewWalker
+    $p = $walker.GetParent($e)
+    while ($p -and $p.Current.ControlType -ne $CT::Window) {
+        if ($p.Current.AutomationId -eq 'content') { return $true }
+        $p = $walker.GetParent($p)
+    }
+    return $false
+}
+
 function ScrollTo($s, [string]$id) {
+    $first = Find $s $id 3
+    if (-not $first) { return $null }
+    if (-not (InContent $first)) { return $first }  # top bar / bottom tabs: always visible
     $c = Content $s
     $cr = Rect $c
     for ($i = 0; $i -lt 30; $i++) {
@@ -295,13 +314,23 @@ function ScrollTo($s, [string]$id) {
     return Find $s $id 1
 }
 
+# Real click at the element centre. The element is found again right before the click (a rebuild may have replaced
+# it); an element without a usable rectangle is retried, never clicked at a guessed position.
 function ClickId($s, [string]$id) {
-    $e = ScrollTo $s $id
-    if (-not $e) { return $false }
-    $r = Rect $e
-    [Native]::Click([int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2))
-    Start-Sleep -Milliseconds 350
-    return $true
+    for ($try = 0; $try -lt 5; $try++) {
+        $null = ScrollTo $s $id
+        $e = Find $s $id 2
+        if ($e) {
+            $r = Rect $e
+            if (-not $r.IsEmpty -and -not [double]::IsNaN($r.X) -and -not [double]::IsInfinity($r.X) -and $r.Width -gt 0) {
+                [Native]::Click([int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2))
+                Start-Sleep -Milliseconds 350
+                return $true
+            }
+        }
+        Start-Sleep -Milliseconds 300
+    }
+    return $false
 }
 
 function Keys([int[]]$vks) { [Native]::Chord([uint16[]]$vks) | Out-Null; Start-Sleep -Milliseconds 400 }
@@ -317,7 +346,8 @@ function Clipped($s) {
     foreach ($e in $s.W.FindAll($TS::Descendants, $or)) {
         if ($e.Current.IsOffscreen) { continue }
         $id = $e.Current.AutomationId
-        if (-not $id -or $id -match '^(Minimize|Maximize|Close)') { continue }
+        # Caption buttons and the ScrollViewer's own scroll bar parts are not app controls.
+        if (-not $id -or $id -match '^(Minimize|Maximize|Close|Vertical|Horizontal)' -or $e.Current.ClassName -in @('RepeatButton', 'Thumb')) { continue }
         $n++
         $r = Rect $e
         if ($r.Left -lt $wr.Left - 1 -or $r.Right -gt $wr.Right + 1 -or $r.Width -lt 20) { $bad += $id }
@@ -367,6 +397,7 @@ function AnimationImages($s, [string]$id) {
     $e = ScrollTo $s $id
     if (-not $e) { return 0 }
     $r = Rect $e
+    if ($r.IsEmpty -or $r.Width -lt 4) { return 0 }
     $set = @{}
     for ($i = 0; $i -lt 16; $i++) {
         $bmp = [Native]::CaptureScreen([int]$r.Left, [int]$r.Top, [int]$r.Right, [int]$r.Bottom)
@@ -385,6 +416,24 @@ function Close($s) {
     Check "$($s.Tag)_exit0" ($exited -and $s.P.ExitCode -eq 0 -and (WaitLog $s 'closed=1' 3) -and (WaitLog $s 'exit=0' 3)) "exited=$exited code=$(if ($exited) { $s.P.ExitCode } else { 'n/a' }), closed=1 and exit=0 logged"
     if (-not $exited) { Stop-Process -Id $s.P.Id -Force -ErrorAction SilentlyContinue }
 }
+
+# The app follows Windows "Show animations" (UISettings.AnimationsEnabled). Server runners often have it off, so the
+# probe checks both: static Mochi with it off, animated with it on (set for this session only, restored at the end).
+$animOriginal = [Native]::ClientAnimations()
+Write-Host "env: Windows 'Show animations' = $animOriginal"
+
+# ---------------------------------------------------------------- 0. animations off → static Mochi (reduced motion)
+[Native]::SetClientAnimations($false) | Out-Null
+$s = Launch 'reduced' @('--reset', "--settings=$settings", '--size=1000x720', '--lang=fr')
+if ($s.W) {
+    Check 'reduced_motion_logged' (WaitLog $s 'ready=1 .*animations=0' 5) 'app reads Show animations = off'
+    $names = @{}
+    for ($i = 0; $i -lt 10; $i++) { $names[(Find $s 'mochi').Current.HelpText] = 1; Start-Sleep -Milliseconds 120 }
+    Check 'reduced_motion_static' ($names.Count -eq 1) "frames seen: $($names.Keys -join ' | ')"
+    Close $s
+}
+$animSet = [Native]::SetClientAnimations($true)
+Check 'animations_on_for_test' ($animSet -and [Native]::ClientAnimations()) 'Show animations turned on for this session (not saved)'
 
 # ---------------------------------------------------------------- 1. error exits (before any window)
 $errCases = @(
@@ -406,6 +455,8 @@ $s = Launch 'run1' @('--reset', "--settings=$settings", '--size=1000x720', '--la
 if (-not $s.W) { $results | Out-File (Join-Path $OutDir 'ui-probe-results.txt') -Encoding utf8; exit 1 }
 Check 'title' ($s.W.Current.Name -eq 'Métro Pocket') "window title '$($s.W.Current.Name)'"
 Check 'layout_regular' (WaitState $s 'screen=home layout=regular') (LastState $s)
+Check 'animations_logged' (WaitLog $s 'ready=1 .*animations=1' 5) 'app reads Show animations = on'
+
 Check 'regular_top_tabs' ((Has $s 'top-tabs') -and -not (Has $s 'bottom-tabs')) 'top tabs, no bottom tabs'
 Check 'demo_marks' ((NameOf $s 'demo-badge') -match 'DEMO' -and (Has $s 'lcd-demo')) "top bar '$(NameOf $s 'demo-badge')' + LCD badge"
 $cd = NameOf $s 'countdown'
@@ -648,6 +699,7 @@ for ($k = 1; $k -le 3; $k++) {
 $all = (Get-ChildItem $logs -File | ForEach-Object { [IO.File]::ReadAllText($_.FullName, [Text.Encoding]::UTF8) }) -join "`n"
 Check 'logs_have_no_places' (-not ($all -match 'Exemple|Vincennes')) "$((Get-ChildItem $logs -File).Count) log files contain lengths and states only"
 
+[Native]::SetClientAnimations($animOriginal) | Out-Null
 $results | Out-File (Join-Path $OutDir 'ui-probe-results.txt') -Encoding utf8
 $total = ((Get-Date) - $started).TotalSeconds
 Write-Host ("UI PROBE: {0} checks, {1} failed, {2} skipped, {3:N0} s" -f $results.Count, $failed, $skipped, $total)
