@@ -19,10 +19,14 @@ public sealed record AppOptions(
     int Height,
     string DataDir,
     string SettingsPath,
-    bool Reset)
+    bool Reset,
+    Screen Screen = Screen.Home,
+    bool Pause = false,
+    bool NoAnimation = false)
 {
     public const string Usage =
-        "Usage: MetroPocket [--scenario=ID] [--lang=fr|en] [--size=WxH] [--reset] [--data-dir=DIR] [--settings=FILE] [--help]";
+        "Usage: MetroPocket [--scenario=ID] [--lang=fr|en] [--screen=home|route|settings] [--pause] [--reset]\n" +
+        "                   [--size=WxH] [--no-animation] [--data-dir=DIR] [--settings=FILE] [--help]";
 
     /// <summary>Returns the options, or an error message for a bad option.</summary>
     public static (AppOptions? Options, string? Error) Parse(string[] args)
@@ -33,6 +37,8 @@ public sealed record AppOptions(
         var dataDir = Path.Combine(AppContext.BaseDirectory, "share");
         var settings = JsonFileKeyValueStore.DefaultPath();
         var reset = false;
+        var screen = Screen.Home;
+        bool pause = false, noAnimation = false;
         foreach (var a in args)
         {
             var eq = a.IndexOf('=');
@@ -69,11 +75,25 @@ public sealed record AppOptions(
                     if (val != null) return (null, "--reset takes no value");
                     reset = true;
                     break;
+                case "--pause":
+                    if (val != null) return (null, "--pause takes no value");
+                    pause = true;
+                    break;
+                case "--no-animation":
+                    if (val != null) return (null, "--no-animation takes no value");
+                    noAnimation = true;
+                    break;
+                case "--screen":
+                    if (val is "home") screen = Screen.Home;
+                    else if (val is "route") screen = Screen.Route;
+                    else if (val is "settings") screen = Screen.Settings;
+                    else return (null, "--screen must be home, route or settings");
+                    break;
                 default:
                     return (null, $"unknown option {key}");
             }
         }
-        return (new AppOptions(scenario, lang, w, h, dataDir, settings, reset), null);
+        return (new AppOptions(scenario, lang, w, h, dataDir, settings, reset, screen, pause, noAnimation), null);
     }
 }
 
@@ -97,8 +117,8 @@ public static class Program
             var reader = DataDirectory.Reader(options.DataDir);
             L10n.Tables(reader("translations/strings.json"));
             new MockTransitDataProvider(reader, options.Scenario).LoadSnapshot();
-            var font = Path.Combine(AppContext.BaseDirectory, "Assets", "Fonts", "PixelifySans-wght.ttf");
-            if (!File.Exists(font)) return Fail(1, "font file missing: Assets/Fonts/PixelifySans-wght.ttf");
+            foreach (var f in new[] { "PixelifySans-wght.ttf", "PressStart2P-Regular.ttf" })
+                if (!File.Exists(Path.Combine(AppContext.BaseDirectory, "Assets", "Fonts", f))) return Fail(1, $"font file missing: Assets/Fonts/{f}");
         }
         catch (Exception e)
         {
@@ -117,6 +137,21 @@ public static class Program
             }
         }
 
+        AppState state;
+        try
+        {
+            state = new AppState(options.DataDir, options.SettingsPath, options.Scenario, options.Pause)
+            {
+                Screen = options.Screen,
+                NoAnimation = options.NoAnimation,
+            };
+            if (options.Language is { } lang) state.SetLanguage(lang, persist: false); // this run only
+        }
+        catch (Exception e)
+        {
+            return Fail(1, $"cannot load the app data ({e.GetType().Name}: {e.Message})");
+        }
+
         TestLog.Write($"start pid={Environment.ProcessId} scenario={options.Scenario.Id} size={options.Width}x{options.Height}");
         WinRT.ComWrappersSupport.InitializeComWrappers();
         Application.Start(startParams =>
@@ -124,7 +159,7 @@ public static class Program
             var context = new DispatcherQueueSynchronizationContext(DispatcherQueue.GetForCurrentThread());
             SynchronizationContext.SetSynchronizationContext(context);
             // The App instance is kept alive by WinUI (Application.Current) once constructed.
-            _ = new App(options);
+            _ = new App(options, state);
         });
         TestLog.Write("exit=0");
         return 0;
