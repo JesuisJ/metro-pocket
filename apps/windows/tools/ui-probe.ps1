@@ -29,6 +29,7 @@ trap {
     $results.Add($line)
     Get-Process -Name MetroPocket -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
     if ((Get-Variable animOriginal -ErrorAction SilentlyContinue) -and ('Native' -as [type])) { [Native]::SetClientAnimations($animOriginal) | Out-Null }
+    if ((Get-Variable modeChanged -ErrorAction SilentlyContinue) -and $modeChanged) { [Native]::RestoreMode() | Out-Null }
     $results | Out-File (Join-Path $OutDir 'ui-probe-results.txt') -Encoding utf8
     exit 1
 }
@@ -64,6 +65,38 @@ public static class Native {
     [DllImport("user32.dll", SetLastError = true)] public static extern uint SendInput(uint n, INPUT[] inputs, int size);
     [DllImport("user32.dll")] static extern bool SystemParametersInfo(uint action, uint param, ref bool value, uint ini);
     [DllImport("user32.dll")] static extern bool SystemParametersInfo(uint action, uint param, IntPtr value, uint ini);
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    public struct DEVMODE {
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string dmDeviceName;
+        public short dmSpecVersion, dmDriverVersion, dmSize, dmDriverExtra;
+        public int dmFields, dmPositionX, dmPositionY, dmDisplayOrientation, dmDisplayFixedOutput;
+        public short dmColor, dmDuplex, dmYResolution, dmTTOption, dmCollate;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string dmFormName;
+        public short dmLogPixels;
+        public int dmBitsPerPel, dmPelsWidth, dmPelsHeight, dmDisplayFlags, dmDisplayFrequency;
+        public int dmICMMethod, dmICMIntent, dmMediaType, dmDitherType, dmReserved1, dmReserved2, dmPanningWidth, dmPanningHeight;
+    }
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern bool EnumDisplaySettings(string dev, int mode, ref DEVMODE dm);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int ChangeDisplaySettings(ref DEVMODE dm, int flags);
+    [DllImport("user32.dll")] static extern int ChangeDisplaySettings(IntPtr dm, int flags);
+
+    /// Display modes the adapter offers ("WxH").
+    public static string[] Modes() {
+        var set = new System.Collections.Generic.SortedSet<string>();
+        var dm = new DEVMODE(); dm.dmSize = (short)Marshal.SizeOf(typeof(DEVMODE));
+        for (int i = 0; EnumDisplaySettings(null, i, ref dm); i++) set.Add(dm.dmPelsWidth + "x" + dm.dmPelsHeight);
+        var a = new string[set.Count]; set.CopyTo(a); return a;
+    }
+
+    /// Temporary mode change (CDS_FULLSCREEN: never written to the registry, undone by RestoreMode or at process end).
+    public static int SetMode(int w, int h) {
+        var dm = new DEVMODE(); dm.dmSize = (short)Marshal.SizeOf(typeof(DEVMODE));
+        if (!EnumDisplaySettings(null, -1, ref dm)) return -100;
+        dm.dmPelsWidth = w; dm.dmPelsHeight = h; dm.dmFields = 0x80000 | 0x100000;
+        return ChangeDisplaySettings(ref dm, 4);
+    }
+    public static int RestoreMode() { return ChangeDisplaySettings(IntPtr.Zero, 0); }
+
     /// "Show animations in Windows" (SPI_GET/SETCLIENTAREAANIMATION) for this session only: fWinIni = 0, never saved.
     public static bool ClientAnimations() { bool v = false; SystemParametersInfo(0x1042, 0, ref v, 0); return v; }
     public static bool SetClientAnimations(bool on) { return SystemParametersInfo(0x1043, 0, on ? new IntPtr(1) : IntPtr.Zero, 0); }
@@ -377,6 +410,26 @@ function Clipped($s) {
     return @{ Count = $n; Bad = $bad }
 }
 
+# Text inside the LCD stays inside it (no cut-off line).
+function CheckLcdText($s, [string]$name) {
+    $dev = Rect (Find $s 'lcd-device')
+    $bad = @()
+    foreach ($id in @('leave-by', 'countdown', 'mochi-bubble', 'countdown-label')) {
+        $e = Find $s $id 1
+        if (-not $e) { continue }
+        $r = Rect $e
+        if ($r.Left -lt $dev.Left - 1 -or $r.Right -gt $dev.Right + 1) { $bad += ("{0} x {1:N0}-{2:N0}" -f $id, $r.Left, $r.Right) }
+    }
+    Check "lcd_text_inside_$name" ($bad.Count -eq 0) ("LCD x {0:N0}-{1:N0}; outside: {2}" -f $dev.Left, $dev.Right, ($bad -join ', '))
+}
+
+# Every timeline row has a sensible height (a row must never push the rest of the route off screen).
+function CheckTimelineRows($s, [string]$name) {
+    $hs = @(FindAllId $s 'timeline-row' | ForEach-Object { [int](Rect $_).Height } | Where-Object { $_ -gt 0 })
+    $max = ($hs | Measure-Object -Maximum).Maximum
+    Check "timeline_row_heights_$name" ($hs.Count -ge 5 -and $max -le 160) "$($hs.Count) rows, heights $($hs -join ',') px (max 160)"
+}
+
 function CheckFits($s, [string]$name) {
     $c = Clipped $s
     Check "fits_$name" ($c.Bad.Count -eq 0 -and $c.Count -gt 0) "$($c.Count) visible controls inside the window width; clipped: $($c.Bad -join ', ')"
@@ -492,6 +545,7 @@ Check 'next_departure_text' ((NameOf $s 'next-in') -match '^dans \d+ min$') "nex
 $dev = Rect (Find $s 'lcd-device'); $card = Rect (Find $s 'card-last-ride')
 Check 'regular_lcd_left_of_cards' ($dev.Right -le $card.Left + 1) ("LCD x {0:N0}-{1:N0}, cards from x {2:N0}" -f $dev.Left, $dev.Right, $card.Left)
 CheckFits $s 'home_regular_fr'
+CheckLcdText $s 'regular_fr'
 $mochi = Find $s 'mochi'
 $names = @{}
 for ($i = 0; $i -lt 14; $i++) { $names[$mochi.Current.HelpText] = 1; Start-Sleep -Milliseconds 120 }
@@ -529,6 +583,7 @@ Check 'route_leave_by' ((NameOf $s 'route-leave-by') -eq '00:07+1') "'$(NameOf $
 $lastTime = NameOf $s "timeline-time-$($rows - 1)"
 Check 'route_arrival_plus_one' ($lastTime -match '\+1$') "arrival row '$lastTime'"
 CheckFits $s 'route_regular_fr'
+CheckTimelineRows $s 'regular_fr'
 Shot $s 'route-fr-regular'
 
 # Keyboard: Ctrl+1 home, Tab to "Voir le trajet", Enter
@@ -653,18 +708,28 @@ if ($s.W) {
 }
 
 # ---------------------------------------------------------------- 4. narrow window (400 px): single column + bottom tabs
+# 400 x 800 is taller than a 768 px screen: the app must clamp the window to the work area.
 $s = Launch 'narrow' @("--settings=$settings", '--size=400x800')
 if ($s.W) {
+    $vr = [Native]::VisibleRect([IntPtr]$s.W.Current.NativeWindowHandle)
+    $inside = $vr.Left -ge 0 -and $vr.Top -ge 0 -and $vr.Right -le $screen.Width -and $vr.Bottom -le $screen.Height
+    if ($screen.Height -lt 800) {
+        Check 'window_clamped_to_screen' ((WaitLog $s 'window_clamped requested=400x800' 3) -and $inside) ("window {0},{1}-{2},{3} on a {4}x{5} screen" -f $vr.Left, $vr.Top, $vr.Right, $vr.Bottom, $screen.Width, $screen.Height)
+    } else {
+        Check 'window_on_screen' $inside ''
+    }
     Check 'layout_narrow' (WaitState $s 'layout=narrow') (LastState $s)
     Check 'narrow_bottom_tabs' ((Has $s 'bottom-tabs') -and -not (Has $s 'top-tabs')) ''
     $dev = Rect (Find $s 'lcd-device'); $card = Rect (Find $s 'card-last-ride')
     Check 'narrow_lcd_above_cards' ($card.Top -ge $dev.Bottom - 1) ("LCD bottom {0:N0}, card top {1:N0}" -f $dev.Bottom, $card.Top)
     CheckFits $s 'home_narrow'
+    CheckLcdText $s 'narrow'
     Shot $s 'home-fr-narrow'
     $null = ScrollTo $s 'card-next'
     Shot $s 'home-fr-narrow-scrolled'
     Check 'narrow_bottom_tab_route' ((ClickId $s 'tab-route') -and (WaitState $s 'screen=route layout=narrow')) ''
     CheckFits $s 'route_narrow'
+    CheckTimelineRows $s 'narrow'
     Shot $s 'route-fr-narrow'
     Check 'narrow_bottom_tab_settings' ((ClickId $s 'tab-settings') -and (WaitState $s 'screen=settings layout=narrow')) ''
     CheckFits $s 'settings_narrow'
@@ -677,6 +742,22 @@ if ($s.W) {
 }
 
 # ---------------------------------------------------------------- 5. wide window (≥ 1100) and live resize with the mouse
+# A 1024 px screen cannot hold a 1100 px window. If the display adapter offers a wider mode, it is used for this part
+# only (temporary, not saved) and restored right after; otherwise the wide layout is recorded as unverified.
+$modeChanged = $false
+$modes = [Native]::Modes()
+Write-Host "env: display modes $($modes -join ', ')"
+if ($screen.Width -lt 1300) {
+    $wide = $modes | ForEach-Object { $p = $_ -split 'x'; [pscustomobject]@{ W = [int]$p[0]; H = [int]$p[1] } } |
+        Where-Object { $_.W -ge 1300 -and $_.H -ge 800 } | Sort-Object W, H | Select-Object -First 1
+    if ($wide) {
+        $rc = [Native]::SetMode($wide.W, $wide.H)
+        Start-Sleep -Seconds 2
+        $modeChanged = ($rc -eq 0)
+        $screen = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+        Write-Host "env: temporary display mode $($wide.W)x$($wide.H) → rc=$rc, screen now $($screen.Width)x$($screen.Height)"
+    }
+}
 $s = Launch 'wide' @("--settings=$settings", '--size=1280x800')
 if ($s.W) {
     $vr = [Native]::VisibleRect([IntPtr]$s.W.Current.NativeWindowHandle)
@@ -707,6 +788,13 @@ if ($s.W) {
     [Native]::Drag($full.Left + 3, $y, [math]::Max(8, $full.Right - 900), $y)
     Check 'resize_by_mouse_regular' (WaitState $s 'layout=regular' 5) (LastState $s)
     Close $s
+}
+if ($modeChanged) {
+    $rc = [Native]::RestoreMode()
+    Start-Sleep -Seconds 2
+    $modeChanged = $false
+    $screen = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+    Write-Host "env: display mode restored (rc=$rc), screen $($screen.Width)x$($screen.Height)"
 }
 
 # ---------------------------------------------------------------- 6. repeated launch / close

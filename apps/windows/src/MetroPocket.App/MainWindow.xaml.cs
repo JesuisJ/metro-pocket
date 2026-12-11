@@ -59,9 +59,18 @@ public sealed partial class MainWindow : Window, IShell
             p.PreferredMinimumWidth = 320;
             p.PreferredMinimumHeight = 400;
         }
-        AppWindow.Resize(new Windows.Graphics.SizeInt32(options.Width, options.Height));
-        AppWindow.Move(new Windows.Graphics.PointInt32(40, 40));
-        Layout = LayoutFor(options.Width);
+        // Never open larger than the screen: the window is clamped to the display work area (taskbar excluded) so the
+        // title bar, the bottom tabs and the resize edges stay reachable. Centred when it does not fit at (40, 40).
+        var area = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Primary).WorkArea;
+        var w = Math.Min(options.Width, area.Width);
+        var h = Math.Min(options.Height, area.Height);
+        var x = area.X + (area.Width - w >= 80 ? 40 : (area.Width - w) / 2);
+        var y = area.Y + (area.Height - h >= 80 ? 40 : (area.Height - h) / 2);
+        AppWindow.Resize(new Windows.Graphics.SizeInt32(w, h));
+        AppWindow.Move(new Windows.Graphics.PointInt32(x, y));
+        if (w != options.Width || h != options.Height)
+            Log($"window_clamped requested={options.Width}x{options.Height} work_area={area.Width}x{area.Height} window={w}x{h}");
+        Layout = LayoutFor(w);
 
         // Input in progress: hold back rebuilds until it ends (handledEventsToo: buttons mark pointer events handled).
         Root.AddHandler(UIElement.PointerPressedEvent, new PointerEventHandler((_, _) => _inputDown = true), true);

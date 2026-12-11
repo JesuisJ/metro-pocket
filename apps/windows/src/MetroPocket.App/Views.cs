@@ -37,20 +37,26 @@ public static class Views
 
     private static FrameworkElement LeaveBy(HomeStatus st, L10n l)
     {
-        var row = Ui.HBox(4, "leave-by");
-        row.Margin = new Thickness(0, 4, 0, 0);
+        // Two lines so it fits the LCD at every window size: "leave by HH:MM+1", then the margin note (wraps).
+        var box = Ui.VBox(0, "leave-by");
+        box.Margin = new Thickness(0, 4, 0, 0);
+        box.HorizontalAlignment = HorizontalAlignment.Center;
         if (st.RecommendedDeparture is not { } r || st.Mochi == MochiState.MISSED)
         {
-            row.Children.Add(Ui.Text(" ", 16));
-            return row;
+            box.Children.Add(Ui.Text(" ", 16));
+            return box;
         }
+        var row = Ui.HBox(4);
+        row.HorizontalAlignment = HorizontalAlignment.Center;
         row.Children.Add(Ui.Text(l.T("leaveBy"), 16, bold: true, wrap: false));
         row.Children.Add(Ui.Time(r, st.Now, 16, bold: true, id: "leave-by-time"));
-        var m = Ui.Text("· " + l.T("margin"), 12);
-        m.VerticalAlignment = VerticalAlignment.Center;
-        row.Children.Add(m);
-        AutomationProperties.SetName(row, $"{l.T("leaveBy")} {ServiceTime.Hm(r)}{(st.IsNextDay(r) ? "+1" : "")} · {l.T("margin")}");
-        return row;
+        box.Children.Add(row);
+        var m = Ui.Text(l.T("margin"), 12);
+        m.TextAlignment = TextAlignment.Center;
+        m.HorizontalAlignment = HorizontalAlignment.Center;
+        box.Children.Add(m);
+        AutomationProperties.SetName(box, $"{l.T("leaveBy")} {ServiceTime.Hm(r)}{(st.IsNextDay(r) ? "+1" : "")} · {l.T("margin")}");
+        return box;
     }
 
     /// <summary>Speech-bubble tail: pointing left (row layout) or up (column layout).</summary>
@@ -395,7 +401,8 @@ public static class Views
                 Stroke = Ui.Brush("pixelSecondary"), StrokeThickness = 3,
                 StrokeDashArray = new DoubleCollection { 1, 1 },
             };
-            railBox.Children.Add(dotted);
+            // Inside a Canvas: a Canvas asks for no space, so the long line never makes the row taller.
+            railBox.Children.Add(new Canvas { Children = { dotted } });
         }
         if (ride && first) rail.Margin = new Thickness(0, 22, 0, 0);
         var icon = new Border
