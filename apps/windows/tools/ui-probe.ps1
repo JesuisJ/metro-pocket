@@ -296,22 +296,44 @@ function InContent($e) {
     return $false
 }
 
+# Real mouse wheel over the content until the element is fully visible. WinUI gives elements scrolled out of view an
+# empty rectangle, so the direction comes from the read-only scroll position (ScrollPattern): first up to the top,
+# then down to the end. Scrolling itself is always the real wheel.
+function Visible($e, $cr) {
+    $r = Rect $e
+    return (-not $r.IsEmpty) -and (-not $e.Current.IsOffscreen) -and $r.Height -gt 0 -and $r.Top -ge $cr.Top - 1 -and $r.Bottom -le $cr.Bottom + 1
+}
+
 function ScrollTo($s, [string]$id) {
     $first = Find $s $id 3
     if (-not $first) { return $null }
     if (-not (InContent $first)) { return $first }  # top bar / bottom tabs: always visible
     $c = Content $s
     $cr = Rect $c
-    for ($i = 0; $i -lt 30; $i++) {
-        $e = Find $s $id 3
-        if (-not $e) { return $null }
-        $r = Rect $e
-        if (-not $e.Current.IsOffscreen -and $r.Top -ge $cr.Top -and $r.Bottom -le $cr.Bottom) { return $e }
-        $dir = if ($r.Top -lt $cr.Top) { 1 } else { -1 }
-        [Native]::Wheel([int]($cr.X + $cr.Width / 2), [int]($cr.Y + $cr.Height / 2), $dir)
-        Start-Sleep -Milliseconds 250
+    $sp = $c.GetCurrentPattern([System.Windows.Automation.ScrollPattern]::Pattern)
+    $x = [int]($cr.X + $cr.Width / 2); $y = [int]($cr.Y + $cr.Height / 2)
+    foreach ($dir in @(0, 1, -1)) {
+        for ($i = 0; $i -lt 40; $i++) {
+            $e = Find $s $id 2
+            if (-not $e) { return $null }
+            if (Visible $e $cr) { return $e }
+            if ($dir -eq 0) {
+                # Known position: go straight towards it.
+                $r = Rect $e
+                if ($r.IsEmpty -or [double]::IsInfinity($r.Top)) { break }
+                $step = if ($r.Top -lt $cr.Top) { 1 } else { -1 }
+            } else {
+                $step = $dir
+                $pct = $sp.Current.VerticalScrollPercent
+                if (($dir -eq 1 -and $pct -le 0) -or ($dir -eq -1 -and $pct -ge 100) -or $pct -lt 0) { break }
+            }
+            [Native]::Wheel($x, $y, $step)
+            Start-Sleep -Milliseconds 250
+        }
     }
-    return Find $s $id 1
+    $e = Find $s $id 1
+    if ($e) { Write-Host ("diag: '{0}' not fully visible: rect {1}, content {2}, offscreen {3}, scroll {4:N0}%" -f $id, (Rect $e), $cr, $e.Current.IsOffscreen, $sp.Current.VerticalScrollPercent) }
+    return $null
 }
 
 # Real click at the element centre. The element is found again right before the click (a rebuild may have replaced
@@ -622,8 +644,9 @@ if ($s.W) {
     Check 'relaunch_language_en' (WaitLog $s 'ready=1 lang=en .*address_set=1' 5) 'language and address restored from the settings file'
     Check 'relaunch_address' ((ValueOf (Find $s 'settings-address')) -eq $address) ''
     Check 'relaunch_station' ((ValueOf (Find $s 'settings-manual')) -eq $station) ''
-    $ts = (Find $s 'settings-location').GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Current.ToggleState
-    Check 'relaunch_location_off' ("$ts" -eq 'Off') "toggle $ts"
+    # Not $ts: PowerShell names are case-insensitive and $TS holds TreeScope.
+    $toggle = (Find $s 'settings-location').GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Current.ToggleState
+    Check 'relaunch_location_off' ("$toggle" -eq 'Off') "toggle $toggle"
     Keys @($VK_CTRL, 0x4C)
     Check 'shortcut_ctrl_l_language' ((WaitLog $s 'language=fr saved=1' 3) -and (NameOf $s 'tab-settings') -eq 'Réglages') "'$(NameOf $s 'tab-settings')'"
     Close $s
