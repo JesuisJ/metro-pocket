@@ -548,3 +548,53 @@ Scope of these results:
 3. run 48665804421: 성공. 다만 스크린샷을 직접 보니 화면 캡처에 창 바깥 테두리가 섞여 있어 DWM 영역으로 수정했다(48666599149).
 
 미검증: 실제 Windows PC, HiDPI, IME·키보드 배열, Narrator, Windows 10, ARM64, 사용자 직접 검수, NuGet 잠금 불일치 거부 동작, Windows에서 UTC가 아닌 PC 시간대.
+
+## 2026-12-11 — TASK 010-C: Windows 네이티브 MVP (Issue #18)
+
+상세: [WINDOWS_MVP.md](WINDOWS_MVP.md). 모든 Windows 결과는 GitHub Actions 표준 무료 runner(windows-2025, 1024 × 768, 배율 100%)에서 실제 WinUI 3 앱을 실행해 얻었다. 최종 run은 [48689572339](https://github.com/JesuisJ/metro-pocket/actions/runs/48689572339)(commit 1aa4cea, success).
+
+| 검사 | 환경 | 결과 |
+|---|---|---|
+| 공통 로직 77개 | Windows Server 2025, PC 시간대 UTC | 77/77 PASS |
+| 공통 로직 77개 | Ubuntu 24.04, UTC / Asia/Seoul / America/New_York | 각 77/77 PASS |
+| WinUI 3 빌드 | `dotnet publish` Release win-x64 self-contained | 성공 (31초, 470개 파일 171.4 MB, ZIP 65.6 MB) |
+| ZIP SHA-256 | Artifact `MetroPocket-win-x64` | `ADCB9602F772AA6208135F6AC557720936E65358F6640989B6999C764A6ED18F` |
+| GUI 검사 1회차 | ZIP을 새 폴더에 풀어 실행, 실제 마우스·휠·키보드·창 테두리 끌기 | **200/200 PASS**, SKIP 0, 181초 |
+| GUI 검사 2회차 | 〃 (새 폴더) | **200/200 PASS**, SKIP 0 |
+| GUI 검사 3회차 | 〃 (새 폴더) | **200/200 PASS**, SKIP 0 |
+| 스크린샷 | 회차당 44장 (화면 캡처 + PrintWindow) | 픽셀 검사 PASS, Claude가 주요 화면을 직접 열어 확인 |
+
+GUI 검사 범위:
+- 3개 화면 전환(상단 탭, 하단 탭, 단축키, Tab·Enter)
+- FR/EN 전환과 저장
+- 가상 주소·출발역 입력, 저장, 재실행 복원
+- Mochi 6상태와 DEMO 시나리오 14개(실제 클릭)
+- 카운트다운 감소와 그동안의 클릭 누락 0
+- Mochi·열차 애니메이션 픽셀 변화, 동작 줄이기
+- narrow·regular·wide 레이아웃, 마우스로 창 크기 변경, 화면보다 큰 창 제한
+- 오류 종료 코드 5종, 반복 실행 3회 정상 종료, 로그 개인정보
+
+wide 검사는 runner의 그래픽 어댑터 모드 1440 × 900으로 임시 전환해 수행하고 되돌렸다(저장 없음).
+
+실패와 수정: 6번의 CI 중 5번 실패. 원인 내역:
+
+| 구분 | 건수 | 내용 |
+|---|---|---|
+| 앱 결함 | 5건 | 이름 충돌 컴파일 오류, 애니메이션 설정 반영 지연, LCD 문구 잘림, 경로 행 높이, 화면보다 큰 창 |
+| 검사 스크립트 결함 | 6건 | 스크롤·클릭·변수 이름·빈 사각형 처리 |
+| 환경 | 1건 | runner의 "애니메이션 표시" 꺼짐 |
+
+LCD 잘림과 경로 행 높이는 자동 검사가 아니라 스크린샷을 직접 보고 발견했다. 이 둘을 잡는 검사를 추가했다. 검사 조건 완화나 검사 삭제는 없다. 표는 [WINDOWS_MVP.md §4](WINDOWS_MVP.md#4-발견한-결함과-수정).
+
+기존 플랫폼 회귀 (Mac 로컬, 2026-12-11). 이번 변경은 `apps/windows/`, `.github/workflows/windows.yml`, `scripts/make-windows-app-icon.py`, 문서뿐이다.
+
+| 플랫폼 | 명령 | 결과 |
+|---|---|---|
+| macOS | `swift test` (apps/macos) | 78 tests / 11 suites passed |
+| iOS | `sh scripts/build-ios-sim.sh "iPhone 16e"` | 시뮬레이터 빌드·설치·실행(LAUNCHED), exit 0. XCUITest는 실행하지 않음 |
+| Android | `. scripts/android-env.sh` 후 `gradlew --offline :core:test --rerun` + `sh scripts/android-app.sh build` | core 65 tests, 실패 0 / 디버그 APK 빌드 성공 |
+| Linux | `sh scripts/test-linux.sh` / `sh scripts/test-linux-app.sh` | 46 PASS, exit 0 / 94 passed, 0 failed |
+
+Linux 앱 검사는 실행할 때마다 `docs/evidence/linux/` 스크린샷 일부를 다시 만든다(바이트 차이만 있음). 이 파일들은 커밋하지 않고 원래 상태로 되돌렸다. 한 번은 로컬 커밋에 섞였는데, push 전에 발견해 해당 커밋에서 빼고 고쳤다.
+
+미검증: 실제 Windows PC, 사용자 직접 검수, Windows 10, ARM64, HiDPI 배율, IME·실제 키보드 배열, Narrator, 고대비, 터치, 장시간 실행, SmartScreen 동작, Windows에서 UTC가 아닌 PC 시간대.
