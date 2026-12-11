@@ -316,6 +316,9 @@ function NameOf($s, [string]$id) { $e = Find $s $id 3; if ($e) { $e.Current.Name
 
 function Rect($e) { $e.Current.BoundingRectangle }
 
+# A real on-screen rectangle (elements scrolled out of view report an empty one; comparisons with it prove nothing).
+function RectOk($r) { -not $r.IsEmpty -and -not [double]::IsInfinity($r.Top) -and -not [double]::IsInfinity($r.Left) -and $r.Width -gt 0 -and $r.Height -gt 0 }
+
 function Content($s) { Find $s 'content' }
 
 # Real mouse wheel over the content until the element is fully visible (max 30 notches).
@@ -403,8 +406,9 @@ function Clipped($s) {
         $id = $e.Current.AutomationId
         # Caption buttons and the ScrollViewer's own scroll bar parts are not app controls.
         if (-not $id -or $id -match '^(Minimize|Maximize|Close|Vertical|Horizontal)' -or $e.Current.ClassName -in @('RepeatButton', 'Thumb')) { continue }
-        $n++
         $r = Rect $e
+        if (-not (RectOk $r)) { continue }  # scrolled out of view (same as IsOffscreen)
+        $n++
         if ($r.Left -lt $wr.Left - 1 -or $r.Right -gt $wr.Right + 1 -or $r.Width -lt 20) { $bad += $id }
     }
     return @{ Count = $n; Bad = $bad }
@@ -414,10 +418,12 @@ function Clipped($s) {
 function CheckLcdText($s, [string]$name) {
     $dev = Rect (Find $s 'lcd-device')
     $bad = @()
+    if (-not (RectOk $dev)) { $bad += 'lcd-device not on screen' }
     foreach ($id in @('leave-by', 'countdown', 'mochi-bubble', 'countdown-label')) {
         $e = Find $s $id 1
         if (-not $e) { continue }
         $r = Rect $e
+        if (-not (RectOk $r)) { $bad += "$id not on screen"; continue }
         if ($r.Left -lt $dev.Left - 1 -or $r.Right -gt $dev.Right + 1) { $bad += ("{0} x {1:N0}-{2:N0}" -f $id, $r.Left, $r.Right) }
     }
     Check "lcd_text_inside_$name" ($bad.Count -eq 0) ("LCD x {0:N0}-{1:N0}; outside: {2}" -f $dev.Left, $dev.Right, ($bad -join ', '))
@@ -425,9 +431,13 @@ function CheckLcdText($s, [string]$name) {
 
 # Every timeline row has a sensible height (a row must never push the rest of the route off screen).
 function CheckTimelineRows($s, [string]$name) {
-    $hs = @(FindAllId $s 'timeline-row' | ForEach-Object { [int](Rect $_).Height } | Where-Object { $_ -gt 0 })
+    # Rows scrolled out of view have an empty rectangle: measure the rows on screen, then scroll to the last one.
+    $all = @(FindAllId $s 'timeline-row')
+    $hs = @($all | ForEach-Object { Rect $_ } | Where-Object { -not $_.IsEmpty -and -not [double]::IsInfinity($_.Height) -and $_.Height -gt 0 } | ForEach-Object { [int]$_.Height })
     $max = ($hs | Measure-Object -Maximum).Maximum
-    Check "timeline_row_heights_$name" ($hs.Count -ge 5 -and $max -le 160) "$($hs.Count) rows, heights $($hs -join ',') px (max 160)"
+    Check "timeline_row_heights_$name" ($hs.Count -ge 2 -and $max -le 160) "$($all.Count) rows, $($hs.Count) on screen, heights $($hs -join ',') px (max 160)"
+    $last = ScrollTo $s "timeline-time-$($all.Count - 1)"
+    Check "timeline_last_row_reachable_$name" ($null -ne $last) "arrival row '$(if ($last) { $last.Current.Name })' scrolled into view with the wheel"
 }
 
 function CheckFits($s, [string]$name) {
@@ -543,7 +553,7 @@ foreach ($id in @('card-last-ride', 'card-next', 'route-start', 'last-boarding',
 }
 Check 'next_departure_text' ((NameOf $s 'next-in') -match '^dans \d+ min$') "next '$(NameOf $s 'next-in')', badge '$(NameOf $s 'catch-badge')'"
 $dev = Rect (Find $s 'lcd-device'); $card = Rect (Find $s 'card-last-ride')
-Check 'regular_lcd_left_of_cards' ($dev.Right -le $card.Left + 1) ("LCD x {0:N0}-{1:N0}, cards from x {2:N0}" -f $dev.Left, $dev.Right, $card.Left)
+Check 'regular_lcd_left_of_cards' ((RectOk $dev) -and (RectOk $card) -and $dev.Right -le $card.Left + 1) ("LCD x {0:N0}-{1:N0}, cards from x {2:N0}" -f $dev.Left, $dev.Right, $card.Left)
 CheckFits $s 'home_regular_fr'
 CheckLcdText $s 'regular_fr'
 $mochi = Find $s 'mochi'
@@ -721,7 +731,7 @@ if ($s.W) {
     Check 'layout_narrow' (WaitState $s 'layout=narrow') (LastState $s)
     Check 'narrow_bottom_tabs' ((Has $s 'bottom-tabs') -and -not (Has $s 'top-tabs')) ''
     $dev = Rect (Find $s 'lcd-device'); $card = Rect (Find $s 'card-last-ride')
-    Check 'narrow_lcd_above_cards' ($card.Top -ge $dev.Bottom - 1) ("LCD bottom {0:N0}, card top {1:N0}" -f $dev.Bottom, $card.Top)
+    Check 'narrow_lcd_above_cards' ((RectOk $dev) -and (RectOk $card) -and $card.Top -ge $dev.Bottom - 1 -and [math]::Abs($card.Left - $dev.Left) -le 2) ("LCD bottom {0:N0}, card top {1:N0}" -f $dev.Bottom, $card.Top)
     CheckFits $s 'home_narrow'
     CheckLcdText $s 'narrow'
     Shot $s 'home-fr-narrow'
@@ -766,7 +776,7 @@ if ($s.W) {
         Check 'layout_wide' $true "window $w px wide"
         Check 'wide_route_strip' (Has $s 'route-strip') ''
         $a = Rect (Find $s 'card-last-ride'); $b = Rect (Find $s 'card-next')
-        Check 'wide_cards_side_by_side' ([math]::Abs($a.Top - $b.Top) -le 2 -and $b.Left -ge $a.Right - 1) ''
+        Check 'wide_cards_side_by_side' ((RectOk $a) -and (RectOk $b) -and [math]::Abs($a.Top - $b.Top) -le 2 -and $b.Left -ge $a.Right - 1) ''
         CheckFits $s 'home_wide'
         Shot $s 'home-fr-wide'
     } else {
