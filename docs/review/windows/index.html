@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Métro Pocket — Windows 사용자 검수 (TASK 010-D)</title>
+<style>
+  :root {
+    --shell: #E5E3D7; --shellDark: #C9C6B4; --shellInk: #5E5B4C; --lcd: #B8C79B;
+    --lcdHi: #CBD8AF; --pix2: #526B43; --pix: #293C27; --paper: #F4F2E8; --alert: #8A3B2E;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--shell); color: var(--pix); font: 15px/1.55 -apple-system, "Segoe UI", "Apple SD Gothic Neo", sans-serif; }
+  header { background: var(--pix); color: var(--paper); padding: 20px 28px; }
+  header h1 { margin: 0 0 4px; font-size: 22px; }
+  header p { margin: 0; opacity: .85; }
+  nav { position: sticky; top: 0; z-index: 5; background: var(--shellDark); padding: 8px 28px; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 14px; }
+  nav a { color: var(--pix); text-decoration: none; font-weight: 600; }
+  nav a:hover { text-decoration: underline; }
+  main { max-width: 1240px; margin: 0 auto; padding: 20px 24px 80px; }
+  section { background: var(--paper); border: 1px solid var(--shellDark); border-radius: 16px; padding: 18px 22px; margin: 18px 0; }
+  h2 { margin: 0 0 10px; font-size: 19px; }
+  h3 { margin: 18px 0 8px; font-size: 16px; }
+  .note { background: var(--lcdHi); border-radius: 10px; padding: 10px 14px; margin: 10px 0; }
+  .warn { border: 2px solid var(--alert); border-radius: 10px; padding: 10px 14px; margin: 10px 0; background: #fff8f4; }
+  code, .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 13px; }
+  .hash { word-break: break-all; background: #fff; border: 1px solid var(--shellDark); border-radius: 8px; padding: 8px 10px; display: block; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 14px; }
+  th, td { border: 1px solid var(--shellDark); padding: 6px 9px; text-align: left; vertical-align: top; }
+  th { background: var(--shell); width: 9em; }
+  td { overflow-wrap: anywhere; }
+  @media (max-width: 600px) { main { padding: 12px 8px 60px; } section { padding: 14px 12px; } th { width: 6em; } }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; margin: 12px 0 18px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; align-items: start; }
+  .grid6 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; align-items: start; }
+  figure { margin: 0; }
+  figure img { width: 100%; height: auto; border: 1px solid var(--shellDark); border-radius: 8px; background: #fff; display: block; }
+  figure.narrow img { max-width: 260px; }
+  figcaption { font-size: 13px; color: var(--pix2); margin-top: 4px; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 6px; margin-right: 4px; vertical-align: 1px; }
+  .tag.win { background: var(--pix); color: var(--paper); }
+  .tag.cd { background: var(--lcd); color: var(--pix); }
+  .tag.pc { background: var(--alert); color: #fff; }
+  .diff li { margin: 3px 0; }
+  .check { border-top: 1px solid var(--shellDark); padding: 10px 0; }
+  .check .q { font-weight: 600; }
+  .check .how { font-size: 13px; color: var(--pix2); margin: 2px 0 6px; }
+  .check label { margin-right: 14px; font-size: 14px; cursor: pointer; }
+  .check textarea { width: 100%; margin-top: 6px; min-height: 34px; }
+  textarea, input[type=text] { font: inherit; border: 1px solid var(--shellDark); border-radius: 8px; padding: 6px 8px; background: #fff; color: var(--pix); }
+  input[type=text] { width: 100%; }
+  .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  button { font: inherit; font-weight: 700; background: var(--pix); color: var(--paper); border: 0; border-radius: 10px; padding: 9px 16px; cursor: pointer; margin: 6px 8px 6px 0; }
+  button.secondary { background: var(--shellDark); color: var(--pix); }
+  #copyStatus { font-weight: 600; }
+  #summary { font-weight: 700; }
+  pre { background: #fff; border: 1px solid var(--shellDark); border-radius: 8px; padding: 10px; overflow: auto; font-size: 13px; white-space: pre-wrap; }
+  @media (max-width: 860px) { .pair, .grid3, .row { grid-template-columns: 1fr; } .grid6 { grid-template-columns: repeat(3, 1fr); } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Métro Pocket — Windows 사용자 검수 자료 (TASK 010-D)</h1>
+  <p>이 페이지는 검수 자료입니다. 앱이나 인터랙티브 프로토타입이 아니며, 그림은 모두 실제 Windows 앱 화면을 캡처한 정적 이미지입니다.</p>
+</header>
+<nav>
+  <a href="#source">자료 출처</a><a href="#features">주요 기능</a><a href="#home">Home</a><a href="#route">Route</a><a href="#settings">Settings</a>
+  <a href="#mochi">Mochi 6상태</a><a href="#sizes">창 크기</a><a href="#address">주소 저장</a><a href="#demo">DEMO·시계</a>
+  <a href="#zip">ZIP 받기</a><a href="#visual">시각적 검수</a><a href="#pc">Windows PC 검수</a><a href="#feedback">피드백·복사</a><a href="#unverified">미검증</a>
+</nav>
+<main>
+
+<section id="source">
+  <h2>자료 출처</h2>
+  <table>
+    <tr><th>기준 커밋</th><td><code>47eae14</code> (main)</td></tr>
+    <tr><th>CI run</th><td><a href="https://github.com/JesuisJ/metro-pocket/actions/runs/48691726706">GitHub Actions run 48691726706</a>: 성공. GUI 검사 200/200을 3회 연속 통과했고, 공통 로직 77/77은 4개 환경에서 통과했습니다.</td></tr>
+    <tr><th>스크린샷</th><td>Artifact <code>windows-ui-probe</code>의 <code>pass3/screenshots</code>에서 창 내용 캡처(PrintWindow) 20장과 LCD 부분 캡처 6장을 가져왔습니다. 실행 환경은 GitHub windows-2025 runner(Windows Server 2025, 배율 100%)입니다.</td></tr>
+    <tr><th>Concept D</th><td>승인된 디자인 기준 이미지 <code>design/screenshots/concept-d-*.png</code>(HTML 프로토타입 캡처)입니다.</td></tr>
+  </table>
+  <div class="note">
+    <ul>
+      <li>스크린샷 속 주소와 출발역(“8 rue de l'Exemple-Côté”, “Gare de l'Exemple”)은 테스트용 가상 값입니다.</li>
+      <li>열차 시각은 모두 DEMO 가상 데이터입니다.</li>
+      <li>검사 runner는 UTC 시간대이고, 앱은 Europe/Paris 기준으로 계산합니다.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="features">
+  <h2>주요 기능</h2>
+  <table>
+    <tr><th>화면</th><th>기능</th></tr>
+    <tr><td>Home (Accueil)</td><td>LCD 기기 영역에 다음 내용을 표시합니다.<ul><li>Mochi와 말풍선</li><li>출발까지 남은 시간</li><li>“Pars avant / Leave by” 권장 출발 시각(5분 여유 포함)</li></ul>그 아래 카드에는 마지막 귀가 경로와 다음 열차가 나옵니다.<ul><li>탑승 가능 표시: Attrapable / Juste / Trop tard</li><li>시뮬레이션 선로 위의 열차 그림</li></ul>넓은 창에서는 경로 요약 띠가 추가됩니다.</td></tr>
+    <tr><td>Route (Trajet)</td><td>요약 카드: 출발, 도착, 소요 시간, 환승, 도보, 권장 출발<br>전체 타임라인: 도보, 탑승, 하차, 환승, 집<br>자정 이후 시각에는 <code>+1</code>과 설명이 붙습니다.</td></tr>
+    <tr><td>Settings (Réglages)</td><td><ul><li>집 주소, 수동 출발역 입력과 저장</li><li>주소 검색·현재 위치·PRIM API는 “미연결” 안내만 표시</li><li>FR/EN 전환(바로 저장)</li><li>DEMO 도구: 시나리오 14개, 시계 일시정지·재개·재시작</li></ul></td></tr>
+    <tr><td>공통</td><td><ul><li>창 너비별 레이아웃: 720px 미만 1열, 720px 이상 2단, 1100px 이상 넓은 레이아웃</li><li>화면보다 큰 창은 화면 안으로 줄여서 엽니다.</li><li>단축키: Ctrl+1/2/3(화면), Ctrl+L(언어)</li><li>Windows “애니메이션 표시” 설정을 따릅니다.</li><li>DEMO 배지는 항상 표시됩니다.</li></ul></td></tr>
+    <tr><td>범위 밖</td><td>PRIM API(실제 시각), GPS, 실제 주소 검색, Compact Mode, 코드 서명은 구현하지 않았습니다.</td></tr>
+  </table>
+</section>
+
+<section id="home">
+  <h2>Home: FR / EN, Concept D 비교</h2>
+  <div class="pair">
+    <figure><a href="screenshots/home-fr-regular.png" target="_blank"><img src="screenshots/home-fr-regular.png" alt="Windows Home FR 1000px"></a><figcaption><span class="tag win">Windows</span>Home FR, 창 1000×720(2단 레이아웃)</figcaption></figure>
+    <figure><a href="screenshots/home-en-regular.png" target="_blank"><img src="screenshots/home-en-regular.png" alt="Windows Home EN 1000px"></a><figcaption><span class="tag win">Windows</span>Home EN, 창 1000×720</figcaption></figure>
+  </div>
+  <div class="pair">
+    <figure><a href="screenshots/home-fr-wide.png" target="_blank"><img src="screenshots/home-fr-wide.png" alt="Windows Home FR 1280px"></a><figcaption><span class="tag win">Windows</span>Home FR, 창 1280×800(넓은 레이아웃)</figcaption></figure>
+    <figure><a href="concept-d/concept-d-desktop.png" target="_blank"><img src="concept-d/concept-d-desktop.png" alt="Concept D desktop 1280"></a><figcaption><span class="tag cd">Concept D</span>데스크톱 1280×800 기준 디자인</figcaption></figure>
+  </div>
+  <h3>Concept D와 다른 점 (판단 필요)</h3>
+  <ul class="diff">
+    <li><b>탭 위치</b>: Concept D는 로고 옆 왼쪽, Windows는 오른쪽 시계 옆입니다. 시계에는 초가 표시됩니다.</li>
+    <li><b>Compact 버튼</b>: Windows에는 없습니다. Compact Mode가 이번 범위 밖이기 때문입니다.</li>
+    <li><b>넓은 레이아웃 하단 띠</b>: Concept D는 시간 비율 막대이고, Windows는 정류장별 칩을 나열한 “Résumé”입니다.</li>
+    <li><b>노선 칩과 DEMO 배지 스타일</b>: Windows의 M6 칩은 밝은 녹색 배경입니다. DEMO 배지는 Concept D가 진한 녹색 바탕인데, Windows는 alert 색 테두리입니다.</li>
+    <li><b>“Voir le trajet” 버튼</b>: Concept D는 카드 너비 전체, Windows는 내용 너비입니다.</li>
+    <li><b>남은 시간과 탑승 가능 표시</b>: 두 화면의 값이 다릅니다(17분 vs 18분, Juste vs Attrapable). 캡처 시각이 달라서 생긴 차이이고 디자인 차이가 아닙니다.</li>
+    <li><b>Windows 창 제목 표시줄</b>: OS 기본 모양입니다.</li>
+  </ul>
+</section>
+
+<section id="route">
+  <h2>Route: FR / EN, Concept D 비교</h2>
+  <div class="pair">
+    <figure><a href="screenshots/route-fr-regular.png" target="_blank"><img src="screenshots/route-fr-regular.png" alt="Windows Route FR"></a><figcaption><span class="tag win">Windows</span>Route FR, 1000×720</figcaption></figure>
+    <figure><a href="screenshots/route-en-regular.png" target="_blank"><img src="screenshots/route-en-regular.png" alt="Windows Route EN"></a><figcaption><span class="tag win">Windows</span>Route EN, 1000×720</figcaption></figure>
+  </div>
+  <div class="pair">
+    <figure><a href="screenshots/route-fr-MISSED.png" target="_blank"><img src="screenshots/route-fr-MISSED.png" alt="Windows Route MISSED"></a><figcaption><span class="tag win">Windows</span>Route FR, MISSED 시나리오(놓침 안내)</figcaption></figure>
+    <figure><a href="concept-d/concept-d-desktop-route.png" target="_blank"><img src="concept-d/concept-d-desktop-route.png" alt="Concept D route"></a><figcaption><span class="tag cd">Concept D</span>데스크톱 경로 화면</figcaption></figure>
+  </div>
+</section>
+
+<section id="settings">
+  <h2>Settings: FR / EN, Concept D 비교</h2>
+  <div class="pair">
+    <figure><a href="screenshots/settings-fr-regular.png" target="_blank"><img src="screenshots/settings-fr-regular.png" alt="Windows Settings FR"></a><figcaption><span class="tag win">Windows</span>Settings FR, 1000×720</figcaption></figure>
+    <figure><a href="screenshots/settings-en-regular.png" target="_blank"><img src="screenshots/settings-en-regular.png" alt="Windows Settings EN"></a><figcaption><span class="tag win">Windows</span>Settings EN, 1000×720</figcaption></figure>
+  </div>
+  <div class="grid3">
+    <figure class="narrow"><a href="concept-d/concept-d-mobile-settings.png" target="_blank"><img src="concept-d/concept-d-mobile-settings.png" alt="Concept D settings"></a><figcaption><span class="tag cd">Concept D</span>설정, 모바일 390px</figcaption></figure>
+    <figure class="narrow"><a href="screenshots/settings-fr-narrow.png" target="_blank"><img src="screenshots/settings-fr-narrow.png" alt="Windows Settings narrow"></a><figcaption><span class="tag win">Windows</span>Settings FR, 좁은 창 400px</figcaption></figure>
+  </div>
+</section>
+
+<section id="mochi">
+  <h2>Mochi 6상태 (Windows LCD 부분 캡처)</h2>
+  <div class="grid6">
+    <figure><a href="screenshots/mochi-IDLE.png" target="_blank"><img src="screenshots/mochi-IDLE.png" alt="IDLE"></a><figcaption>IDLE: 30분 초과</figcaption></figure>
+    <figure><a href="screenshots/mochi-READY.png" target="_blank"><img src="screenshots/mochi-READY.png" alt="READY"></a><figcaption>READY: 10~30분</figcaption></figure>
+    <figure><a href="screenshots/mochi-RUN.png" target="_blank"><img src="screenshots/mochi-RUN.png" alt="RUN"></a><figcaption>RUN: 10분 미만</figcaption></figure>
+    <figure><a href="screenshots/mochi-DEADLINE_PASSED.png" target="_blank"><img src="screenshots/mochi-DEADLINE_PASSED.png" alt="DEADLINE_PASSED"></a><figcaption>DEADLINE_PASSED: 권장 시각 지남</figcaption></figure>
+    <figure><a href="screenshots/mochi-MISSED.png" target="_blank"><img src="screenshots/mochi-MISSED.png" alt="MISSED"></a><figcaption>MISSED: 놓침</figcaption></figure>
+    <figure><a href="screenshots/mochi-UNKNOWN.png" target="_blank"><img src="screenshots/mochi-UNKNOWN.png" alt="UNKNOWN"></a><figcaption>UNKNOWN: 데이터 없음, 시각 미표시</figcaption></figure>
+  </div>
+  <div class="pair">
+    <figure><a href="concept-d/concept-d-character-states.png" target="_blank"><img src="concept-d/concept-d-character-states.png" alt="Concept D Mochi states"></a><figcaption><span class="tag cd">Concept D</span>Mochi v2 상태별 기준 그림</figcaption></figure>
+    <div class="note">
+      <ul>
+        <li>스크린샷은 2프레임 애니메이션 중 한 프레임만 보여 줍니다.</li>
+        <li>움직임은 CI에서 같은 영역을 시간 차를 두고 캡처해 그림이 바뀌는 것으로 확인했습니다. 실제 눈으로 보는 속도와 느낌은 Windows PC 검수 항목입니다.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="sizes">
+  <h2>창 크기: 좁은 창 · 일반 창 · 넓은 창</h2>
+  <div class="grid3">
+    <figure class="narrow"><a href="screenshots/home-fr-narrow.png" target="_blank"><img src="screenshots/home-fr-narrow.png" alt="narrow"></a><figcaption><span class="tag win">Windows</span>좁은 창 400px(1열, 하단 탭). 400×800을 요청했지만 화면 높이 768에 맞춰 400×720으로 열렸습니다.</figcaption></figure>
+    <figure class="narrow"><a href="screenshots/home-fr-narrow-scrolled.png" target="_blank"><img src="screenshots/home-fr-narrow-scrolled.png" alt="narrow scrolled"></a><figcaption><span class="tag win">Windows</span>좁은 창, 아래로 스크롤한 화면</figcaption></figure>
+    <figure class="narrow"><a href="concept-d/concept-d-mobile-home.png" target="_blank"><img src="concept-d/concept-d-mobile-home.png" alt="Concept D mobile"></a><figcaption><span class="tag cd">Concept D</span>모바일 390px 기준</figcaption></figure>
+  </div>
+  <div class="pair">
+    <figure><a href="screenshots/home-fr-regular.png" target="_blank"><img src="screenshots/home-fr-regular.png" alt="regular"></a><figcaption><span class="tag win">Windows</span>일반 창 1000px(LCD | 카드 2단)</figcaption></figure>
+    <figure><a href="screenshots/home-fr-wide.png" target="_blank"><img src="screenshots/home-fr-wide.png" alt="wide"></a><figcaption><span class="tag win">Windows</span>넓은 창 1280px(카드 2열 + 요약 띠). 검사하는 동안만 runner 화면을 1440×900으로 바꿔 캡처했습니다.</figcaption></figure>
+  </div>
+  <div class="grid3">
+    <figure class="narrow"><a href="screenshots/home-fr-resized-narrow.png" target="_blank"><img src="screenshots/home-fr-resized-narrow.png" alt="resized"></a><figcaption><span class="tag win">Windows</span>마우스로 창 테두리를 끌어 563px로 줄인 직후 화면(1열 전환)</figcaption></figure>
+    <figure class="narrow"><a href="screenshots/route-fr-narrow.png" target="_blank"><img src="screenshots/route-fr-narrow.png" alt="route narrow"></a><figcaption><span class="tag win">Windows</span>Route, 좁은 창</figcaption></figure>
+    <figure class="narrow"><a href="concept-d/concept-d-mobile-route.png" target="_blank"><img src="concept-d/concept-d-mobile-route.png" alt="Concept D mobile route"></a><figcaption><span class="tag cd">Concept D</span>모바일 경로</figcaption></figure>
+  </div>
+</section>
+
+<section id="address">
+  <h2>주소 입력 및 저장</h2>
+  <div class="pair">
+    <figure><a href="screenshots/settings-fr-saved.png" target="_blank"><img src="screenshots/settings-fr-saved.png" alt="saved"></a><figcaption><span class="tag win">Windows</span>가상 주소와 수동 출발역을 실제 키 입력(악센트 ô 포함)으로 입력하고 저장한 직후 화면. “Enregistré sur cet appareil.”가 표시됩니다.</figcaption></figure>
+    <div class="note">
+      <p>CI에서 자동으로 확인한 것:</p>
+      <ul>
+        <li>입력하는 동안 포커스가 유지되고 입력이 끊기지 않았습니다.</li>
+        <li>저장하면 설정 파일에 기록되었습니다.</li>
+        <li>앱을 다시 켜도 주소·출발역·언어가 그대로였습니다.</li>
+        <li>로그에 입력한 장소가 남지 않았습니다.</li>
+      </ul>
+      <p>재실행 후 화면은 검사 로그로만 확인했고 별도 스크린샷은 없습니다. 복사·붙여넣기는 자동 검사하지 않았습니다. 두 가지 모두 Windows PC 검수 항목입니다.</p>
+    </div>
+  </div>
+</section>
+
+<section id="demo">
+  <h2>DEMO 시나리오 변경과 시계 일시정지</h2>
+  <div class="pair">
+    <figure><a href="screenshots/settings-fr-demo-tools.png" target="_blank"><img src="screenshots/settings-fr-demo-tools.png" alt="demo tools paused"></a><figcaption><span class="tag win">Windows</span>DEMO 도구, <b>시계 일시정지 상태</b>. 상단 시계가 “23:50:28 II”이고 “Horloge DEMO : en pause”가 표시됩니다.</figcaption></figure>
+    <figure class="narrow"><a href="screenshots/settings-fr-narrow-demo-tools.png" target="_blank"><img src="screenshots/settings-fr-narrow-demo-tools.png" alt="demo tools narrow"></a><figcaption><span class="tag win">Windows</span>DEMO 도구, 좁은 창</figcaption></figure>
+  </div>
+  <h3>시나리오를 바꾼 뒤 Home 화면</h3>
+  <div class="pair">
+    <figure><a href="screenshots/home-fr-MISSED.png" target="_blank"><img src="screenshots/home-fr-MISSED.png" alt="MISSED"></a><figcaption><span class="tag win">Windows</span>MISSED: 놓침 안내, 권장 출발 시각 숨김</figcaption></figure>
+    <figure><a href="screenshots/home-fr-UNKNOWN.png" target="_blank"><img src="screenshots/home-fr-UNKNOWN.png" alt="UNKNOWN"></a><figcaption><span class="tag win">Windows</span>UNKNOWN: 시각을 표시하지 않고 “--”</figcaption></figure>
+    <figure><a href="screenshots/home-fr-after-midnight.png" target="_blank"><img src="screenshots/home-fr-after-midnight.png" alt="after midnight"></a><figcaption><span class="tag win">Windows</span>Après minuit: 자정 이후 시나리오</figcaption></figure>
+    <figure><a href="screenshots/home-fr-stale-data.png" target="_blank"><img src="screenshots/home-fr-stale-data.png" alt="stale"></a><figcaption><span class="tag win">Windows</span>Données anciennes: 오래된 데이터 안내</figcaption></figure>
+  </div>
+  <div class="note">
+    <p>시나리오 14개는 모두 CI에서 실제 클릭으로 바꿨고, 각각 Mochi 상태와 안내 문구를 자동으로 확인했습니다. 스크린샷은 대표 시나리오만 남겼습니다.</p>
+    <p>시계의 재개와 재시작은 자동 검사로 확인했습니다. 화면에서 시간이 흐르는 모습은 Windows PC 검수 항목입니다.</p>
+  </div>
+</section>
+
+<section id="zip">
+  <h2>Windows 실행 ZIP 받기</h2>
+  <table>
+    <tr><th>Artifact</th><td><code>MetroPocket-win-x64</code>(68.2 MB). 받으면 안에 <code>MetroPocket-win-x64.zip</code>과 <code>MetroPocket-win-x64.zip.sha256</code>이 들어 있습니다.</td></tr>
+    <tr><th>다운로드</th><td><a href="https://github.com/JesuisJ/metro-pocket/actions/runs/48691726706/artifacts/16478012420">Artifact 직접 링크</a> 또는 <a href="https://github.com/JesuisJ/metro-pocket/actions/runs/48691726706">run 페이지</a> 하단 Artifacts 목록(GitHub 로그인 필요)</td></tr>
+    <tr><th>보관 만료</th><td><b>2026-12-25 01:48 UTC</b>(파리 시각 02:48). 스크린샷 Artifact <code>windows-ui-probe</code>는 2027-01-10까지입니다.</td></tr>
+    <tr><th>내부 ZIP SHA-256</th><td><span class="hash mono">959F3039AE5FEA07122746AB461E2307573F1ACC2C819F65A372D66F80423BE5</span>CI가 계산한 값입니다. Mac에서 받은 파일을 <code>shasum -a 256</code>으로 다시 계산해 같은 값임을 확인했습니다.</td></tr>
+    <tr><th>구성</th><td>파일 470개, 압축을 풀면 약 171 MB. x64 Windows 10/11용 self-contained 앱이라 .NET을 따로 설치할 필요가 없습니다.</td></tr>
+  </table>
+  <h3>검증과 실행 순서 (Windows PC)</h3>
+  <ol>
+    <li>Artifact를 받아 압축을 풉니다. <code>MetroPocket-win-x64.zip</code>과 <code>.sha256</code> 파일이 나옵니다.</li>
+    <li>PowerShell에서 <code>(Get-FileHash .\MetroPocket-win-x64.zip -Algorithm SHA256).Hash</code>를 실행합니다. 결과가 위 값, 그리고 <code>.sha256</code> 파일 내용과 같은지 확인합니다. 다르면 실행하지 마세요.</li>
+    <li><code>MetroPocket-win-x64.zip</code>을 <b>새 빈 폴더</b>에 풀고 <code>MetroPocket.exe</code>를 실행합니다. 관리자 권한은 필요 없습니다.</li>
+    <li>검수가 끝난 뒤 저장된 설정을 지우려면 PowerShell에서 <code>.\MetroPocket.exe --reset</code>를 실행합니다.</li>
+  </ol>
+  <p>Mac에서는 SHA-256 확인만 할 수 있습니다: <code>shasum -a 256 MetroPocket-win-x64.zip</code></p>
+  <div class="warn">
+    <b>코드 서명 / SmartScreen 주의</b>
+    <ul>
+      <li>이 ZIP은 코드 서명이 없습니다. 실행하면 “Windows의 PC 보호”(Microsoft Defender SmartScreen) 경고가 나올 수 있습니다. 압축을 풀기 전에 ZIP 파일 속성에서 “차단 해제”가 보일 수도 있습니다.</li>
+      <li><b>SmartScreen과 Defender를 끄지 마세요.</b></li>
+      <li>위 링크(JesuisJ/metro-pocket의 main CI run)에서 받았고 SHA-256이 일치할 때만 “추가 정보 → 실행”을 선택하세요.</li>
+      <li>회사·학교 PC처럼 관리자가 실행을 막아 둔 경우에는 우회하지 말고 검수를 중단해 주세요.</li>
+    </ul>
+  </div>
+  <h3>Artifact가 만료된 뒤 다시 만드는 방법</h3>
+  <ol>
+    <li>GitHub 저장소 → Actions → <b>windows</b> workflow → <b>Run workflow</b> → Branch <code>main</code> → 실행. workflow_dispatch를 쓰고, 공개 저장소 표준 runner라 무료입니다.</li>
+    <li>약 10분 뒤 새 run의 Artifacts에서 <code>MetroPocket-win-x64</code>를 받습니다. GUI 검사 200개 × 3회도 다시 실행됩니다.</li>
+    <li>새 ZIP의 SHA-256은 <b>위 값과 다릅니다</b>. 빌드할 때마다 파일 시각이 달라지기 때문입니다. 새 ZIP은 같은 Artifact에 들어 있는 <code>.sha256</code> 파일과 비교하세요.</li>
+    <li>Windows PC에서 직접 빌드할 수도 있습니다. .NET SDK 10.0.100 이상이 필요하고(<code>apps/windows/global.json</code>), <code>apps/windows</code> 폴더에서 다음을 실행합니다.<br><code>dotnet publish src/MetroPocket.App/MetroPocket.App.csproj -c Release -r win-x64 -p:Platform=x64 -o out\MetroPocket</code></li>
+  </ol>
+  <p>자세한 절차는 <code>docs/WINDOWS_REVIEW.md</code>에 있습니다.</p>
+</section>
+
+<section id="visual">
+  <h2>시각적 검수 (이 페이지의 스크린샷으로 판정)</h2>
+  <p>각 항목에 통과 / 문제 / 보류를 고르고, 문제가 있으면 메모를 적어 주세요. 입력 내용은 이 브라우저에 자동 저장됩니다(localStorage, 외부 전송 없음).</p>
+  <div id="visualList"></div>
+</section>
+
+<section id="pc">
+  <h2>실제 Windows PC 검수 <span class="tag pc">실행 필요</span></h2>
+  <div class="warn">
+    <ul>
+      <li>아래 항목은 <b>스크린샷으로 판정할 수 없습니다.</b> Windows PC에서 앱을 직접 실행한 경우에만 “통과”를 선택해 주세요.</li>
+      <li>실행하지 않았다면 “미실행”으로 두세요. 미실행 항목은 결과 요약에서 검수 완료로 집계하지 않습니다.</li>
+    </ul>
+  </div>
+  <div class="row">
+    <div><label>Windows 버전(예: Windows 11 24H2)<input type="text" id="envWin"></label></div>
+    <div><label>디스플레이 배율(예: 100%, 150%)<input type="text" id="envScale"></label></div>
+    <div><label>키보드 배열(예: AZERTY, 한국어)<input type="text" id="envKbd"></label></div>
+  </div>
+  <div id="pcList"></div>
+</section>
+
+<section id="feedback">
+  <h2>전체 피드백과 결과 복사</h2>
+  <label for="general">전체 의견(디자인, 사용감, 수정 요청 등)</label>
+  <textarea id="general" rows="5" style="width:100%"></textarea>
+  <p id="summary"></p>
+  <button id="copyBtn">검수 결과 복사</button>
+  <button id="resetBtn" class="secondary">입력 초기화</button>
+  <span id="copyStatus" role="status"></span>
+  <p>복사한 결과는 Claude 대화창에 그대로 붙여 넣으면 됩니다. 아래는 미리보기입니다.</p>
+  <pre id="preview"></pre>
+</section>
+
+<section id="unverified">
+  <h2>미검증 항목 (자동 검사로 확인하지 못한 것)</h2>
+  <ul>
+    <li>실제 Windows PC 실행, 사용자 직접 검수</li>
+    <li>Windows 10, ARM64, 다중 모니터</li>
+    <li>배율 125%·150%·200%(HiDPI): runner는 100%만 제공합니다.</li>
+    <li>1440×900보다 큰 실제 해상도: 넓은 레이아웃은 1280px 창으로만 확인했습니다.</li>
+    <li>IME(한국어 등)와 실제 AZERTY 키보드: 악센트는 유니코드 키 이벤트로만 확인했습니다.</li>
+    <li>복사·붙여넣기(클립보드)</li>
+    <li>Narrator 실제 읽기, 고대비 테마, 터치·펜 입력</li>
+    <li>장시간 실행과 메모리: 한 번 검사에 최대 약 3분 실행했습니다.</li>
+    <li>SmartScreen 실제 동작(서명 없는 앱)</li>
+    <li>Windows에서 UTC가 아닌 PC 시간대로 실행: 공통 로직은 Ubuntu에서 3개 시간대로 통과했습니다.</li>
+    <li>애니메이션이 실제 눈에 어떻게 보이는지(속도, 부드러움)</li>
+  </ul>
+</section>
+
+</main>
+<script>
+(function () {
+  "use strict";
+  var VISUAL = [
+    ["v-concept", "Concept D 디자인 일치", "색상 팔레트, LCD 기기, 카드, 픽셀 폰트 사용 위치. 위 ‘Concept D와 다른 점’ 목록이 허용 가능한지 함께 판단"],
+    ["v-mochi", "Mochi 디자인", "6상태 그림과 소품, LCD 안 배치, 말풍선 문구"],
+    ["v-home", "Home 화면", "정보 순서(LCD → 마지막 경로 → 다음 열차), 권장 출발과 마지막 탑승 라벨 구분, +1 설명"],
+    ["v-route", "Route 화면", "요약 카드, 타임라인 아이콘과 시각, MISSED 안내"],
+    ["v-settings", "Settings 화면", "입력 칸, 미연결 안내, 언어 선택, 저장 피드백, DEMO 도구"],
+    ["v-text", "FR/EN 텍스트", "번역, 악센트, 대소문자, 단위(min) 표기"],
+    ["v-sizes", "화면 크기별 레이아웃", "좁은 창(1열, 하단 탭), 일반 창(2단), 넓은 창(카드 2열 + 요약 띠)"],
+    ["v-clip", "텍스트 잘림 및 요소 겹침", "모든 스크린샷에서 잘린 글자, 겹친 요소, 어색한 줄바꿈"],
+    ["v-demo", "DEMO 및 미연결 기능 안내", "DEMO 배지, ‘simulée’ 표시, 주소 검색·위치·PRIM 미연결 안내"]
+  ];
+  var PC = [
+    ["p-launch", "앱 실행 및 정상 종료", "ZIP을 새 폴더에 풀고 실행 → 창 닫기(X). 오류 창이나 남은 프로세스가 없는지 작업 관리자에서 확인"],
+    ["p-nav", "화면 전환", "탭 클릭, Ctrl+1/2/3, Tab/Enter로 Accueil·Trajet·Réglages 이동"],
+    ["p-count", "카운트다운 및 애니메이션", "1분 이상 지켜보며 남은 분이 줄어드는지, Mochi와 선로 위 열차가 움직이는지 확인. Windows 설정 > 접근성 > 시각 효과 > 애니메이션 효과를 끄면 멈추는지도 확인(확인 후 원래대로)"],
+    ["p-address", "주소 입력, 저장 및 재실행", "가상 주소(예: 8 rue de l'Exemple-Côté)와 수동 출발역 입력 → Enregistrer → 앱 종료 후 다시 실행해도 유지되는지. 실제 집 주소는 넣지 마세요"],
+    ["p-lang", "언어 전환 및 유지", "English 선택 → 전체 화면이 영어인지, 재실행 후에도 영어인지. Ctrl+L로도 전환"],
+    ["p-kbd", "키보드 입력 및 악센트", "é è ê ç ô 같은 악센트 입력(AZERTY 또는 한국어 IME 포함), Backspace, 방향키, 커서 이동"],
+    ["p-clip", "복사·붙여넣기", "메모장의 텍스트를 Ctrl+V로 주소 칸에 붙여넣기, 주소 칸 텍스트를 Ctrl+C로 복사. 마우스 오른쪽 메뉴도 확인"],
+    ["p-resize", "창 크기 변경", "창 테두리를 끌어 좁게(1열) / 넓게(2단, 1100px 이상 카드 2열), 최대화·복원 시 잘림이나 깜박임이 없는지"],
+    ["p-demo", "DEMO 시나리오 변경", "Réglages > DEMO 도구에서 시나리오 몇 개를 골라 Home의 Mochi와 안내가 바뀌는지"],
+    ["p-clock", "시계 일시정지 및 재개", "일시정지 → 상단 시계에 ‘II’가 붙고 멈춤 → 재개하면 다시 흐름 → 재시작하면 시나리오 시작 시각으로"]
+  ];
+  var KEY = "metro-pocket-windows-review-v1";
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { state = {}; }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} render(); }
+
+  function build(containerId, items, options) {
+    var box = document.getElementById(containerId);
+    items.forEach(function (it) {
+      var id = it[0];
+      var div = document.createElement("div");
+      div.className = "check";
+      var q = document.createElement("div"); q.className = "q"; q.textContent = it[1]; div.appendChild(q);
+      var how = document.createElement("div"); how.className = "how"; how.textContent = it[2]; div.appendChild(how);
+      options.forEach(function (opt) {
+        var lab = document.createElement("label");
+        var r = document.createElement("input");
+        r.type = "radio"; r.name = id; r.value = opt;
+        if ((state[id] || options[options.length - 1]) === opt) r.checked = true;
+        r.addEventListener("change", function () { state[id] = opt; save(); });
+        lab.appendChild(r); lab.appendChild(document.createTextNode(" " + opt));
+        div.appendChild(lab);
+      });
+      var t = document.createElement("textarea");
+      t.placeholder = "메모(문제가 있으면 어느 화면의 무엇인지)";
+      t.value = state[id + ":note"] || "";
+      t.addEventListener("input", function () { state[id + ":note"] = t.value; save(); });
+      div.appendChild(t);
+      box.appendChild(div);
+    });
+  }
+  var VOPTS = ["통과", "문제", "보류"];
+  var POPTS = ["통과", "문제", "미실행"];
+  build("visualList", VISUAL, VOPTS);
+  build("pcList", PC, POPTS);
+  ["envWin", "envScale", "envKbd", "general"].forEach(function (id) {
+    var el = document.getElementById(id);
+    el.value = state[id] || "";
+    el.addEventListener("input", function () { state[id] = el.value; save(); });
+  });
+
+  function val(id, opts) { return state[id] || opts[opts.length - 1]; }
+  function count(items, opts) {
+    var c = {}; opts.forEach(function (o) { c[o] = 0; });
+    items.forEach(function (it) { c[val(it[0], opts)]++; });
+    return c;
+  }
+  function text() {
+    var v = count(VISUAL, VOPTS), p = count(PC, POPTS);
+    var lines = [];
+    lines.push("TASK 010-D Windows 사용자 검수 결과");
+    lines.push("기준: main 47eae14 / CI run 48691726706 / ZIP SHA-256 959F3039…0423BE5");
+    lines.push("");
+    lines.push("[시각적 검수] 통과 " + v["통과"] + " · 문제 " + v["문제"] + " · 보류 " + v["보류"] + " (총 " + VISUAL.length + ")");
+    VISUAL.forEach(function (it) {
+      var n = (state[it[0] + ":note"] || "").trim();
+      lines.push("- " + it[1] + ": " + val(it[0], VOPTS) + (n ? " — " + n.replace(/\s+/g, " ") : ""));
+    });
+    lines.push("");
+    lines.push("[실제 Windows PC 검수] 통과 " + p["통과"] + " · 문제 " + p["문제"] + " · 미실행 " + p["미실행"] + " (총 " + PC.length + ")");
+    lines.push("환경: Windows " + (state.envWin || "(미입력)") + " / 배율 " + (state.envScale || "(미입력)") + " / 키보드 " + (state.envKbd || "(미입력)"));
+    PC.forEach(function (it) {
+      var n = (state[it[0] + ":note"] || "").trim();
+      lines.push("- " + it[1] + ": " + val(it[0], POPTS) + (n ? " — " + n.replace(/\s+/g, " ") : ""));
+    });
+    if (p["미실행"] > 0) lines.push("※ 미실행 " + p["미실행"] + "개 항목은 검수 완료가 아님");
+    lines.push("");
+    lines.push("[전체 의견]");
+    lines.push((state.general || "").trim() || "(없음)");
+    return lines.join("\n");
+  }
+  function render() {
+    var v = count(VISUAL, VOPTS), p = count(PC, POPTS);
+    document.getElementById("summary").textContent =
+      "현재 상태: 시각적 검수 통과 " + v["통과"] + "/" + VISUAL.length + " (문제 " + v["문제"] + ") · " +
+      "Windows PC 검수 통과 " + p["통과"] + "/" + PC.length + " (문제 " + p["문제"] + ", 미실행 " + p["미실행"] + ")";
+    document.getElementById("preview").textContent = text();
+  }
+  function fallbackCopy(s) {
+    var ta = document.createElement("textarea");
+    ta.value = s; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    var ok = false; try { ok = document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(ta); return ok;
+  }
+  document.getElementById("copyBtn").addEventListener("click", function () {
+    var s = text(), st = document.getElementById("copyStatus");
+    function done(ok) { st.textContent = ok ? "복사했습니다." : "자동 복사가 막혔습니다. 아래 미리보기를 선택해 복사해 주세요."; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(s).then(function () { done(true); }, function () { done(fallbackCopy(s)); });
+    } else { done(fallbackCopy(s)); }
+  });
+  document.getElementById("resetBtn").addEventListener("click", function () {
+    if (!confirm("입력한 검수 결과와 메모를 모두 지울까요?")) return;
+    state = {}; try { localStorage.removeItem(KEY); } catch (e) {}
+    location.reload();
+  });
+  render();
+})();
+</script>
+</body>
+</html>

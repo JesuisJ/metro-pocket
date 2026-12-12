@@ -598,3 +598,21 @@ LCD 잘림과 경로 행 높이는 자동 검사가 아니라 스크린샷을 �
 Linux 앱 검사는 실행할 때마다 `docs/evidence/linux/` 스크린샷 일부를 다시 만든다(바이트 차이만 있음). 이 파일들은 커밋하지 않고 원래 상태로 되돌렸다. 한 번은 로컬 커밋에 섞였는데, push 전에 발견해 해당 커밋에서 빼고 고쳤다.
 
 미검증: 실제 Windows PC, 사용자 직접 검수, Windows 10, ARM64, HiDPI 배율, IME·실제 키보드 배열, Narrator, 고대비, 터치, 장시간 실행, SmartScreen 동작, Windows에서 UTC가 아닌 PC 시간대.
+
+## 2026-12-12 — TASK 010-D: Windows 사용자 검수 준비 (Issue #18)
+
+앱 코드, CI workflow, 다른 플랫폼은 바꾸지 않았고 CI를 다시 실행하지 않았다. 아래는 검수 자료에 대한 검증이다.
+
+| 확인 | 방법 | 결과 |
+|---|---|---|
+| 스크린샷 출처 | `gh run download 48691726706 -n windows-ui-probe` (main, commit 47eae14) | pass3 screenshots 44장 중 26장 사용(PrintWindow 20 + LCD 6) |
+| 개인정보 | 스크린샷 속 입력값을 `ui-probe.ps1`의 가상 값과 대조 | 가상 주소 `8 rue de l'Exemple-Côté`, 가상 역 `Gare de l'Exemple`만 있음 |
+| ZIP SHA-256 | Artifact의 `.sha256` 파일과 Mac `shasum -a 256` 비교 | 둘 다 `959F3039AE5FEA07122746AB461E2307573F1ACC2C819F65A372D66F80423BE5` |
+| Artifact 만료 | `gh api .../runs/48691726706/artifacts` | `MetroPocket-win-x64` 2026-12-25T01:48:39Z, `windows-ui-probe` 2027-01-10T01:48:38Z |
+| 검수 페이지 로딩 | Claude 내장 브라우저에서 열고 `document.images` 검사 | 이미지 34개 모두 로드(깨진 이미지 0) |
+| 체크리스트·결과 복사 | 내장 브라우저에서 선택·메모 입력 후 요약과 미리보기 확인 | 시각 9개, PC 10개 항목. 집계와 미리보기 텍스트 갱신 정상, 미실행 항목은 별도 표시 |
+| 레이아웃 | 내장 브라우저 좁은 폭(약 550px), headless Chrome 1280px 전체 렌더 | 표·이미지 넘침 없음 |
+
+내장 브라우저는 페이지를 `data:` URL로 열어 localStorage가 꺼져 있었다. 자동 저장은 이 환경에서 확인하지 못했고, 꺼져 있어도 페이지가 오류 없이 동작하는 것만 확인했다. 클립보드 복사 버튼은 실제 브라우저에서 사용자가 누를 때 확인된다.
+
+미검증: 실제 Windows PC 실행 항목 10개 전부(사용자 검수 대상), 그 외 [WINDOWS_REVIEW.md §6](WINDOWS_REVIEW.md#6-미검증-항목).

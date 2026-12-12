@@ -129,6 +129,8 @@ GUI 검사 `apps/windows/tools/ui-probe.ps1`은 Windows 기본 구성만 사용�
 
 ## 6. 실행 ZIP 받는 방법 (사용자 검수용)
 
+> 사용자 검수에는 main run [48691726706](https://github.com/JesuisJ/metro-pocket/actions/runs/48691726706)의 Artifact를 기준으로 삼는다. 전체 SHA-256, 만료일, 재생성 방법은 [WINDOWS_REVIEW.md](WINDOWS_REVIEW.md)에, 스크린샷 비교 검수 페이지는 `docs/review/windows/index.html`에 있다(TASK 010-D). 아래 절차의 run 48689572339은 작업 브랜치 기준이다.
+
 1. [run 48689572339](https://github.com/JesuisJ/metro-pocket/actions/runs/48689572339) → Artifacts → `MetroPocket-win-x64`(14일 보관) 다운로드
 2. 안에 있는 `MetroPocket-win-x64.zip.sha256`의 값과 ZIP의 SHA-256을 비교(PowerShell: `Get-FileHash MetroPocket-win-x64.zip`)
 3. ZIP을 새 폴더에 풀고 `MetroPocket.exe` 실행(x64 Windows 10/11, .NET 설치 불필요)

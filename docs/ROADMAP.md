@@ -42,6 +42,8 @@
 - [x] TASK 010-A: Windows 개발 환경 조사와 MVP 계획 (#18, [TASK010_WINDOWS_PLAN.md](TASK010_WINDOWS_PLAN.md))
 - [x] TASK 010-B: Windows CI 환경 검증(최소 WinUI 3 창, GUI 자동화 43/43, 스크린샷) + C# 공통 로직 77개 테스트 (#18, [WINDOWS_ENV.md](WINDOWS_ENV.md))
 - [ ] TASK 010-C: Windows 네이티브 MVP (C# + WinUI 3) — 구현 완료, GUI 자동 검사 200개 × 3회 연속 통과(run 48689572339). **사용자 최종 검수 대기** (#18 In Progress). 실제 Windows PC·HiDPI·IME·Narrator 미검증, PRIM·GPS·주소 검색·Compact Mode·코드 서명 미구현. [WINDOWS_MVP.md](WINDOWS_MVP.md)
+- [x] TASK 010-C 자동 검증 결과 승인 (2026-12-12). 실제 Windows PC 사용자 검수는 아직 승인 전
+- [ ] TASK 010-D: Windows 사용자 검수 준비 — 검수 HTML 페이지(`docs/review/windows/index.html`), ZIP 다운로드·SHA-256·재생성 안내 완료. **사용자 검수 결과 대기** (#18 In Progress). [WINDOWS_REVIEW.md](WINDOWS_REVIEW.md)
 - [x] iOS 구현 및 시뮬레이터 빌드/실행 (TASK 007)
 - [ ] Git commit, 승인된 공개 push
 
@@ -123,3 +125,10 @@
 - 3개 화면, Mochi 6상태 애니메이션, DEMO 시나리오 14개, FR/EN·주소·출발역 저장과 복원, 3단계 창 레이아웃, 키보드 단축키, 앱 아이콘: [WINDOWS_MVP.md](WINDOWS_MVP.md)
 - GitHub Actions에서 실제 WinUI 앱 GUI 검사 200개를 3회 연속 통과(run 48689572339). 공통 로직 77개 유지, 기존 4개 플랫폼 회귀 통과
 - 다음: 사용자 최종 검수(실제 Windows PC 또는 VM, 별도 승인). VM 설치·전체 플랫폼 마무리 TASK는 사용자 승인 전까지 시작하지 않음
+
+## 2026-12-12 — TASK 010-D: Windows 사용자 검수 준비 (Issue #18)
+- TASK 010-C 자동 검증 결과 승인(GUI 200/200 × 6회, 공통 로직 77/77, 4개 플랫폼 회귀, main run 48691726706)
+- main run의 실제 Windows 스크린샷 26장과 Concept D 기준 이미지 6장으로 검수 페이지 `docs/review/windows/index.html`을 만들었다. 체크리스트, 피드백 입력, 결과 복사 기능 포함
+- 실행 ZIP 다운로드, 전체 SHA-256, 만료일(2026-12-25), SmartScreen 주의, Artifact 재생성 방법: [WINDOWS_REVIEW.md](WINDOWS_REVIEW.md)
+- 앱 코드와 CI는 바꾸지 않았고 CI를 다시 실행하지 않았다
+- 다음: 사용자 검수 결과 수신. 그 전에는 TASK 010-E와 TASK 011을 시작하지 않는다

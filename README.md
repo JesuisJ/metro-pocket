@@ -1,6 +1,6 @@
 # Métro Pocket
 
-> 🚧 **개발 초기 단계입니다.** macOS 앱은 **DEMO 데이터로 실행되며 사용자 검수를 거쳐 승인되었습니다**(2026-11-27). iOS 앱은 시뮬레이터에서 DEMO 데이터로 실행되며 사용자 검수를 거쳐 승인되었습니다(2026-12-05, 실제 iPhone 미검증). Android 앱은 에뮬레이터에서 DEMO 데이터로 실행되며 사용자 검수를 거쳐 승인되었습니다(2026-12-09, 실제 Android 기기 미검증). 실제 교통 API는 아직 연결하지 않았습니다. Linux 앱(C11 + GTK 4)은 Docker의 Ubuntu 24.04에서 DEMO 데이터로 실행되며 사용자 검수 12/12를 거쳐 승인되었습니다(2026-12-10, 실제 Linux PC 미검증). Windows 앱(C# + WinUI 3)은 DEMO 데이터로 3개 화면을 구현했고, GitHub Actions의 Windows runner에서 실제 앱 GUI 자동 검사 200개를 3회 연속 통과했습니다(2026-12-11). 사용자 검수 전이며 실제 Windows PC는 미검증입니다([docs/WINDOWS_MVP.md](docs/WINDOWS_MVP.md)). Linux 개발 환경(Docker + Ubuntu 24.04 + GTK4, VNC로 화면 확인)은 승인되었습니다(2026-12-10).
+> 🚧 **개발 초기 단계입니다.** macOS 앱은 **DEMO 데이터로 실행되며 사용자 검수를 거쳐 승인되었습니다**(2026-11-27). iOS 앱은 시뮬레이터에서 DEMO 데이터로 실행되며 사용자 검수를 거쳐 승인되었습니다(2026-12-05, 실제 iPhone 미검증). Android 앱은 에뮬레이터에서 DEMO 데이터로 실행되며 사용자 검수를 거쳐 승인되었습니다(2026-12-09, 실제 Android 기기 미검증). 실제 교통 API는 아직 연결하지 않았습니다. Linux 앱(C11 + GTK 4)은 Docker의 Ubuntu 24.04에서 DEMO 데이터로 실행되며 사용자 검수 12/12를 거쳐 승인되었습니다(2026-12-10, 실제 Linux PC 미검증). Windows 앱(C# + WinUI 3)은 DEMO 데이터로 3개 화면을 구현했고, GitHub Actions의 Windows runner에서 실제 앱 GUI 자동 검사 200개를 3회 연속 통과했습니다(2026-12-11). 자동 검증 결과는 승인되었고(2026-12-12), 사용자 검수를 준비 중입니다. 실제 Windows PC는 미검증입니다([docs/WINDOWS_MVP.md](docs/WINDOWS_MVP.md), 검수 안내 [docs/WINDOWS_REVIEW.md](docs/WINDOWS_REVIEW.md)). Linux 개발 환경(Docker + Ubuntu 24.04 + GTK4, VNC로 화면 확인)은 승인되었습니다(2026-12-10).
 
 ## 프로젝트 소개
 
@@ -113,6 +113,7 @@ metro-pocket/
 - Windows 개발 환경 조사와 MVP 계획 (TASK 010-A) — [docs/TASK010_WINDOWS_PLAN.md](docs/TASK010_WINDOWS_PLAN.md)
 - Windows 개발 환경 검증과 C# 공통 로직 (TASK 010-B): GitHub Actions에서 WinUI 3 빌드·실행·GUI 자동화·스크린샷 — [docs/WINDOWS_ENV.md](docs/WINDOWS_ENV.md)
 - Windows 네이티브 MVP (TASK 010-C): C# + WinUI 3, 3개 화면, Mochi 6상태, DEMO 시나리오 14개, FR/EN, 설정 저장, 3단계 창 레이아웃, 앱 아이콘. GUI 자동 검사 200개 × 3회 연속 통과. **사용자 검수 전**. 미구현: PRIM·GPS·실제 주소 검색·Compact Mode·코드 서명 — [docs/WINDOWS_MVP.md](docs/WINDOWS_MVP.md)
+- Windows 사용자 검수 자료 (TASK 010-D): 실제 Windows 스크린샷과 Concept D 비교 검수 페이지 `docs/review/windows/index.html`, ZIP 다운로드·SHA-256·재생성 안내 — [docs/WINDOWS_REVIEW.md](docs/WINDOWS_REVIEW.md)
 - Android 네이티브 앱 (TASK 008-C): Kotlin + Jetpack Compose, 핵심 로직 테스트 65개와 에뮬레이터 UI 테스트 8개 통과, 실제 실행 검증 39개 항목 통과, 화면 키보드(프랑스어 악센트) 입력 확인, 사용자 검수 승인 (TASK 008-C~E, 2026-12-09)
 - 교통 API 문서 조사 (실제 요청은 아직 안 함)
 
@@ -174,6 +175,7 @@ GitHub Actions(`.github/workflows/windows.yml`)가 Windows runner에서 공통 �
 
 - 실행 파일: Actions run 페이지의 Artifact `MetroPocket-win-x64`에 있는 ZIP을 새 폴더에 풀고 `MetroPocket.exe`를 실행합니다(x64, .NET 설치 불필요, 코드 서명 없음). 실제 Windows PC에서는 아직 검증하지 않았습니다.
 - 옵션: `MetroPocket.exe --help` (예: `--scenario=RUN --lang=en --screen=route`)
+- 사용자 검수: Mac에서 `open docs/review/windows/index.html`로 검수 페이지(실제 Windows 스크린샷, Concept D 비교, 체크리스트)를 엽니다. 다운로드·SHA-256·만료 후 재생성 방법은 [docs/WINDOWS_REVIEW.md](docs/WINDOWS_REVIEW.md)에 있습니다.
 - 기능, 검증 결과, 스크린샷 위치, 받는 방법: [docs/WINDOWS_MVP.md](docs/WINDOWS_MVP.md). 환경 검증: [docs/WINDOWS_ENV.md](docs/WINDOWS_ENV.md)
 
 ### 환경 변수 (실제 API, 개발 예정)
