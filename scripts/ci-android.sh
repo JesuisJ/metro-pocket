@@ -35,9 +35,10 @@ check "shared sweep test ran and passed (SweepTest)" "grep -q 'tests=\"1\" skipp
 check "instrumentation test APK built" "[ -s '$TEST_APK' ]"
 
 echo "== 2. APK content"
+check "debug APK built" "[ -s '$APK' ]"
 AAPT="$(ls -d "$ANDROID_HOME"/build-tools/*/aapt2 2>/dev/null | sort -V | tail -1)"
 "$AAPT" dump permissions "$APK" > "$TMP/perm.txt" 2>&1
-check "no INTERNET permission in the APK" "[ -s '$TMP/perm.txt' ] && ! grep -q 'android.permission.INTERNET' '$TMP/perm.txt'"
+check "no INTERNET permission in the APK" "[ -s '$APK' ] && grep -q '^package:' '$TMP/perm.txt' && ! grep -q 'android.permission.INTERNET' '$TMP/perm.txt'"
 "$AAPT" dump badging "$APK" > "$TMP/badging.txt" 2>&1
 check "package $PKG, targetSdk 36, minSdk 26" "grep -q \"name='$PKG'\" '$TMP/badging.txt' && grep -q \"targetSdkVersion:'36'\" '$TMP/badging.txt' && grep -q \"minSdkVersion:'26'\" '$TMP/badging.txt'"
 check "launcher label is Métro Pocket" "grep -q \"application-label:'Métro Pocket'\" '$TMP/badging.txt'"
