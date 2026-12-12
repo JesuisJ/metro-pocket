@@ -240,4 +240,40 @@ final class MetroPocketiOSUITests: XCTestCase {
             XCTFail("software keyboard did not appear (hardware keyboard mode?)")
         }
     }
+
+    // 7. Accessibility (TASK 011-B): every control on the 3 screens has a spoken name, in FR and EN,
+    //    and the key status elements (countdown, Mochi, DEMO) have one too. Not a VoiceOver test.
+    func unnamedControls(_ where_: String) -> [String] {
+        var missing: [String] = []
+        let kinds: [(String, XCUIElementQuery)] = [("button", app.buttons), ("textField", app.textFields),
+                                                    ("switch", app.switches)]
+        for (kind, q) in kinds {
+            for e in q.allElementsBoundByIndex where e.exists {
+                let name = e.label.trimmingCharacters(in: .whitespacesAndNewlines)
+                if name.isEmpty && (e.placeholderValue ?? "").isEmpty { missing.append("\(where_): \(kind) id='\(e.identifier)'") }
+            }
+        }
+        return missing
+    }
+
+    func testEveryControlHasAnAccessibleName() {
+        for lang in ["fr", "en"] {
+            launch(["--lang", lang])
+            XCTAssertTrue(app.staticTexts["mochi-bubble"].waitForExistence(timeout: 10))
+            var missing = unnamedControls("\(lang) home")
+            for id in ["countdown", "mochi-bubble", "demo-badge"] {
+                XCTAssertFalse(app.staticTexts[id].label.isEmpty, "\(lang): \(id) has no spoken text")
+            }
+            app.buttons["tab-route"].tap()
+            XCTAssertTrue(app.staticTexts["demo-badge"].waitForExistence(timeout: 5))
+            missing += unnamedControls("\(lang) route")
+            app.buttons["tab-settings"].tap()
+            XCTAssertTrue(app.buttons["lang-en"].waitForExistence(timeout: 5))
+            missing += unnamedControls("\(lang) settings")
+            for _ in 0..<6 { app.swipeUp() }
+            missing += unnamedControls("\(lang) settings (scrolled)")
+            XCTAssertEqual(missing, [], "controls without an accessible name")
+            app.terminate()
+        }
+    }
 }

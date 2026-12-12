@@ -322,6 +322,26 @@ function RectOk($r) { -not $r.IsEmpty -and -not [double]::IsInfinity($r.Top) -an
 function Content($s) { Find $s 'content' }
 
 # Real mouse wheel over the content until the element is fully visible (max 30 notches).
+# Accessibility (TASK 011-B): every control the user can operate has a spoken name (UI Automation Name).
+# Scrollbar parts and the system caption buttons are excluded (they belong to the platform, not the app).
+function UnnamedControls($s) {
+    $types = @($CT::Button, $CT::Edit, $CT::RadioButton, $CT::CheckBox, $CT::ComboBox, $CT::Hyperlink, $CT::Slider)
+    $missing = @()
+    foreach ($t in $types) {
+        foreach ($e in $s.W.FindAll($TS::Descendants, (Cond $AE::ControlTypeProperty $t))) {
+            $id = $e.Current.AutomationId
+            if ($id -match '^(Vertical|Horizontal)' -or $id -in @('Minimize', 'Maximize', 'Close', 'Restore')) { continue }
+            if ([string]::IsNullOrWhiteSpace($e.Current.Name)) { $missing += "$($e.Current.ControlType.ProgrammaticName -replace 'ControlType\.', '') id='$id'" }
+        }
+    }
+    return ,$missing
+}
+
+function CheckNamed($s, [string]$where) {
+    $m = UnnamedControls $s
+    Check "a11y_controls_named_$where" ($m.Count -eq 0) $(if ($m.Count) { ($m | Select-Object -First 5) -join '; ' } else { 'every button, field, radio and switch has a name' })
+}
+
 function InContent($e) {
     $walker = [System.Windows.Automation.TreeWalker]::ControlViewWalker
     $p = $walker.GetParent($e)
@@ -565,6 +585,7 @@ Check 'mochi_pixels_animate' ($mi -ge 2) "$mi distinct images of the Mochi area 
 $ti = AnimationImages $s 'track'
 Check 'train_pixels_animate' ($ti -ge 2) "$ti distinct images of the simulated track in 1.6 s"
 Shot $s 'home-fr-regular'
+CheckNamed $s 'home_fr'
 
 # Countdown + clicks while the countdown changes: tab clicks every ~2.5 s for 65 s (one DEMO minute boundary).
 $first = LastState $s
@@ -595,6 +616,7 @@ Check 'route_arrival_plus_one' ($lastTime -match '\+1$') "arrival row '$lastTime
 CheckFits $s 'route_regular_fr'
 CheckTimelineRows $s 'regular_fr'
 Shot $s 'route-fr-regular'
+CheckNamed $s 'route_fr'
 
 # Keyboard: Ctrl+1 home, Tab to "Voir le trajet", Enter
 Keys @($VK_CTRL, 0x31)
@@ -616,6 +638,7 @@ foreach ($id in @('settings-card', 'demo-tools', 'settings-address', 'settings-s
 Check 'search_unavailable' (-not (Find $s 'settings-search').Current.IsEnabled) "search button disabled: '$(NameOf $s 'settings-search')'"
 CheckFits $s 'settings_regular_fr'
 Shot $s 'settings-fr-regular'
+CheckNamed $s 'settings_fr'
 
 # Clipboard (TASK 010-E): paste a virtual value with Ctrl+V, copy it back out with Ctrl+A / Ctrl+C, then clear the box.
 $clip = "12 avenue de l'Exemple-Pâquerette, 75000 Paris"
@@ -713,11 +736,14 @@ $null = ClickId $s 'scenario-READY'; $null = WaitState $s 'scenario=READY'
 Check 'lang_en_click' ((ClickId $s 'lang-en') -and (WaitLog $s 'language=en saved=1' 3) -and (WaitState $s 'lang=en')) ''
 Check 'english_tabs' ((NameOf $s 'tab-home') -eq 'Home' -and (NameOf $s 'tab-route') -eq 'Route' -and (NameOf $s 'tab-settings') -eq 'Settings') "'$(NameOf $s 'tab-home')' '$(NameOf $s 'tab-route')' '$(NameOf $s 'tab-settings')'"
 Shot $s 'settings-en-regular'
+CheckNamed $s 'settings_en'
 Keys @($VK_CTRL, 0x31); $null = WaitState $s 'screen=home'
 Check 'english_home' ((NameOf $s 'countdown') -match '^Leave in \d+ min$' -and (NameOf $s 'see-route') -ne '<missing>') "countdown '$(NameOf $s 'countdown')'"
 Shot $s 'home-en-regular'
+CheckNamed $s 'home_en'
 Keys @($VK_CTRL, 0x32); $null = WaitState $s 'screen=route'
 Shot $s 'route-en-regular'
+CheckNamed $s 'route_en'
 Close $s
 
 # ---------------------------------------------------------------- 3. relaunch: saved language, address, station restored
@@ -831,6 +857,26 @@ for ($k = 1; $k -le 3; $k++) {
         Check "repeat$k`_state" (WaitState $s 'scenario=RUN mochi=RUN') ''
         Close $s
     }
+}
+
+# ---------------------------------------------------------------- 6b. default settings file (TASK 011-B)
+# The real app (no --settings) saves to %LOCALAPPDATA%\MetroPocket\settings.json. That file holds the home
+# address, so it must grant no access to other accounts: allowed are the user, SYSTEM and Administrators;
+# refused are Everyone, Users, Authenticated Users, Guests and Interactive. Fictional address only.
+$defaultFile = Join-Path $env:LOCALAPPDATA 'MetroPocket\settings.json'
+$s = Launch 'default-path' @('--size=800x700', '--screen=settings', '--scenario=READY')
+if ($s.W) {
+    $ok = (ClickId $s 'settings-address') -and ((Find $s 'settings-address').Current.HasKeyboardFocus)
+    if ($ok) { $null = [Native]::TypeUnicode($address) }
+    $saved = $ok -and (ClickId $s 'settings-save') -and (WaitLog $s 'save=ok' 5)
+    Check 'default_settings_saved' ($saved -and (Test-Path $defaultFile)) $defaultFile
+    if (Test-Path $defaultFile) {
+        $rules = (Get-Acl $defaultFile).GetAccessRules($true, $true, [System.Security.Principal.SecurityIdentifier])
+        $broad = @($rules | Where-Object { $_.AccessControlType -eq 'Allow' -and $_.IdentityReference.Value -in @('S-1-1-0', 'S-1-5-32-545', 'S-1-5-11', 'S-1-5-32-546', 'S-1-5-4') })
+        $sids = ($rules | Where-Object { $_.AccessControlType -eq 'Allow' } | ForEach-Object { $_.IdentityReference.Value } | Sort-Object -Unique) -join ', '
+        Check 'settings_acl_user_only' ($rules.Count -gt 0 -and $broad.Count -eq 0) "allow rules for: $sids"
+    } else { Check 'settings_acl_user_only' $false 'default settings file missing' }
+    Close $s
 }
 
 # ---------------------------------------------------------------- 7. privacy of the logs

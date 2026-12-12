@@ -157,6 +157,22 @@ public static class TimeTests
         var expected = File.ReadAllText(expectedFile).Trim();
         A.Eq(expected, digest, "sweep digest (see MP_SWEEP_OUT for the full text)");
     }
+
+    /// <summary>
+    /// TASK 011-B: the same sweep compared line by line with shared/expected/sweep.txt, produced by the independent
+    /// Python reference (scripts/reference-sweep.py). The Swift, Kotlin and C cores check the same file.
+    /// </summary>
+    [Test]
+    public static void SweepMatchesIndependentReference()
+    {
+        var mine = Sweep.Text().Split('\n');
+        var expected = File.ReadAllText(Path.Combine(Repo.Root, "shared", "expected", "sweep.txt"), Encoding.UTF8).Split('\n');
+        var diffs = mine.Zip(expected).Select((p, i) => (p, i)).Where(x => x.p.First != x.p.Second).ToList();
+        foreach (var (p, i) in diffs.Take(10)) Console.WriteLine($"  line {i + 1}\n    c#:        {p.First}\n    reference: {p.Second}");
+        A.Eq(0, diffs.Count, "lines differing from shared/expected/sweep.txt");
+        A.Eq(expected.Length, mine.Length, "sweep line count");
+        A.True(mine.Length > 1300, "sweep length");
+    }
 }
 
 public static class Sweep

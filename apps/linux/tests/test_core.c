@@ -573,6 +573,58 @@ static void test_all_fixture_checkpoints(void) {
     g_test_message("checkpoints checked: %d", checked);
 }
 
+/* TASK 011-B: dense sweep (every fixture, every minute from -60 to +90 around its now) compared line by line with
+ * shared/expected/sweep.txt, produced by the independent Python reference (scripts/reference-sweep.py).
+ * The same file is checked by the Swift, Kotlin and C# cores. */
+static char *tagged_hm(const MpHomeStatus *st, gint64 t) {
+    g_autofree char *hm = mp_time_hm(t);
+    return g_strconcat(hm, mp_status_is_next_day(st, t) ? "+1" : "", NULL);
+}
+
+static void test_sweep_matches_reference(void) {
+    GString *b = g_string_new(NULL);
+    for (const char *const *n = mp_fixture_names(); *n; n++) {
+        g_autoptr(MpScenario) s = fx(*n);
+        if (s->now == MP_NO_TIME) continue;
+        for (int m = -60; m <= 90; m++) {
+            gint64 t = s->now + (gint64)m * 60000;
+            MpHomeStatus st = compute(s, t, t);
+            g_autoptr(GDateTime) u = g_date_time_new_from_unix_utc(t / 1000);
+            g_autofree char *utc = g_date_time_format(u, "%Y-%m-%dT%H:%MZ");
+            g_autofree char *now_hm = mp_time_hm(t);
+            g_autofree char *rem = st.remaining_minutes != MP_NONE ? g_strdup_printf("%d", st.remaining_minutes) : g_strdup("-");
+            g_autofree char *rec = st.recommended_departure != MP_NO_TIME ? tagged_hm(&st, st.recommended_departure) : g_strdup("-");
+            g_autofree char *start = st.journey ? mp_time_hm(st.journey->departure) : g_strdup("-");
+            g_autofree char *arr = st.journey ? tagged_hm(&st, st.journey->arrival) : g_strdup("-");
+            g_autofree char *next = NULL;
+            if (st.n_upcoming) {
+                g_autofree char *nhm = mp_time_hm(st.upcoming[0].time);
+                next = g_strdup_printf("%s/%d/%s/%s", nhm, st.upcoming[0].in_minutes, mp_catch_raw(st.upcoming[0].catch_status),
+                                       st.upcoming[0].is_last_boarding ? "last" : "");
+            } else next = g_strdup("-");
+            int d = mp_service_day(t);
+            g_string_append_printf(b, "%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%04d-%02d-%02d\n", *n, utc, now_hm, mp_mochi_raw(st.mochi),
+                                   st.reason != MP_REASON_NONE ? mp_reason_raw(st.reason) : "-", rem, rec, start, arr, next,
+                                   mp_status_shows_plus_one(&st) ? "legend" : "", d / 10000, d / 100 % 100, d % 100);
+        }
+    }
+    const char *out = g_getenv("MP_SWEEP_OUT");
+    if (out) g_assert_true(g_file_set_contents(out, b->str, (gssize)b->len, NULL));
+    g_autofree char *expected = shared_text("expected/sweep.txt");
+    g_auto(GStrv) a = g_strsplit(b->str, "\n", -1);
+    g_auto(GStrv) e = g_strsplit(expected, "\n", -1);
+    guint diffs = 0;
+    for (guint i = 0; a[i] && e[i]; i++) {
+        if (strcmp(a[i], e[i]) == 0) continue;
+        if (++diffs <= 10) g_test_message("line %u\n  c:         %s\n  reference: %s", i + 1, a[i], e[i]);
+    }
+    g_test_message("sweep: %u lines, %u differing", g_strv_length(a), diffs);
+    g_assert_cmpuint(diffs, ==, 0);
+    g_assert_cmpuint(g_strv_length(a), ==, g_strv_length(e));
+    g_assert_cmpuint(g_strv_length(a), >, 1300);
+    g_string_free(b, TRUE);
+}
+
 static void test_six_states_reachable(void) {
     gboolean seen[MP_MOCHI_COUNT] = { FALSE };
     for (int i = 0; i < MP_DEMO_STATE_COUNT; i++) {
@@ -1105,6 +1157,7 @@ int main(int argc, char **argv) {
     STRINGS = mp_strings_load(strings, NULL);
     g_assert_nonnull(STRINGS);
 
+    g_test_add_func("/rules/sweep-matches-reference", test_sweep_matches_reference);
     g_test_add_func("/json/parses-escapes", test_json_parses_escapes);
     g_test_add_func("/json/rejects-garbage-empty-bad-unicode", test_json_rejects_garbage);
     g_test_add_func("/json/decode-errors-free-everything", test_scenario_decode_errors_are_clean);

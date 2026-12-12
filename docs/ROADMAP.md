@@ -46,7 +46,9 @@
 - [x] TASK 010-D: Windows 사용자 검수 준비 — 검수 HTML 페이지(`docs/review/windows/index.html`), ZIP 다운로드·SHA-256·재생성 안내 완료. **사용자 검수 결과 대기** (#18 In Progress). [WINDOWS_REVIEW.md](WINDOWS_REVIEW.md)
 - [x] TASK 010-E: Windows AI 기반 최종 검증 — GUI 204/204 × 3(run 48923870587, 복사·붙여넣기 추가), 항목별 상태표 [WINDOWS_VERIFICATION.md](WINDOWS_VERIFICATION.md). 실제 Windows PC 검수 미실행, 사용자 시각 검수 대기(후속 항목)
 - [x] TASK 011-A: 5개 플랫폼 통합 품질 조사 — P0·P1 0건, P2 6건, P3 7건, 미구현 1건 [TASK011_QUALITY_AUDIT.md](TASK011_QUALITY_AUDIT.md)
-- [ ] TASK 011-B / 011-C / 011-D: 계획 작성 완료, **사용자 승인 대기**
+- [x] TASK 011-B: 4개 Core sweep 독립 기준 비교, 접근성 이름 검사(iOS·Android·Windows), 번역·리소스 검사, Windows 설정 ACL, Linux 클립보드
+- [ ] TASK 011-C: macOS·iOS·Android CI 추가 (진행 중)
+- [ ] TASK 011-D: README·문서 통합
 - [x] iOS 구현 및 시뮬레이터 빌드/실행 (TASK 007)
 - [ ] Git commit, 승인된 공개 push
 

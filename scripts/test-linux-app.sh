@@ -227,6 +227,14 @@ check "settings file holds the typed fictional address, mode 0600" "inside grep 
 check "location on by default → manual station field hidden" "! has settings-manual"
 click settings-location; sleep 1
 check "location switch off → manual station field appears" "inside grep -q '^use_location=0' $TLOG && has settings-manual"
+# Clipboard inside the app (TASK 011-B): copy the address field (Ctrl+A, Ctrl+C), paste it into the manual station
+# field (Ctrl+V), save; the settings file must hold the same fictional text twice. No clipboard tool is installed.
+click settings-address; sleep 0.3
+inside xdotool key ctrl+a ctrl+c; sleep 0.5
+click settings-manual; sleep 0.3
+inside xdotool key ctrl+a ctrl+v; sleep 0.5
+click settings-save
+check "clipboard: Ctrl+C in the address, Ctrl+V in the station field → saved station equals the fictional address" "i=0; until inside grep -qF \"manualStation=$FAKE_ADDR\" $TSET; do i=\$((i+1)); [ \$i -gt 20 ] && break; sleep 0.3; done; inside grep -qF \"manualStation=$FAKE_ADDR\" $TSET && inside grep -qF \"homeAddress=$FAKE_ADDR\" $TSET"
 launch --size=1000x720 --screen=settings
 check "relaunch: address restored (address_set=1, without logging the text)" "inside grep -q '^address_set=1' $TLOG"
 check "relaunch: language restored (fr)" "wait_state 'lang=fr'"

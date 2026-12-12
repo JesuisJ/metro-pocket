@@ -641,3 +641,56 @@ Linux 앱 검사는 실행할 때마다 `docs/evidence/linux/` 스크린샷 일�
 | 번역 키 | FR·EN 키 집합 비교 | 118 = 118, 빠진 키 없음 |
 | fixture checkpoint 사용 | 4개 Core 테스트 코드 검색 | macOS·Android·Linux·Windows 모두 checkpoint 29개 전체 검사 |
 | 로그 개인정보 | 로그 함수 중 주소·역 관련 출력 검색 | 해당 없음 |
+
+## 2026-12-12 — TASK 011-B: 공통 규칙 sweep, 접근성 이름, 번역·리소스, 개인정보
+
+**공통 계산 sweep:** 다른 플랫폼 출력이 아니라 독립 기준과 비교한다.
+- 기준 구현 [`scripts/reference-sweep.py`](../scripts/reference-sweep.py)는 Python 표준 라이브러리만 쓴다.
+- 기준 결과는 [`shared/expected/sweep.txt`](../shared/expected/sweep.txt)(1,359줄)이다.
+- 규칙과 경계 결정은 [RULES_REFERENCE.md](RULES_REFERENCE.md)에 적었다.
+
+| 검사 | 결과 |
+|---|---|
+| 기준 구현 첫 비교(C# CI 산출물 대비) | 375줄 차이. 모두 명세에 없던 경계 3개(경로 출발 정각, 0분 뒤 열차, MISSED 때 표시 항목)에서 생겼다. 디자인 의도에 맞춰 기준을 정했고, 4개 구현은 모두 이미 그렇게 동작했다. 앱 코드 변경 없음 |
+| 기준 결과 = C# sweep | 0줄 차이. 해시 `fa844de6…`로 기존 Windows 해시와 같다 |
+| Swift `SweepTests` (macOS·iOS 공통 Core) | PASS. 음성 검사: 기준 파일 100번째 줄을 바꾸면 "line 100"으로 실패한다(확인 후 복구) |
+| Kotlin `SweepTest` (Android) | PASS. 같은 음성 검사에서 failures=1로 실패한다(확인 후 복구) |
+| C `/rules/sweep-matches-reference` (Linux) | PASS. ctest 3개 시간대(Paris·New York·Seoul), ASan·UBSan·Valgrind 포함. core 55 → 56개 |
+| C# `SweepMatchesIndependentReference` (Windows) | CI 결과는 아래 "CI" 항목 |
+
+**접근성 이름 자동 검사:** 버튼·입력 칸·스위치에 읽을 이름이 있는지, 카운트다운·Mochi 말풍선·DEMO 배지가 텍스트를 가지는지 확인한다. FR·EN 3개 화면이 대상이다.
+
+| 플랫폼 | 검사 | 결과 |
+|---|---|---|
+| iOS | XCUITest `testEveryControlHasAnAccessibleName` | 전체 7/7 PASS(iPhone 17 Pro 시뮬레이터) |
+| Android | Compose UI 테스트 `everyControlHasAnAccessibleName` | 전체 UI 9/9 PASS(에뮬레이터 API 36) |
+| Windows | GUI 검사 `a11y_controls_named_*` 6개 | CI 결과는 아래 |
+| macOS | 별도 자동 검사 없음. iOS와 같은 SwiftUI 구성 요소를 쓴다 | 미검증 |
+| Linux | AT-SPI 검사 환경 없음 | 미검증 |
+
+화면 낭독기(VoiceOver·TalkBack·Orca·Narrator)로 실제로 읽어 보지는 않았다.
+
+**번역·리소스:** [`scripts/check-shared-resources.py`](../scripts/check-shared-resources.py)로 확인했다. 결과 표는 [SHARED_RESOURCES.md](SHARED_RESOURCES.md)에 자동 생성된다.
+- FR·EN 키는 118 = 118이고, 빈 값과 `{m}` 같은 자리표시자 불일치는 0건이다.
+- 색 토큰 10개가 DESIGN.md 표와 같다.
+- fixture 10개가 4개 구현의 목록에 모두 있다. sweep 기준 결과와 기준 구현의 출력이 같다.
+- 코드에서 직접 찾은 키 수: macOS·iOS 113, Android 107, Linux 109, Windows 108.
+- 어느 플랫폼 코드에도 없는 키 4개(`nextDayShort`, `search`, `searchOff`, `updatedAt`)는 디자인 프로토타입에서만 쓰인다. 확실하지 않아 삭제하지 않았다.
+
+**개인정보·설정:** 모두 가상 주소만 썼다.
+- **Linux:** 앱 안에서 Ctrl+C·Ctrl+V 클립보드 검사를 추가했다. 주소 칸에서 복사해 역 칸에 붙여넣고 저장하면, 두 값이 같은 가상 주소로 저장된다. PASS.
+- **Linux 전체 앱 검사 95/95 PASS.** 같은 날 2회차 실행은 4번 구역에서 위젯 목록이 늦게 그려져 6개가 실패했고, 다시 실행하자 모두 통과했다(검사 수정 없음, 간헐 실패로 기록).
+- **Windows:** `--settings` 없이 실행해 기본 위치 `%LOCALAPPDATA%\MetroPocket\settings.json`에 저장한다. 그 파일의 ACL에 Everyone·Users·Authenticated Users·Guests·Interactive 허용 항목이 없어야 한다(`default_settings_saved`, `settings_acl_user_only`).
+- **macOS·iOS** UserDefaults, **Android** SharedPreferences(MODE_PRIVATE)는 OS 기본 보호에 맡긴다. 로그에 주소·역을 쓰는 코드는 5개 플랫폼 모두 없다.
+
+**회귀 결과:**
+
+| 플랫폼 | 명령 | 결과 |
+|---|---|---|
+| macOS | `swift test` | 79 tests / 12 suites PASS |
+| iOS | `sh scripts/test-ios-ui.sh` | 7/7 PASS |
+| Android | `sh scripts/test-android.sh` | 39/39 PASS(core 66, UI 9). 1회차에서 막 부팅한 에뮬레이터의 키보드가 늦게 떠 키보드 관련 검사가 실패했다. 다시 실행하자 모두 통과했다 |
+| Android(에뮬레이터 없는 검사) | `sh scripts/ci-android.sh` | 8/8 PASS |
+| Linux | `sh scripts/test-linux-app.sh` | 95/95 PASS |
+
+기존 테스트를 지우거나 줄이거나 건너뛰지 않았다. Windows 디자인(DEMO 배지, 탭 위치, 초 표시, 경로 띠)과 Compact Mode는 바꾸지 않았다.

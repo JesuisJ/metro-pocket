@@ -2,6 +2,7 @@ package io.github.jesuisj.metropocket.android
 
 import android.content.Intent
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
@@ -245,5 +246,40 @@ class MetroPocketUiTest {
         assertTrue("field bottom ${field.bottom} must be above the keyboard top ${rootHeight - imeBottom}",
             field.bottom <= rootHeight - imeBottom)
         assertTrue("tab bar hidden while typing", rule.onAllNodes(hasTestTag("tabs")).fetchSemanticsNodes().isEmpty())
+    }
+
+    /**
+     * Accessibility (TASK 011-B): every node TalkBack can activate or type into has a spoken name (text, content
+     * description or field text/label), on the 3 screens in FR and EN. Not a TalkBack run.
+     */
+    @Test fun everyControlHasAnAccessibleName() {
+        val actionable = SemanticsMatcher("clickable or editable") {
+            it.config.contains(androidx.compose.ui.semantics.SemanticsActions.OnClick) ||
+                it.config.contains(androidx.compose.ui.semantics.SemanticsActions.SetText)
+        }
+        fun unnamed(where: String): List<String> = rule.onAllNodes(actionable).fetchSemanticsNodes().mapNotNull { n ->
+            val c = n.config
+            val text = (c.getOrNull(SemanticsProperties.Text)?.joinToString { it.text } ?: "") +
+                (c.getOrNull(SemanticsProperties.ContentDescription)?.joinToString() ?: "") +
+                (c.getOrNull(SemanticsProperties.EditableText)?.text ?: "")
+            if (text.isBlank()) "$where: tag='${c.getOrNull(SemanticsProperties.TestTag) ?: "-"}'" else null
+        }
+        for (lang in listOf("fr", "en")) {
+            launch("reset" to true, "pause" to true, "lang" to lang)
+            tag("countdown").assertIsDisplayed()
+            for (t in listOf("countdown", "mochi-bubble", "demo-badge")) {
+                val n = tag(t).fetchSemanticsNode()
+                val spoken = (n.config.getOrNull(SemanticsProperties.Text)?.joinToString { it.text } ?: "") +
+                    (n.config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString() ?: "")
+                assertTrue("$lang: $t has no spoken text", spoken.isNotBlank())
+            }
+            val missing = unnamed("$lang home").toMutableList()
+            click("tab-route"); tag("route-summary").assertIsDisplayed()
+            missing += unnamed("$lang route")
+            click("tab-settings"); tag("settings-card").assertIsDisplayed()
+            missing += unnamed("$lang settings")
+            assertEquals("controls without an accessible name", emptyList<String>(), missing)
+            scenario?.close()
+        }
     }
 }
