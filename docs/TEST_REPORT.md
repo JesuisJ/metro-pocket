@@ -656,7 +656,7 @@ Linux 앱 검사는 실행할 때마다 `docs/evidence/linux/` 스크린샷 일�
 | Swift `SweepTests` (macOS·iOS 공통 Core) | PASS. 음성 검사: 기준 파일 100번째 줄을 바꾸면 "line 100"으로 실패한다(확인 후 복구) |
 | Kotlin `SweepTest` (Android) | PASS. 같은 음성 검사에서 failures=1로 실패한다(확인 후 복구) |
 | C `/rules/sweep-matches-reference` (Linux) | PASS. ctest 3개 시간대(Paris·New York·Seoul), ASan·UBSan·Valgrind 포함. core 55 → 56개 |
-| C# `SweepMatchesIndependentReference` (Windows) | CI 결과는 아래 "CI" 항목 |
+| C# `SweepMatchesIndependentReference` (Windows) | PASS. Windows 78/78, Ubuntu 3개 시간대 각 78/78. 첫 CI(run 48934967725)는 Windows checkout이 CRLF로 바꿔 1,359줄 모두 달랐다. `.gitattributes`로 LF를 고정했다(commit 2c7b86d) |
 
 **접근성 이름 자동 검사:** 버튼·입력 칸·스위치에 읽을 이름이 있는지, 카운트다운·Mochi 말풍선·DEMO 배지가 텍스트를 가지는지 확인한다. FR·EN 3개 화면이 대상이다.
 
@@ -664,7 +664,7 @@ Linux 앱 검사는 실행할 때마다 `docs/evidence/linux/` 스크린샷 일�
 |---|---|---|
 | iOS | XCUITest `testEveryControlHasAnAccessibleName` | 전체 7/7 PASS(iPhone 17 Pro 시뮬레이터) |
 | Android | Compose UI 테스트 `everyControlHasAnAccessibleName` | 전체 UI 9/9 PASS(에뮬레이터 API 36) |
-| Windows | GUI 검사 `a11y_controls_named_*` 6개 | CI 결과는 아래 |
+| Windows | GUI 검사 `a11y_controls_named_*` 6개 | PASS × 3(run 48935540608) |
 | macOS | 별도 자동 검사 없음. iOS와 같은 SwiftUI 구성 요소를 쓴다 | 미검증 |
 | Linux | AT-SPI 검사 환경 없음 | 미검증 |
 
@@ -682,6 +682,11 @@ Linux 앱 검사는 실행할 때마다 `docs/evidence/linux/` 스크린샷 일�
 - **Linux 전체 앱 검사 95/95 PASS.** 같은 날 2회차 실행은 4번 구역에서 위젯 목록이 늦게 그려져 6개가 실패했고, 다시 실행하자 모두 통과했다(검사 수정 없음, 간헐 실패로 기록).
 - **Windows:** `--settings` 없이 실행해 기본 위치 `%LOCALAPPDATA%\MetroPocket\settings.json`에 저장한다. 그 파일의 ACL에 Everyone·Users·Authenticated Users·Guests·Interactive 허용 항목이 없어야 한다(`default_settings_saved`, `settings_acl_user_only`).
 - **macOS·iOS** UserDefaults, **Android** SharedPreferences(MODE_PRIVATE)는 OS 기본 보호에 맡긴다. 로그에 주소·역을 쓰는 코드는 5개 플랫폼 모두 없다.
+
+**Windows CI:** run [48935540608](https://github.com/JesuisJ/metro-pocket/actions/runs/48935540608)(commit 2c7b86d, workflow_dispatch)
+- **GUI 검사:** 215/215 PASS × 3회 연속. 기존 204개에 11개를 더했다: 접근성 6개, 기본 경로 실행 3개(창·준비·정상 종료), 기본 설정 저장, ACL. 기존 검사는 하나도 빠지지 않았다.
+- **기본 설정 파일 ACL:** 허용 항목은 SYSTEM, 실행 사용자, Administrators뿐이다.
+- **Linux CI:** run 48934967714(commit d1a263a) 성공.
 
 **회귀 결과:**
 
