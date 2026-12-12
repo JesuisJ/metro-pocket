@@ -12,7 +12,7 @@ sh scripts/linux-env.sh restart-app --scenario=RUN --lang=en   # 옵션을 바�
 sh scripts/linux-env.sh restart-app --size=400x800             # 좁은 창(단일 열 + 하단 탭)
 sh scripts/linux-env.sh restart-app --size=1280x800            # 넓은 창(카드 2열 + 전체 경로 띠)
 sh scripts/linux-env.sh vnc                      # VNC 비밀번호를 Mac 클립보드에 복사 (출력하지 않음)
-sh scripts/test-linux-app.sh                     # MVP 자동 검증 94개 (약 5분), 끝나면 앱을 검수용으로 다시 실행
+sh scripts/test-linux-app.sh                     # MVP 자동 검증 95개 (약 5분), 끝나면 앱을 검수용으로 다시 실행
 ```
 
 화면 보기: macOS 화면 공유 앱 → `vnc://localhost:5902` → 비밀번호 붙여넣기.
@@ -65,7 +65,7 @@ apps/linux/
 │   ├── mp_sprite.c       Mochi v2 픽셀·아이콘·디자인 토큰
 │   └── mp_provider.c     DEMO 시나리오 14개, fixture 10개, PRIM은 보류(키를 읽지 않고 요청하지 않음)
 ├── app/                  GTK 4 화면 (main, app_state, widgets, home, route, settings_view, testlog, style.css)
-└── tests/test_core.c     GLib g_test 55개
+└── tests/test_core.c     GLib g_test 56개 (독립 기준 sweep 비교 포함)
 ```
 
 - 빌드 시 `shared/`의 fixture·번역·토큰과 폰트(OFL 라이선스 포함)를 `build/share/metro-pocket/`에 복사합니다. 앱은 그 폴더만 읽습니다.
@@ -84,8 +84,8 @@ apps/linux/
 
 | 항목 | 결과 |
 |---|---|
-| `sh scripts/test-linux-app.sh` | **94/94 PASS, exit 0 — 최종 코드로 연속 3회** (300 s, 297 s, 282 s) |
-| 코어 테스트 (ctest) | 55개 × 3개 시간대 통과, fixture 기준 시점 29개 |
+| `sh scripts/test-linux-app.sh` | **94/94 PASS, exit 0 — 최종 코드로 연속 3회** (300 s, 297 s, 282 s). TASK 011-B에서 앱 안 클립보드 왕복(Ctrl+C → Ctrl+V) 검사를 더해 95/95 PASS |
+| 코어 테스트 (ctest) | 56개 × 3개 시간대 통과, fixture 기준 시점 29개, 기준 sweep 1,359줄 일치 (TASK 011-B. 처음에는 55개) |
 | ASan + UBSan + LeakSanitizer (코어) | 오류·누수 없음 (LeakSanitizer 실제 동작 확인) |
 | Valgrind memcheck (코어) | 오류 없음, 확정 누수 없음 |
 | ASan + UBSan (GUI 앱) | 화면 전환·시나리오·언어 클릭 8단계가 모두 실제로 반영되고 Ctrl+Q로 정상 종료, 오류 없음 |

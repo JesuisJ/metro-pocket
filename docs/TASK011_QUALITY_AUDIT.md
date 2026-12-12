@@ -106,13 +106,13 @@ P0(보안·데이터 손실·실행 불가)와 P1(핵심 기능 오류)에 해�
 
 | ID | 상태 | 내용 |
 |---|---|---|
-| Q-01 | 011-C에서 처리 | `apple.yml`(macOS·iOS), `android.yml`, `shared.yml` 추가. 결과는 TEST_REPORT 011-C |
+| Q-01 | 해결 | `apple.yml`(macOS·iOS), `android.yml`, `shared.yml` 추가, 5개 workflow 성공(TEST_REPORT 011-C). Android 에뮬레이터 UI 테스트는 로컬 전용 |
 | Q-02 | 해결 | 4개 Core 모두 독립 기준 `shared/expected/sweep.txt`(1,359줄)와 줄 단위로 비교. [RULES_REFERENCE.md](RULES_REFERENCE.md) |
 | Q-03·Q-04·Q-05 | 보류(지시대로) | 사용자 시각 검수 후 결정 |
-| Q-06 | 문서 | Compact Mode는 macOS 전용(011-D에서 README에 명시) |
+| Q-06 | 해결(문서) | README에 Compact Mode는 macOS 전용이라고 명시 |
 | Q-07 | 일부 해결 | iOS·Android·Windows에 이름 검사 추가. macOS·Linux 자동 검사 없음, 화면 낭독기 미검증 |
 | Q-08 | 미해결 | 실제 기기 필요 |
-| Q-09 | 011-D에서 처리 | README 수치 정정 |
+| Q-09 | 해결 | README 수치를 최신 실행 결과로 정정 |
 | Q-10 | 해결 | 키 사용 표 자동 생성([SHARED_RESOURCES.md](SHARED_RESOURCES.md)). 미사용 키 4개는 삭제하지 않음 |
 | Q-11 | 해결 | Windows 기본 설정 파일 ACL 검사 추가 |
 | Q-12·Q-14 | 범위 밖 | 정식 배포·PRIM 연동 금지 지시 |

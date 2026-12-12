@@ -41,14 +41,15 @@
 - [x] TASK 009-C/D: Linux 네이티브 MVP (C11 + GTK4) — 자동 검증 94개, 사용자 검수 12/12, 최종 승인 (#25 Done, 2026-12-10). 실제 Linux PC·Wayland·GPU·HiDPI·Orca 미검증, PRIM·GPS·주소 검색·Compact Mode·패키징 미구현. [LINUX_MVP.md](LINUX_MVP.md)
 - [x] TASK 010-A: Windows 개발 환경 조사와 MVP 계획 (#18, [TASK010_WINDOWS_PLAN.md](TASK010_WINDOWS_PLAN.md))
 - [x] TASK 010-B: Windows CI 환경 검증(최소 WinUI 3 창, GUI 자동화 43/43, 스크린샷) + C# 공통 로직 77개 테스트 (#18, [WINDOWS_ENV.md](WINDOWS_ENV.md))
-- [ ] TASK 010-C: Windows 네이티브 MVP (C# + WinUI 3) — 구현 완료, GUI 자동 검사 200개 × 3회 연속 통과(run 48689572339). **사용자 최종 검수 대기** (#18 In Progress). 실제 Windows PC·HiDPI·IME·Narrator 미검증, PRIM·GPS·주소 검색·Compact Mode·코드 서명 미구현. [WINDOWS_MVP.md](WINDOWS_MVP.md)
+- [x] TASK 010-C: Windows 네이티브 MVP (C# + WinUI 3) — 구현 완료, GUI 자동 검사 200개 × 3회 연속 통과(run 48689572339). 자동 검증으로 승인(2026-12-12, #18 Done). 실제 PC 검수는 #26. 실제 Windows PC·HiDPI·IME·Narrator 미검증, PRIM·GPS·주소 검색·Compact Mode·코드 서명 미구현. [WINDOWS_MVP.md](WINDOWS_MVP.md)
 - [x] TASK 010-C 자동 검증 결과 승인 (2026-12-12). 실제 Windows PC 사용자 검수는 아직 승인 전
 - [x] TASK 010-D: Windows 사용자 검수 준비 — 검수 HTML 페이지(`docs/review/windows/index.html`), ZIP 다운로드·SHA-256·재생성 안내 완료. **사용자 검수 결과 대기** (#18 In Progress). [WINDOWS_REVIEW.md](WINDOWS_REVIEW.md)
 - [x] TASK 010-E: Windows AI 기반 최종 검증 — GUI 204/204 × 3(run 48923870587, 복사·붙여넣기 추가), 항목별 상태표 [WINDOWS_VERIFICATION.md](WINDOWS_VERIFICATION.md). 실제 Windows PC 검수 미실행, 사용자 시각 검수 대기(후속 항목)
 - [x] TASK 011-A: 5개 플랫폼 통합 품질 조사 — P0·P1 0건, P2 6건, P3 7건, 미구현 1건 [TASK011_QUALITY_AUDIT.md](TASK011_QUALITY_AUDIT.md)
 - [x] TASK 011-B: 4개 Core sweep 독립 기준 비교, 접근성 이름 검사(iOS·Android·Windows), 번역·리소스 검사, Windows 설정 ACL, Linux 클립보드
-- [ ] TASK 011-C: macOS·iOS·Android CI 추가 (진행 중)
-- [ ] TASK 011-D: README·문서 통합
+- [x] TASK 011-C: macOS·iOS·Android·공통 리소스 CI 추가, 5개 workflow 모두 성공 (#19 Done)
+- [x] TASK 011-D: README·ARCHITECTURE·플랫폼 문서 통합
+- [ ] 다음 TASK(012)는 사용자 지시 후 시작
 - [x] iOS 구현 및 시뮬레이터 빌드/실행 (TASK 007)
 - [ ] Git commit, 승인된 공개 push
 
@@ -69,13 +70,15 @@
 실제 API 실패 시 데모 시연은 가능하나 실제 데이터 기능은 미완료로 표시.
 시간 부족 시 추가 기능보다 핵심 UI, 검증 가능한 구현, 문서화 우선.
 
-| OS | 구현 | 빌드 | 실행 | 실제 API |
-|---|---|---|---|---|
-| macOS | 구현 (DEMO) | 검증 | 실행 검증, 사용자 승인 | 미검증 |
-| iOS | 구현 (DEMO) | 시뮬레이터 빌드 검증 | 시뮬레이터 실행 검증, 사용자 승인 (실기기 미검증) | 미검증 |
-| Android | 구현 (DEMO) | 디버그 APK 빌드 검증 | 에뮬레이터 실행 + UI 테스트 검증, 사용자 승인 (2026-12-09, 실기기 미검증) | 미검증 |
-| Linux | 구현 (DEMO) | Docker(Ubuntu 24.04) 빌드 검증 | Xvfb + VNC 실행 검증 (자동 94개), 사용자 승인 (2026-12-10, 실제 Linux PC 미검증) | 미검증 |
-| Windows | DEMO MVP 구현(C# + WinUI 3, 3개 화면) | GitHub Actions(windows-2025)에서 x64 빌드·ZIP 검증 | CI runner에서 실제 앱 GUI 검사 200개 × 3회 연속 통과 (실제 Windows PC·사용자 검수 미검증) | 검수 대기 |
+현재 상태 (2026-12-12, TASK 011-D 기준):
+
+| OS | 구현 | 빌드 | 실행·자동 검사 | CI | 사용자 검수 | 실제 API |
+|---|---|---|---|---|---|---|
+| macOS | 구현 (DEMO) | `.app` 빌드 검증 | 실제 Mac 실행, `swift test` 79개 | `apple.yml` | 승인 | 미연결 |
+| iOS | 구현 (DEMO) | 시뮬레이터 빌드 검증 | 시뮬레이터 XCUITest 7개 | `apple.yml` | 승인 (실기기 미검증) | 미연결 |
+| Android | 구현 (DEMO) | 디버그 APK 빌드 검증 | 에뮬레이터 전체 검증 39항목(UI 테스트 9개), core 66개 | `android.yml`(에뮬레이터 제외) | 승인 (실기기 미검증) | 미연결 |
+| Linux | 구현 (DEMO) | Docker(Ubuntu 24.04) 빌드 검증 | 앱 검사 95개, ctest 56개 × 3개 시간대 | `linux.yml` | 승인 (실제 PC 미검증) | 미연결 |
+| Windows | 구현 (DEMO) | CI에서 x64 빌드·ZIP 검증 | CI runner GUI 검사 215개 × 3회, 공통 로직 78개 | `windows.yml` | AI 기반 자동 검증 승인, 실제 PC·시각 검수 대기(#26) | 미연결 |
 
 ## 향후
 앱 데이터 계약 안정화 → 마이크로컨트롤러/OLED 또는 LCD → 통신 프로토콜 → 배터리/버튼 → 3D 프린팅 케이스. 이번에는 하드웨어 구매/구현 없음.
@@ -143,3 +146,9 @@
 - 010-E: 복사·붙여넣기 검사를 추가해 GUI 204/204 × 3 통과(run 48923870587). 항목별 상태: [WINDOWS_VERIFICATION.md](WINDOWS_VERIFICATION.md)
 - 011-A: 5개 플랫폼 비교와 문제 14개: [TASK011_QUALITY_AUDIT.md](TASK011_QUALITY_AUDIT.md)
 - 다음: TASK 011-B는 사용자 승인 후 시작한다
+
+## 2026-12-12 — TASK 011-B · 011-C · 011-D
+- **011-B:** 4개 Core가 독립 기준 sweep(1,359줄)과 일치한다. iOS·Android·Windows에 접근성 이름 검사를 넣었다. 그 밖에 번역·리소스 검사, Windows 기본 설정 ACL, Linux 클립보드 검사를 더했다
+- **011-C:** `shared`·`apple`·`android` workflow를 추가하고 `linux` Action을 SHA로 고정했다. 5개 workflow 모두 성공했다
+- **011-D:** README와 설계 문서를 현재 수치에 맞췄다
+- **다음:** 사용자 시각 검수(#26), PRIM 키(#21). TASK 012는 지시 후 시작한다

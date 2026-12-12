@@ -3,6 +3,7 @@
 > 상태: **구현 및 CI 실행 검증 완료. 사용자 최종 검수 전** (Issue #18 In Progress).
 > 모든 Windows 결과는 GitHub Actions 표준 무료 runner(windows-2025)에서 실제 WinUI 3 앱을 실행해 얻었다. 실제 Windows PC와 사용자 직접 검수는 아직이다.
 > 최종 CI: run [48689572339](https://github.com/JesuisJ/metro-pocket/actions/runs/48689572339) (commit 1aa4cea, success). GUI 검사 200개 × **3회 연속 통과**.
+> 최신(TASK 011-B·C): run [48936769813](https://github.com/JesuisJ/metro-pocket/actions/runs/48936769813) (commit 542f692). GUI 검사 215개 × 3회 연속 통과. 복사·붙여넣기 4개, 접근성 이름 6개, 기본 설정 파일과 ACL 검사가 추가됐다. 공통 로직은 78개다.
 
 ## 1. 기술 스택 (TASK 010-B에서 확정, 변경 없음)
 

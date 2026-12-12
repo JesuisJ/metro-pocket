@@ -699,3 +699,50 @@ Linux 앱 검사는 실행할 때마다 `docs/evidence/linux/` 스크린샷 일�
 | Linux | `sh scripts/test-linux-app.sh` | 95/95 PASS |
 
 기존 테스트를 지우거나 줄이거나 건너뛰지 않았다. Windows 디자인(DEMO 배지, 탭 위치, 초 표시, 경로 띠)과 Compact Mode는 바꾸지 않았다.
+
+## 2026-12-12 — TASK 011-C: 5개 플랫폼 CI (Issue #19)
+
+workflow 5개가 같은 commit `542f692`에서 모두 성공했다. Android만 수정 후 `3429906`에서 성공했다.
+
+| workflow | run | 결과 |
+|---|---|---|
+| `shared` | [48936769806](https://github.com/JesuisJ/metro-pocket/actions/runs/48936769806) | 성공. 기준 sweep이 UTC·Seoul·New York에서 같음. 번역·토큰·fixture 목록 OK |
+| `apple` macOS | [48936769882](https://github.com/JesuisJ/metro-pocket/actions/runs/48936769882) | 성공. Xcode 26.3, `swift test` 79/79(sweep 포함 확인), `.app` 빌드와 서명 검증, 복사본이 `shared/`와 같음 |
+| `apple` iOS | 같은 run | 성공. iPhone 16 Pro 시뮬레이터, XCUITest 7/7(접근성 이름 포함), 약 29분 |
+| `android` | [48937718092](https://github.com/JesuisJ/metro-pocket/actions/runs/48937718092) | 성공. 9/9: core 66개(sweep 포함), 디버그 APK, 테스트 APK, INTERNET 권한 없음, SDK 수준, 공통 파일 바이트 일치 |
+| `linux` | [48936769854](https://github.com/JesuisJ/metro-pocket/actions/runs/48936769854) | 성공. ctest 56개(`/rules/sweep-matches-reference` 포함), sanitizer, Valgrind, GTK 4 앱 검사 |
+| `windows` | [48936769813](https://github.com/JesuisJ/metro-pocket/actions/runs/48936769813) | 성공. 공통 로직 78/78 × 4(Windows + Ubuntu 3개 시간대), GUI 검사 215/215 × 3 |
+
+**Android 첫 실행 실패(run 48936769862)와 수정:**
+- **원인:** 의존성 검증 파일을 로컬 offline 캐시로 만들어서, BOM/POM 4개의 해시가 빠져 있었다. 검증이 빌드를 막았다.
+- **수정:** 빈 Gradle 홈에서 다시 만들었다. Linux runner가 쓰는 `aapt2-…-linux.jar` 해시도 Gradle로 확인해 추가했다.
+- **확인:** 또 다른 빈 Gradle 홈에서 엄격 모드로 9/9 통과한 뒤 push했다.
+- **함께 고친 것:** 이 실패 때 "INTERNET 권한 없음" 검사는 APK가 없는데도 통과했다. APK가 있어야 통과하도록 고쳤다.
+
+**보안·비용:**
+- 모든 workflow가 `contents: read` 권한만 쓰고, secrets는 없다.
+- Action은 checkout·setup-dotnet·upload-artifact를 모두 commit SHA로 고정했다. `linux.yml`의 `@v4` 태그도 SHA로 바꿨다.
+- 모든 job에 timeout과 concurrency가 있다.
+- 공개 저장소 표준 runner만 써서 비용은 없다.
+
+**CI에서 하지 않는 것:**
+- Android 에뮬레이터 UI 테스트와 실행 검사(로컬 `test-android.sh`)
+- Linux 전체 앱 검사 95개(로컬 `test-linux-app.sh`)
+- 실제 기기
+
+## 2026-12-12 — TASK 011-D: README·문서 통합
+
+**바꾼 문서:**
+- README.md를 다시 썼다.
+  - 5개 플랫폼의 실제 실행 스크린샷을 넣었다.
+  - 플랫폼별 검수 수준, 기능 상태, 빌드·실행 방법, 테스트·CI 표, 한계를 정리했다.
+  - Compact Mode는 macOS 전용이라고 명시했다.
+  - 데이터 출처와 라이선스 섹션은 유지했다.
+- ARCHITECTURE.md에 공통 규칙 검증 구조, 플랫폼별 설정 저장, CI 표를 더했다.
+- ROADMAP.md의 현재 상태 표를 바꿨다.
+- LINUX_MVP.md·WINDOWS_MVP.md의 최신 수치를 고쳤다.
+- TASK011_QUALITY_AUDIT.md에 처리 결과를 더했다.
+
+**확인:**
+- README 수치는 이 문서의 011-B·011-C 결과와 대조했다(79, 7, 66·9·39, 56·95, 78·215).
+- README가 가리키는 파일과 이미지 경로가 저장소에 있는지 스크립트로 확인했다.

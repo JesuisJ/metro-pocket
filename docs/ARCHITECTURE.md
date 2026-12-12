@@ -1,6 +1,8 @@
-# Métro Pocket — Architecture v0.1
+# Métro Pocket — Architecture v0.2
 
-## 플랫폼 후보 (환경 검사 후 확정)
+> 2026-12-12 기준. 5개 플랫폼 모두 아래 표의 기술로 구현됐다(DEMO 데이터). 아래 "환경 검사 결과"는 2026-11-26 당시 기록이다.
+
+## 플랫폼 (확정)
 | OS | 언어 | UI |
 |---|---|---|
 | Windows | C# | WinUI 3 |
@@ -27,7 +29,7 @@ Intel Mac 주의: 프로젝트 기간에 macOS 26.2를 유지한다 (26.5 이후
 
 ## 저장소
 apps/{windows,linux,macos,android,ios}/
-shared/{assets,design-tokens,translations,api-contracts,test-fixtures}/
+shared/{design-tokens,translations,api-contracts,test-fixtures,expected}/
 docs/ 및 .github/workflows/, 루트 CLAUDE.md, README.md, .gitignore, .env.example.
 공통 UI 실행 코드 대신 자산/명세/테스트 데이터를 공유한다.
 
@@ -82,3 +84,36 @@ Europe/Paris 시간대와 자정 이후 서비스 날짜/DST 고려. 첫 열차�
 - 패키지 위치는 옮기지 않았다. 옮기면 macOS 빌드 스크립트, 테스트 경로, 문서를 모두 바꿔야 한다. 이번 작업에서는 위험만 늘고 기능상 이득이 없다고 판단했다. 이름이 `apps/macos`인 점은 알고 있다. 나중에 `packages/`로 옮길 수 있다(후속 작업).
 - `MetroPocketUI`는 AppKit 대신 CoreText로 폰트를 만들어 macOS와 iOS에서 함께 빌드된다. iOS 전용 화면 구성(`IOSRootView`: 하단 탭, Safe Area, 키보드, Demo 도구)은 `#if os(iOS)`로 분리했다.
 - Xcode 빌드 결과물은 기본 DerivedData(`~/Library/Developer/Xcode/DerivedData`)에 둔다. 저장소가 iCloud로 동기화되는 Desktop에 있어서, 저장소 안에 빌드하면 iCloud가 붙인 파일 속성 때문에 코드 서명이 실패한다.
+
+## 공통 규칙 검증 구조 (TASK 011-B)
+- **규칙 원문:** [RULES_REFERENCE.md](RULES_REFERENCE.md). 명세에 없던 경계 3개의 결정도 여기 있다.
+- **독립 기준 구현:** `scripts/reference-sweep.py`(Python 표준 라이브러리). 앱 코드가 아니라 문서 규칙에서 작성했다.
+- **기준 결과:** `shared/expected/sweep.txt`(1,359줄, LF 고정 `.gitattributes`). 4개 Core는 이 결과와 줄 단위로 비교한다.
+  - Swift `SweepTests`, Kotlin `SweepTest`, C `/rules/sweep-matches-reference`, C# `SweepMatchesIndependentReference`
+- **리소스 검사:** `scripts/check-shared-resources.py`가 번역, 토큰, fixture 목록, 기준 결과의 일관성을 확인한다.
+
+| 구분 | macOS · iOS | Android | Linux | Windows |
+|---|---|---|---|---|
+| Core | Swift `MetroPocketCore` (공유) | Kotlin `:core` | C `apps/linux/core` | C# `MetroPocket.Core` |
+| 공통 데이터 | `sync-shared.sh` 복사본(바이트 동일 검사) | 빌드 시 assets로 복사 | 빌드 시 복사 | 빌드 시 연결 |
+| 설정 저장 | UserDefaults | SharedPreferences (MODE_PRIVATE) | `~/.config/metro-pocket/settings.ini` (0600, 폴더 0700) | `%LOCALAPPDATA%\MetroPocket\settings.json` (사용자·SYSTEM·Administrators만 허용, CI 검사) |
+| 로그 | 주소·역을 쓰지 않음 | 〃 | 〃(검사) | 〃(GUI 검사 `logs_have_no_places`) |
+
+## CI (TASK 011-C)
+| workflow | runner | 내용 |
+|---|---|---|
+| `shared.yml` | ubuntu-24.04 | 기준 sweep(UTC·Seoul·New York), 번역·토큰·fixture 검사 |
+| `apple.yml` | macos-15 | macOS `swift test` + `.app` 빌드, iOS 시뮬레이터 XCUITest |
+| `android.yml` | ubuntu-24.04 | core 테스트, 디버그·테스트 APK, APK 내용. Gradle 의존성 SHA-256 검증 |
+| `linux.yml` | ubuntu-24.04 | Docker(Ubuntu 24.04, digest 고정) 안에서 빌드, ctest, sanitizer, Valgrind, GTK 4 앱 |
+| `windows.yml` | windows-2025 + ubuntu-24.04 | 공통 로직, WinUI 3 빌드, ZIP, 실제 앱 GUI 검사 3회 |
+
+- **공통 원칙:**
+  - 토큰 권한은 `contents: read`이고, secrets는 쓰지 않는다.
+  - Action은 GitHub 공식 Action만 쓰고 commit SHA로 고정한다.
+  - 모든 job에 timeout이 있고, 같은 브랜치의 이전 실행은 concurrency로 취소한다.
+- `shared/**`와 `.gitattributes` 변경은 5개 플랫폼 workflow를 모두 실행한다.
+- **CI에서 못 하는 것:**
+  - Android 에뮬레이터 UI 테스트(`scripts/test-android.sh`, 로컬)
+  - Linux 전체 앱 검사 95개(`scripts/test-linux-app.sh`, 로컬. CI는 축약판 `ci-app-check.sh`)
+  - 실제 기기와 화면 낭독기
