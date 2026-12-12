@@ -12,7 +12,7 @@
 | 기간 | Git 첫 커밋 2026-11-26 → TASK 011-E 커밋 2026-12-12. 커밋이 있는 날은 9일 |
 | 커밋 | 67개(TASK 014 전 기준). 작성자는 모두 GitHub noreply 주소 |
 | GitHub Issue | 31개(#1~#31). Project 보드 상태: Todo / In Progress / Blocked / Done |
-| 결과물 | 5개 OS 네이티브 앱(DEMO 데이터), 공통 데이터·규칙(`shared/`), GitHub Actions workflow 6개, 문서 20여 개 |
+| 결과물 | 5개 OS 네이티브 앱(DEMO 데이터), 공통 데이터·규칙(`shared/`), GitHub Actions workflow 6개(TASK 014-D에서 시연 페이지 공개용 `pages` 추가 → 7개), 문서 20여 개 |
 | 실제 교통 데이터 | 미연결. PRIM 키 발급이 막혀 있음(#21, Blocked) |
 
 ## 1. 초기 아이디어와 제품 요구사항

@@ -12,7 +12,7 @@ Métro Pocket est une application compagnon rétro, sur écran LCD vert, pour Pa
 |---|---|---|
 | <img src="../../apps/ios/screenshots/uitest/01-home-fr.png" alt="Application iOS, accueil" width="190"> | <img src="../evidence/android/home-fr.png" alt="Application Android, accueil" width="190"> | <img src="../evidence/linux/mvp-regular-home-fr.png" alt="Application Linux, accueil" width="320"> |
 
-Toutes les captures proviennent des vraies applications (Mac, simulateur iPhone, émulateur Android, Ubuntu dans Docker, runner Windows de GitHub Actions). Visite guidée : [`docs/demo/index.html`](../demo/index.html) (à ouvrir en local, fonctionne hors ligne).
+Toutes les captures proviennent des vraies applications (Mac, simulateur iPhone, émulateur Android, Ubuntu dans Docker, runner Windows de GitHub Actions). **Présentation en ligne : <https://jesuisj.github.io/metro-pocket/>** — une page statique (FR/EN) consultable sur téléphone et ordinateur sans rien installer. Ce n’est pas l’application : elle montre de vraies captures et des données DEMO uniquement. Source : [`docs/demo/index.html`](../demo/index.html), utilisable aussi hors ligne.
 
 ## 1. Qui a fait quoi
 
@@ -75,7 +75,7 @@ Chaque application suit les mêmes couches : **UI native → logique métier →
 
 - **Référence indépendante :** une implémentation Python écrite uniquement à partir des règles (sans lire le code des applications) calcule 9 scénarios minute par minute — 1 359 lignes. Les logiques Swift, Kotlin, C et C# doivent la reproduire ligne à ligne. La première comparaison a trouvé 375 lignes différentes, toutes dues à 3 cas limites absents de la spécification ; ils ont été tranchés et documentés dans [`docs/RULES_REFERENCE.md`](../RULES_REFERENCE.md).
 - **Contrôles négatifs :** chaque nouveau contrôle est d’abord lancé sur une entrée volontairement fausse (ligne de référence corrompue, contrôle sans nom, fausse clé) pour prouver qu’il sait échouer.
-- **6 workflows GitHub Actions** (`shared`, `apple`, `android`, `linux`, `windows`, `secrets`) sur des runners standard gratuits, actions épinglées par SHA, jeton en lecture seule.
+- **7 workflows GitHub Actions** (`shared`, `apple`, `android`, `linux`, `windows`, `secrets`, `pages`) sur des runners standard gratuits, actions épinglées par SHA, jeton en lecture seule.
 - Preuves complètes et liens des exécutions : [`docs/TEST_REPORT.md`](../TEST_REPORT.md) (en coréen). Un test non exécuté n’est jamais déclaré réussi.
 
 ## 7. Vie privée et sécurité

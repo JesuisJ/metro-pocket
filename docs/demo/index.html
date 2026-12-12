@@ -475,8 +475,8 @@
       <p data-l="en">For each new check we first confirm it fails on deliberately wrong input (corrupted reference, unnamed control, a fake API key generated at run time). Two recent checks initially gave wrong results: they were fixed before being relied on.</p>
     </div>
   </div>
-  <p data-l="fr">6 workflows GitHub Actions : <code>shared</code>, <code>apple</code>, <code>android</code>, <code>linux</code>, <code>windows</code>, <code>secrets</code> — runners standard gratuits d’un dépôt public, aucun secret, actions épinglées par SHA. Détails et liens des exécutions : <a href="../TEST_REPORT.md">TEST_REPORT.md</a> (en coréen).</p>
-  <p data-l="en">6 GitHub Actions workflows: <code>shared</code>, <code>apple</code>, <code>android</code>, <code>linux</code>, <code>windows</code>, <code>secrets</code> — free standard runners of a public repository, no secrets, actions pinned by SHA. Details and run links: <a href="../TEST_REPORT.md">TEST_REPORT.md</a> (in Korean).</p>
+  <p data-l="fr">7 workflows GitHub Actions : <code>shared</code>, <code>apple</code>, <code>android</code>, <code>linux</code>, <code>windows</code>, <code>secrets</code>, <code>pages</code> (cette page) — runners standard gratuits d’un dépôt public, aucun secret, actions épinglées par SHA. Détails et liens des exécutions : <a href="../TEST_REPORT.md">TEST_REPORT.md</a> (en coréen).</p>
+  <p data-l="en">7 GitHub Actions workflows: <code>shared</code>, <code>apple</code>, <code>android</code>, <code>linux</code>, <code>windows</code>, <code>secrets</code>, <code>pages</code> (this page) — free standard runners of a public repository, no secrets, actions pinned by SHA. Details and run links: <a href="../TEST_REPORT.md">TEST_REPORT.md</a> (in Korean).</p>
 </section>
 
 <!-- 12 -->
@@ -674,7 +674,7 @@
   function show(i) {
     idx = (i + current.length) % current.length;
     var img = current[idx];
-    lbImg.src = img.currentSrc || img.src;
+    lbImg.src = img.src; // the src attribute, not currentSrc: right after a language switch currentSrc still holds the old picture
     lbImg.alt = img.alt;
     var cap = img.closest('figure').querySelector('figcaption');
     var capText = cap ? (cap.querySelector('[data-l="' + lang + '"]') || cap).textContent.trim() : '';

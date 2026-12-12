@@ -14,19 +14,24 @@ PROFILE=$(mktemp -d)
 trap 'rm -rf "$PROFILE"' EXIT
 RULES="MAP * ~NOTFOUND"
 BASE=""
-EXTRA=""
 case "$1" in
   site) [ -f "$2/index.html" ] || { echo "no index.html in $2"; exit 2; }
         BASE="file://$(cd "$2" && pwd)/index.html" ;;
   url)  case "$2" in https://*/) ;; *) echo "usage: url https://host/path/"; exit 2 ;; esac
-        HOST=$(echo "$2" | sed 's|https://\([^/]*\)/.*|\1|')
-        RULES="MAP * ~NOTFOUND, EXCLUDE $HOST"
-        BASE="$2"
-        # The local checker page must read the public page inside its iframe. This is allowed only
-        # in this throw-away profile, and every other host stays unreachable.
-        EXTRA="--disable-web-security" ;;
+        # A browser will not let a local checker read a page from another site, so a local proxy
+        # (docs/demo/tests/public-proxy.py) puts the checker and the live public files on one
+        # origin. Chrome itself can still reach no other host.
+        PORTF=$(mktemp)
+        python3 -I "$ROOT/docs/demo/tests/public-proxy.py" "$2" > "$PORTF" &
+        PROXY=$!
+        trap 'kill $PROXY 2>/dev/null; rm -rf "$PROFILE" "$PORTF"' EXIT
+        for _ in 1 2 3 4 5 6 7 8 9 10; do [ -s "$PORTF" ] && break; sleep 0.5; done
+        PORT=$(cat "$PORTF"); [ -n "$PORT" ] || { echo "proxy did not start"; exit 2; }
+        RULES="MAP * ~NOTFOUND, EXCLUDE 127.0.0.1"
+        CHECKER="http://127.0.0.1:$PORT/__test/demo-test.html"
+        BASE="/" ;;
 esac
-run() { "$CHROME" --headless=new --host-resolver-rules="$RULES" --user-data-dir="$PROFILE" $EXTRA \
+run() { "$CHROME" --headless=new --host-resolver-rules="$RULES" --user-data-dir="$PROFILE" \
   --allow-file-access-from-files --disable-gpu --hide-scrollbars --no-first-run --lang=fr-FR "$@" 2>/dev/null; }
 enc() { python3 -I -c "import urllib.parse,sys;print(urllib.parse.quote(sys.argv[1],safe=''))" "$1"; }
 
@@ -47,7 +52,7 @@ if [ "$1" = "shots" ]; then
   exit 0
 fi
 
-OUT=$(run --virtual-time-budget=120000 --run-all-compositor-stages-before-draw --dump-dom "file://$DEMO/tests/demo-test.html${BASE:+?base=$(enc "$BASE")}" \
+OUT=$(run --virtual-time-budget=120000 --run-all-compositor-stages-before-draw --dump-dom "${CHECKER:-file://$DEMO/tests/demo-test.html}${BASE:+?base=$(enc "$BASE")}" \
   | sed -n '/<pre id="out">/,/<\/pre>/p' | sed 's/<[^>]*>//g; s/&gt;/>/g; s/&lt;/</g; s/&amp;/\&/g')
 echo "$OUT"
 PASS=$(echo "$OUT" | grep -c '^PASS' || true)

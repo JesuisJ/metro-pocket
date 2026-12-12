@@ -12,7 +12,7 @@ Métro Pocket is a retro, green-LCD companion app for Paris and Île-de-France. 
 |---|---|---|
 | <img src="../../apps/ios/screenshots/uitest/04-home-en.png" alt="iOS app, home screen" width="190"> | <img src="../evidence/android/home-en.png" alt="Android app, home screen" width="190"> | <img src="../evidence/linux/mvp-regular-home-en.png" alt="Linux app, home screen" width="320"> |
 
-All screenshots were taken from the real apps (Mac, iPhone simulator, Android emulator, Ubuntu in Docker, GitHub Actions Windows runner). Visual tour: [`docs/demo/index.html`](../demo/index.html) (open the file locally; works offline).
+All screenshots were taken from the real apps (Mac, iPhone simulator, Android emulator, Ubuntu in Docker, GitHub Actions Windows runner). **Live showcase: <https://jesuisj.github.io/metro-pocket/>** — a static page (FR/EN) that works on phone and desktop without installing anything. It is not the app: it shows real app screenshots and DEMO data only. Source: [`docs/demo/index.html`](../demo/index.html), which also works offline.
 
 ## 1. Who did what
 
@@ -75,7 +75,7 @@ Each app follows the same layers: **native UI → domain logic → `TransitDataP
 
 - **Independent reference:** a Python implementation written only from the written rules (without reading the apps' code) computes 9 scenarios minute by minute — 1,359 lines. Swift, Kotlin, C and C# cores must match it line for line. The first comparison found 375 differing lines, all caused by 3 edge cases missing from the specification; they were decided and documented in [`docs/RULES_REFERENCE.md`](../RULES_REFERENCE.md).
 - **Negative checks:** new checks are first run on deliberately wrong input (corrupted reference line, unnamed control, fake key) to prove they can fail.
-- **6 GitHub Actions workflows** (`shared`, `apple`, `android`, `linux`, `windows`, `secrets`) on free standard runners, actions pinned by commit SHA, read-only token.
+- **7 GitHub Actions workflows** (`shared`, `apple`, `android`, `linux`, `windows`, `secrets`, `pages`) on free standard runners, actions pinned by commit SHA, read-only token.
 - Full evidence with run links: [`docs/TEST_REPORT.md`](../TEST_REPORT.md) (Korean). A test that was not run is never reported as passed.
 
 ## 7. Privacy and security

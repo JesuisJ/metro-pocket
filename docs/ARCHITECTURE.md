@@ -108,6 +108,7 @@ Europe/Paris 시간대와 자정 이후 서비스 날짜/DST 고려. 첫 열차�
 | `linux.yml` | ubuntu-24.04 | Docker(Ubuntu 24.04, digest 고정) 안에서 빌드, ctest, sanitizer, Valgrind, sweep 음성 검사, GTK 4 앱 |
 | `windows.yml` | windows-2025 + ubuntu-24.04 | 공통 로직, sweep 음성 검사(Ubuntu), WinUI 3 빌드, ZIP, 실제 앱 GUI 검사 3회 |
 | `secrets.yml` | ubuntu-24.04 | 모든 push·PR: 비밀정보 검사(전체 이력) + 가짜 키 자체 검사 (TASK 011-E) |
+| `pages.yml` | ubuntu-24.04 | 시연 페이지·스크린샷 변경 시 main에서만: allow-list 사이트 빌드·공개 범위 검사(`scripts/build-pages.py`) → GitHub Pages 배포. 배포 job만 `pages: write`, `id-token: write` (TASK 014-D) |
 
 - **공통 원칙:**
   - 토큰 권한은 `contents: read`이고, secrets는 쓰지 않는다.

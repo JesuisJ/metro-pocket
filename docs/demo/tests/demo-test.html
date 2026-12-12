@@ -137,7 +137,17 @@
     d.querySelector('#macos figure.shot button').click();
     var capEn = d.getElementById('lbCap').textContent;
     log(capEn === 'macOS, home — Home', 'enlarged view caption uses only the current language', capEn);
-    d.getElementById('lbClose').click(); w.mpDemo.setLang('fr');
+    d.getElementById('lbClose').click();
+    // Load the English picture first, then open the enlarged view in the same tick as the switch to French.
+    d.getElementById('tab-windows').click();
+    var winImg = d.querySelector('#windows img');
+    winImg.loading = 'eager';
+    await new Promise(function (r) { if (winImg.complete && winImg.naturalWidth) r(); else { winImg.onload = r; winImg.onerror = r; } });
+    w.mpDemo.setLang('fr');
+    d.querySelector('#windows figure.shot button').click();
+    var lbSrc = d.getElementById('lbImg').getAttribute('src');
+    log(/home-fr-regular/.test(lbSrc), 'enlarged view shows the current-language picture right after a language switch', lbSrc);
+    d.getElementById('lbClose').click(); w.mpDemo.selectPlatform('macos');
 
     // ---- 8. Privacy: no personal data in page text or attributes ----
     var html = d.documentElement.outerHTML;

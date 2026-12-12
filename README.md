@@ -1,5 +1,7 @@
 # Métro Pocket
 
+> **🌐 시연 페이지: <https://jesuisj.github.io/metro-pocket/>** — 설치 없이 모바일·데스크톱 브라우저에서 볼 수 있는 정적 소개 페이지(FR/EN)입니다. 앱이 아니며, 실제 앱 스크린샷과 가상(DEMO) 데이터만 보여 줍니다.
+
 > 🚧 **개발 중입니다(DEMO).** 5개 OS 네이티브 앱이 모두 **가상 교통 데이터(DEMO)** 로 동작합니다. **실제 교통 데이터(PRIM API)는 아직 연결하지 않았습니다.** 화면에는 항상 DEMO 표시가 나옵니다.
 
 ## 프로젝트 소개
@@ -19,7 +21,7 @@ Métro Pocket은 파리와 일드프랑스(Île-de-France)에서 **집에 갈 �
 모든 화면은 각 앱을 실제로 실행해 찍었습니다. 환경은 macOS 앱, iPhone 17 Pro 시뮬레이터, Android 에뮬레이터(API 36), Docker 안의 Ubuntu 24.04, GitHub Actions의 Windows Server 2025 runner입니다. 데이터는 모두 가상(DEMO)입니다.
 
 **포트폴리오 자료:**
-- 시연 페이지: [`docs/demo/index.html`](docs/demo/index.html) — 저장소를 받은 뒤 브라우저로 파일을 열면 오프라인으로 볼 수 있습니다(FR/EN). 앱이 아니라 실제 앱 스크린샷을 모은 소개 페이지입니다.
+- 시연 페이지: <https://jesuisj.github.io/metro-pocket/> (GitHub Pages). 원본은 [`docs/demo/index.html`](docs/demo/index.html)이고, 저장소를 받은 뒤 파일을 열면 오프라인으로도 볼 수 있습니다. 공개 사이트에는 이 페이지와 페이지가 쓰는 스크린샷·폰트만 올라갑니다(`scripts/build-pages.py`, `pages.yml`).
 - 외부 소개 문서: [English](docs/portfolio/PROJECT_OVERVIEW.en.md) · [Français](docs/portfolio/PROJECT_OVERVIEW.fr.md)
 - AI 활용 개발 사례: [docs/portfolio/AI_CASE_STUDY.md](docs/portfolio/AI_CASE_STUDY.md)
 
@@ -181,7 +183,7 @@ Mac에는 설치할 것이 없습니다. GitHub Actions(`windows.yml`)가 빌드
 | Linux | ctest 56개 × 3개 시간대, ASan·UBSan·Valgrind, sweep 음성 검사, 실제 GTK 4 앱 검사 109개(로컬, 접근성 이름·가짜 키 누출 검사 포함) | 로컬 109/109 (3회 연속), CI 통과 |
 | Windows | 공통 로직 78개(Windows + Ubuntu 3개 시간대), 실제 앱 GUI 검사 215개 × 3회 연속 | CI 통과 |
 
-- **GitHub Actions workflow 6개:** `shared`, `apple`(macOS·iOS), `android`, `linux`, `windows`, `secrets`(비밀정보 검사)
+- **GitHub Actions workflow 7개:** `shared`, `apple`(macOS·iOS), `android`, `linux`, `windows`, `secrets`(비밀정보 검사), `pages`(시연 페이지 공개)
   - 공개 저장소의 무료 표준 runner를 씁니다. 비밀정보는 쓰지 않습니다.
   - Action은 commit SHA로 고정하고, 토큰 권한은 읽기 전용입니다.
   - `shared/`가 바뀌면 5개 플랫폼 workflow가 모두 실행됩니다.
