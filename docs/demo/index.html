@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="fr" class="l-fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Métro Pocket — Présentation du projet / Project showcase</title>
+<script>/* Collects script errors from the very start so the page checks can see them. */window.mpErrors=[];window.addEventListener('error',function(e){window.mpErrors.push(String(e.message||e));});</script>
+<!-- Static showcase page (TASK 014-B). No external scripts, fonts or network requests.
+     Every app picture is an existing screenshot of the real native apps in this repository. -->
+<style>
+  @font-face { font-family: 'Pixelify Sans'; src: url('../../design/assets/fonts/PixelifySans-wght.ttf') format('truetype'); font-weight: 400 700; font-display: swap; }
+  @font-face { font-family: 'Press Start 2P'; src: url('../../design/assets/fonts/PressStart2P-Regular.ttf') format('truetype'); font-display: swap; }
+  :root {
+    --shell: #E5E3D7; --shell-dark: #C9C6B4; --shell-ink: #5E5B4C;
+    --lcd: #B8C79B; --lcd-2: #879E72; --lcd-hi: #CBD8AF;
+    --px-2: #526B43; --px-1: #293C27; --paper: #F4F2E8; --alert: #8A3B2E;
+    --pixel: 'Pixelify Sans', ui-monospace, monospace;
+    --digit: 'Press Start 2P', 'Pixelify Sans', ui-monospace, monospace;
+    --body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body { margin: 0; background: var(--shell); color: var(--px-1); font: 16px/1.6 var(--body); font-variant-ligatures: none; overflow-wrap: anywhere; }
+  html.l-fr [data-l="en"], html.l-en [data-l="fr"] { display: none !important; }
+  a { color: var(--px-1); }
+  a:focus-visible, button:focus-visible { outline: 3px solid var(--alert); outline-offset: 2px; }
+  .skip { position: absolute; left: -999px; top: 0; background: var(--px-1); color: var(--paper); padding: 8px 12px; z-index: 50; }
+  .skip:focus { left: 8px; }
+
+  /* Header — LCD device frame */
+  header.hero { padding: 28px 16px 20px; }
+  .device { max-width: 1100px; margin: 0 auto; background: var(--shell); border: 3px solid var(--shell-dark); border-radius: 28px; padding: 18px; box-shadow: inset 0 -6px 0 var(--shell-dark); }
+  .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+  .logo { font: 700 clamp(22px, 4vw, 30px)/1.1 var(--pixel); letter-spacing: .5px; margin: 0; }
+  .lang { display: inline-flex; border: 2px solid var(--px-1); border-radius: 10px; overflow: hidden; }
+  .lang button { font: 600 14px var(--body); background: var(--paper); color: var(--px-1); border: 0; padding: 7px 14px; cursor: pointer; min-height: 40px; }
+  .lang button[aria-pressed="true"] { background: var(--px-1); color: var(--paper); }
+  .lcd { background: var(--lcd); border: 4px solid var(--px-1); border-radius: 14px; padding: 18px 20px; box-shadow: inset 0 0 0 4px var(--lcd-hi); }
+  /* Pixelify Sans draws a capital C almost like an O, so headings use the body font;
+     the pixel fonts stay on the logo, numbers and LCD areas. */
+  .tagline { font: 800 clamp(19px, 3vw, 26px)/1.3 var(--body); margin: 0 0 8px; letter-spacing: -.2px; }
+  .lcd p { margin: 6px 0; }
+  .badge { display: inline-block; font: 700 12px/1 var(--pixel); letter-spacing: .5px; background: var(--px-1); color: var(--lcd-hi); border-radius: 6px; padding: 4px 7px; vertical-align: 2px; }
+  .badge.alert { background: var(--alert); color: #fff; }
+  .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+  .fact { background: var(--paper); border: 2px solid var(--px-2); border-radius: 10px; padding: 10px; text-align: center; }
+  .fact b { display: block; font: 400 clamp(16px, 2.6vw, 22px)/1.4 var(--digit); color: var(--px-1); }
+  .fact span { font-size: 13px; color: var(--px-2); }
+  .disclaimer { margin: 14px 0 0; background: var(--paper); border: 2px dashed var(--alert); border-radius: 10px; padding: 10px 14px; font-size: 14px; }
+
+  /* Navigation */
+  nav.toc { position: sticky; top: 0; z-index: 20; background: var(--shell-dark); border-bottom: 2px solid var(--px-2); }
+  nav.toc ol { list-style: none; margin: 0 auto; padding: 6px 12px; max-width: 1140px; display: flex; flex-wrap: wrap; gap: 2px 4px; }
+  nav.toc a { display: inline-block; text-decoration: none; font-size: 13px; font-weight: 600; padding: 6px 8px; border-radius: 6px; }
+  nav.toc a:hover { background: var(--lcd-hi); }
+  @media (max-width: 700px) { nav.toc ol { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; } nav.toc li { flex: 0 0 auto; } }
+
+  main { max-width: 1140px; margin: 0 auto; padding: 8px 16px 60px; }
+  section { background: var(--paper); border: 2px solid var(--shell-dark); border-radius: 18px; padding: 20px 22px; margin: 18px 0; }
+  section > h2 { font: 800 clamp(19px, 3vw, 24px)/1.3 var(--body); margin: 0 0 10px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+  section > h2 .n { font: 400 13px/1 var(--digit); background: var(--px-1); color: var(--lcd-hi); border-radius: 6px; padding: 5px 7px; }
+  h3 { font: 700 17px/1.3 var(--body); margin: 18px 0 8px; }
+  .note { background: var(--lcd-hi); border-radius: 10px; padding: 10px 14px; margin: 12px 0; font-size: 15px; }
+  .warn { border: 2px solid var(--alert); background: #fff8f4; border-radius: 10px; padding: 10px 14px; margin: 12px 0; font-size: 15px; }
+  .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .cols3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .card { background: #fff; border: 2px solid var(--shell-dark); border-radius: 12px; padding: 12px 14px; }
+  .card h3 { margin-top: 0; }
+  ul.tight { margin: 6px 0; padding-left: 20px; }
+  ul.tight li { margin: 3px 0; }
+  code { font: 13px ui-monospace, 'SF Mono', Menlo, Consolas, monospace; background: var(--shell); border-radius: 4px; padding: 1px 4px; }
+
+  /* Tables scroll inside their own box, never the page */
+  .tbl { overflow-x: auto; margin: 10px 0; border-radius: 10px; border: 2px solid var(--shell-dark); }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; background: #fff; }
+  th, td { border-bottom: 1px solid var(--shell-dark); padding: 7px 9px; text-align: left; vertical-align: top; }
+  thead th { background: var(--lcd); font-weight: 700; }
+  tbody th { background: var(--shell); font-weight: 600; white-space: nowrap; }
+  .yes { color: var(--px-1); font-weight: 700; }
+  .no { color: var(--alert); font-weight: 700; }
+
+  /* Screenshots */
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; margin: 12px 0; }
+  .gallery.phone { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  figure.shot { margin: 0; }
+  figure.shot button { display: block; width: 100%; padding: 0; border: 2px solid var(--shell-dark); border-radius: 10px; background: #fff; cursor: zoom-in; overflow: hidden; }
+  figure.shot button:hover { border-color: var(--px-2); }
+  figure.shot img { display: block; width: 100%; height: auto; }
+  figure.shot figcaption { font-size: 13px; color: var(--px-2); margin-top: 5px; line-height: 1.4; }
+
+  /* Platform switch */
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 14px; }
+  .tabs button, .states button { font: 700 14px var(--body); background: var(--shell); color: var(--px-1); border: 2px solid var(--px-2); border-radius: 10px; padding: 8px 14px; cursor: pointer; min-height: 42px; }
+  .tabs button[aria-selected="true"], .states button[aria-pressed="true"] { background: var(--px-1); color: var(--paper); border-color: var(--px-1); }
+  .panel { border-top: 2px solid var(--shell-dark); padding-top: 6px; scroll-margin-top: 70px; }
+  .js .panel[hidden] { display: none; }
+  .meta { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 10px 0; }
+  .meta div { background: var(--shell); border-radius: 10px; padding: 8px 10px; font-size: 14px; }
+  .meta b { display: block; font-size: 12px; color: var(--px-2); text-transform: uppercase; letter-spacing: .4px; }
+
+  /* Mochi */
+  .states { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  .state-info { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 14px; align-items: start; }
+  .lcdbox { background: var(--lcd); border: 3px solid var(--px-1); border-radius: 12px; padding: 12px 14px; }
+  .lcdbox .s { font: 400 14px/1.5 var(--digit); }
+  .lcdbox .say { font: 700 18px/1.4 var(--pixel); margin: 6px 0; }
+
+  /* Steps */
+  ol.steps { list-style: none; padding: 0; margin: 10px 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; counter-reset: st; }
+  ol.steps > li { counter-increment: st; background: #fff; border: 2px solid var(--shell-dark); border-radius: 12px; padding: 10px; }
+  ol.steps > li::before { content: counter(st); font: 400 12px/1 var(--digit); background: var(--px-1); color: var(--lcd-hi); border-radius: 6px; padding: 4px 6px; display: inline-block; margin-bottom: 6px; }
+  .swatches { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+  .sw { display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid var(--shell-dark); border-radius: 10px; padding: 6px 10px 6px 6px; font-size: 13px; }
+  .sw i { width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--px-1); display: inline-block; }
+
+  footer { max-width: 1140px; margin: 0 auto; padding: 0 16px 40px; font-size: 14px; color: var(--shell-ink); }
+
+  /* Lightbox */
+  .lb { position: fixed; inset: 0; z-index: 100; background: rgba(41, 60, 39, .92); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 14px; }
+  .lb[hidden] { display: none; }
+  .lb img { max-width: 100%; max-height: calc(100vh - 120px); height: auto; border-radius: 8px; background: #fff; image-rendering: auto; }
+  .lb p { color: var(--paper); margin: 10px 0 0; text-align: center; max-width: 900px; font-size: 14px; }
+  .lb .bar { display: flex; gap: 8px; margin-top: 10px; }
+  .lb button { font: 700 14px var(--body); background: var(--paper); color: var(--px-1); border: 0; border-radius: 10px; padding: 9px 16px; cursor: pointer; min-height: 42px; }
+
+  @media (max-width: 900px) {
+    .facts, .meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    ol.steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cols3 { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .cols, .state-info { grid-template-columns: 1fr; }
+    ol.steps { grid-template-columns: 1fr; }
+    section { padding: 16px 14px; border-radius: 14px; }
+    main { padding: 4px 10px 40px; }
+    header.hero { padding: 14px 10px; }
+    .device { padding: 12px; border-radius: 20px; }
+    .gallery { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main"><span data-l="fr">Aller au contenu</span><span data-l="en">Skip to content</span></a>
+
+<header class="hero">
+  <div class="device">
+    <div class="topbar">
+      <p class="logo">Métro Pocket</p>
+      <div class="lang" role="group" aria-label="Langue / Language">
+        <button type="button" data-set-lang="fr" aria-pressed="true">Français</button>
+        <button type="button" data-set-lang="en" aria-pressed="false">English</button>
+      </div>
+    </div>
+    <div class="lcd">
+      <h1 class="tagline">
+        <span data-l="fr">Ton dernier trajet pour rentrer, sur un écran LCD de poche</span>
+        <span data-l="en">Your last ride home, on a pocket LCD screen</span>
+      </h1>
+      <p data-l="fr">Application compagnon pour Paris et l’Île-de-France : elle indique le dernier trajet possible pour rentrer et l’heure à laquelle partir. <b>Mochi</b>, un petit monstre en pixels, change d’expression selon le temps qui reste.</p>
+      <p data-l="en">A companion app for Paris and Île-de-France: it shows the last possible ride home and when to leave. <b>Mochi</b>, a small pixel monster, changes its mood as time runs out.</p>
+      <div class="facts">
+        <div class="fact"><b>5</b><span data-l="fr">applications natives</span><span data-l="en">native apps</span></div>
+        <div class="fact"><b>0</b><span data-l="fr">ligne d’UI partagée</span><span data-l="en">lines of shared UI</span></div>
+        <div class="fact"><b>FR/EN</b><span data-l="fr">deux langues</span><span data-l="en">two languages</span></div>
+        <div class="fact"><b>DEMO</b><span data-l="fr">données fictives</span><span data-l="en">fictional data</span></div>
+      </div>
+    </div>
+    <p class="disclaimer">
+      <span class="badge alert">!</span>
+      <span data-l="fr"><b>Cette page est une présentation statique, pas l’application.</b> Les cinq applications sont natives (Swift, Kotlin, C, C#). Toutes les captures ci-dessous viennent de ces vraies applications. Les horaires sont <b>fictifs (DEMO)</b> : les données réelles d’Île-de-France Mobilités (PRIM) ne sont pas encore connectées.</span>
+      <span data-l="en"><b>This page is a static showcase, not the app.</b> The five apps are native (Swift, Kotlin, C, C#). Every screenshot below comes from those real apps. All timetables are <b>fictional (DEMO)</b>: real Île-de-France Mobilités data (PRIM) is not connected yet.</span>
+    </p>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <ol>
+    <li><a href="#intro"><span data-l="fr">Projet</span><span data-l="en">Project</span></a></li>
+    <li><a href="#scenario"><span data-l="fr">Scénario</span><span data-l="en">Scenario</span></a></li>
+    <li><a href="#design">Concept D</a></li>
+    <li><a href="#mochi">Mochi</a></li>
+    <li><a href="#macos">macOS</a></li>
+    <li><a href="#ios">iOS</a></li>
+    <li><a href="#android">Android</a></li>
+    <li><a href="#linux">Linux</a></li>
+    <li><a href="#windows">Windows</a></li>
+    <li><a href="#compare"><span data-l="fr">Comparaison</span><span data-l="en">Comparison</span></a></li>
+    <li><a href="#tests">Tests &amp; CI</a></li>
+    <li><a href="#ai"><span data-l="fr">Méthode IA</span><span data-l="en">AI process</span></a></li>
+    <li><a href="#limits"><span data-l="fr">Limites</span><span data-l="en">Limits</span></a></li>
+    <li><a href="#roadmap">Roadmap</a></li>
+  </ol>
+</nav>
+
+<main id="main">
+
+<!-- 1 -->
+<section id="intro">
+  <h2><span class="n">01</span><span data-l="fr">Le projet</span><span data-l="en">The project</span></h2>
+  <div class="cols">
+    <div>
+      <h3><span data-l="fr">Le problème</span><span data-l="en">The problem</span></h3>
+      <p data-l="fr">Le soir à Paris, savoir <i>si</i> on peut encore rentrer en transports — et <i>quand</i> il faut partir — demande de croiser plusieurs informations : dernier métro, correspondance, marche jusqu’à la station, passage après minuit. Une erreur de quelques minutes peut faire rater le dernier trajet.</p>
+      <p data-l="en">Late in the evening in Paris, knowing <i>whether</i> you can still get home by public transport — and <i>when</i> to leave — means combining several facts: last metro, transfer, walk to the station, the switch past midnight. Being a few minutes off can mean missing the last ride.</p>
+    </div>
+    <div>
+      <h3><span data-l="fr">La réponse</span><span data-l="en">The answer</span></h3>
+      <ul class="tight" data-l="fr">
+        <li>Une seule question à l’écran : <b>combien de temps avant de partir ?</b></li>
+        <li>Heure de départ conseillée avec 5 min de marge, dernier trajet complet, prochain train et s’il est encore attrapable.</li>
+        <li>Une information jamais vérifiée n’est jamais affichée comme certaine : elle passe en état <b>UNKNOWN</b>.</li>
+      </ul>
+      <ul class="tight" data-l="en">
+        <li>One question on screen: <b>how long until I must leave?</b></li>
+        <li>Recommended departure with a 5-minute margin, the full last route, the next train and whether it can still be caught.</li>
+        <li>Unverified information is never shown as certain: it becomes the <b>UNKNOWN</b> state.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="note">
+    <span data-l="fr"><b>Contexte :</b> projet de développement produit assisté par IA. Le rôle humain est celui de Product Owner : définir le produit, décider et valider. Le code, les tests et la documentation sont écrits par des agents IA (Claude Code) selon ces consignes. Voir la <a href="#ai">section 12</a>.</span>
+    <span data-l="en"><b>Context:</b> an AI-assisted product development project. The Product Owner defines the product, makes the decisions and accepts the results; code, tests and documentation are written by AI agents (Claude Code) under the Product Owner’s direction. See <a href="#ai">section 12</a>.</span>
+  </div>
+</section>
+
+<!-- 2 -->
+<section id="scenario">
+  <h2><span class="n">02</span><span data-l="fr">Scénario d’usage</span><span data-l="en">Usage scenario</span></h2>
+  <p data-l="fr">Un soir, 23 h 49. Le scénario DEMO : Place d’Italie → M6 → Nation → RER A → Vincennes, départ du trajet à 00:12<sup>+1</sup>. Captures de l’application Android (émulateur), données fictives.</p>
+  <p data-l="en">One evening, 11:49 pm. The DEMO scenario: Place d’Italie → M6 → Nation → RER A → Vincennes, route starts at 00:12<sup>+1</sup>. Screenshots of the Android app (emulator), fictional data.</p>
+  <ol class="steps">
+    <li>
+      <p data-l="fr"><b>Ouvrir l’app.</b> Mochi est prêt : il reste du temps, l’heure de départ conseillée est affichée.</p>
+      <p data-l="en"><b>Open the app.</b> Mochi is ready: there is time left, and the recommended departure is shown.</p>
+      <figure class="shot"><button type="button"><img loading="lazy" src="../evidence/android/state-READY.png" width="1080" height="2400" data-alt-fr="Android, accueil, état READY" data-alt-en="Android, home, READY state" alt="Android, accueil, état READY"></button></figure>
+    </li>
+    <li>
+      <p data-l="fr"><b>Vérifier le trajet.</b> Marche, montée, correspondance et arrivée, avec <code>+1</code> après minuit.</p>
+      <p data-l="en"><b>Check the route.</b> Walk, boarding, transfer and arrival, with <code>+1</code> after midnight.</p>
+      <figure class="shot"><button type="button"><img loading="lazy" src="../evidence/android/route-fr.png" data-src-en="../evidence/android/route-en.png" width="1080" height="2400" data-alt-fr="Android, détail du trajet" data-alt-en="Android, route details" alt="Android, détail du trajet"></button></figure>
+    </li>
+    <li>
+      <p data-l="fr"><b>Moins de 10 minutes.</b> Mochi court : il faut partir maintenant.</p>
+      <p data-l="en"><b>Under 10 minutes.</b> Mochi runs: time to leave now.</p>
+      <figure class="shot"><button type="button"><img loading="lazy" src="../evidence/android/state-RUN.png" width="1080" height="2400" data-alt-fr="Android, état RUN" data-alt-en="Android, RUN state" alt="Android, état RUN"></button></figure>
+    </li>
+    <li>
+      <p data-l="fr"><b>Heure conseillée dépassée.</b> Le dernier trajet est peut-être encore possible : l’app le dit sans l’affirmer.</p>
+      <p data-l="en"><b>Recommended time passed.</b> The last ride may still be possible: the app says so without claiming it.</p>
+      <figure class="shot"><button type="button"><img loading="lazy" src="../evidence/android/state-DEADLINE_PASSED.png" width="1080" height="2400" data-alt-fr="Android, état DEADLINE_PASSED" data-alt-en="Android, DEADLINE_PASSED state" alt="Android, état DEADLINE_PASSED"></button></figure>
+    </li>
+  </ol>
+  <p data-l="fr" class="note">Les captures montrent l’interface dans la langue où elles ont été prises (surtout le français). Les états ont été déclenchés avec les outils DEMO de l’application.</p>
+  <p data-l="en" class="note">Screenshots show the UI in the language they were taken in (mostly French). States were triggered with the app’s DEMO tools.</p>
+</section>
+
+<!-- 3 -->
+<section id="design">
+  <h2><span class="n">03</span>Concept D — Retro Pocket</h2>
+  <p data-l="fr">Quatre pistes ont été prototypées en HTML (A, B, C, puis D qui combine les trois). <b>Concept D</b> a été choisi et approuvé le 27/11/2026 (décision Product Owner) : console de poche des années 90, écran LCD vert, monstre en pixels original. Les images ci-dessous sont des <b>prototypes HTML de conception</b>, pas les applications.</p>
+  <p data-l="en">Four directions were prototyped in HTML (A, B, C, then D combining the three). The Product Owner chose and approved <b>Concept D</b> on 27 Nov 2026: a 90s handheld console, green LCD screen, an original pixel monster. The images below are <b>HTML design prototypes</b>, not the apps.</p>
+  <div class="swatches" aria-label="Palette">
+    <span class="sw"><i style="background:#E5E3D7"></i>Shell #E5E3D7</span>
+    <span class="sw"><i style="background:#B8C79B"></i>LCD #B8C79B</span>
+    <span class="sw"><i style="background:#879E72"></i>Secondary #879E72</span>
+    <span class="sw"><i style="background:#526B43"></i>Pixel #526B43</span>
+    <span class="sw"><i style="background:#293C27"></i>Primary #293C27</span>
+  </div>
+  <div class="gallery">
+    <figure class="shot"><button type="button"><img loading="lazy" src="../../design/screenshots/concept-d-desktop.png" width="1280" height="800" data-alt-fr="Prototype Concept D, bureau 1280 px" data-alt-en="Concept D prototype, desktop 1280 px" alt="Prototype Concept D, bureau 1280 px"></button><figcaption><span data-l="fr">Prototype HTML — bureau</span><span data-l="en">HTML prototype — desktop</span></figcaption></figure>
+    <figure class="shot"><button type="button"><img loading="lazy" src="../../design/screenshots/concept-d-mobile-home.png" width="390" height="844" data-alt-fr="Prototype Concept D, mobile" data-alt-en="Concept D prototype, mobile" alt="Prototype Concept D, mobile"></button><figcaption><span data-l="fr">Prototype HTML — mobile 390 px</span><span data-l="en">HTML prototype — mobile 390 px</span></figcaption></figure>
+    <figure class="shot"><button type="button"><img loading="lazy" src="../../design/screenshots/concept-d-hardware.png" width="420" height="600" data-alt-fr="Prototype Concept D, vue boîtier" data-alt-en="Concept D prototype, hardware view" alt="Prototype Concept D, vue boîtier"></button><figcaption><span data-l="fr">Prototype HTML — idée de porte-clés (non fabriqué)</span><span data-l="en">HTML prototype — keychain idea (not built)</span></figcaption></figure>
+  </div>
+  <ul class="tight" data-l="fr">
+    <li>Le temps restant est l’élément le plus grand : lisible en 3 secondes.</li>
+    <li>« Pars avant » et « dernier départ » sont deux libellés séparés.</li>
+    <li>La couleur n’est jamais le seul signal : texte et dessin changent aussi.</li>
+    <li>Tout ce qui n’est pas connecté (recherche d’adresse, position, PRIM) est écrit « non connecté ».</li>
+  </ul>
+  <ul class="tight" data-l="en">
+    <li>Time left is the largest element: readable in 3 seconds.</li>
+    <li>“Leave by” and “last departure” are two separate labels.</li>
+    <li>Colour is never the only signal: text and drawing change too.</li>
+    <li>Anything not connected (address search, location, PRIM) says “not connected”.</li>
+  </ul>
+</section>
+
+<!-- 4 -->
+<section id="mochi">
+  <h2><span class="n">04</span><span data-l="fr">Les 6 états de Mochi</span><span data-l="en">Mochi’s 6 states</span></h2>
+  <p data-l="fr">Choisis un état : les captures montrent le même état dans quatre applications natives. Les seuils sont calculés par rapport à l’heure de départ conseillée.</p>
+  <p data-l="en">Pick a state: the screenshots show the same state in four native apps. Thresholds are measured against the recommended departure time.</p>
+  <div class="states" role="group" aria-label="Mochi">
+    <button type="button" data-state="IDLE" aria-pressed="false">IDLE</button>
+    <button type="button" data-state="READY" aria-pressed="true">READY</button>
+    <button type="button" data-state="RUN" aria-pressed="false">RUN</button>
+    <button type="button" data-state="DEADLINE_PASSED" aria-pressed="false">DEADLINE_PASSED</button>
+    <button type="button" data-state="MISSED" aria-pressed="false">MISSED</button>
+    <button type="button" data-state="UNKNOWN" aria-pressed="false">UNKNOWN</button>
+  </div>
+  <div class="state-info">
+    <div class="lcdbox" aria-live="polite">
+      <div class="s" id="stName">READY</div>
+      <div class="say" id="stSay">Prépare-toi !</div>
+      <div id="stRule">10–30 min</div>
+    </div>
+    <div class="gallery" id="stGallery" style="margin:0">
+      <figure class="shot"><button type="button"><img loading="lazy" data-st="macos" src="../../apps/macos/snapshots/offscreen/state-READY-compact-en.png" width="560" height="764" alt="macOS READY"></button><figcaption>macOS</figcaption></figure>
+      <figure class="shot"><button type="button"><img loading="lazy" data-st="ios" src="../../apps/ios/screenshots/uitest/06-state-READY.png" width="1206" height="2622" alt="iOS READY"></button><figcaption>iOS</figcaption></figure>
+      <figure class="shot"><button type="button"><img loading="lazy" data-st="android" src="../evidence/android/state-READY.png" width="1080" height="2400" alt="Android READY"></button><figcaption>Android</figcaption></figure>
+      <figure class="shot"><button type="button"><img loading="lazy" data-st="windows" src="../review/windows/screenshots/mochi-READY.png" width="340" height="404" alt="Windows READY"></button><figcaption>Windows</figcaption></figure>
+    </div>
+  </div>
+  <p class="note"><span data-l="fr">macOS : vue Compact rendue hors écran par les tests SwiftUI. iOS, Android : écran complet (simulateur, émulateur). Windows : zone LCD de la fenêtre réelle sur le runner GitHub Actions. Mochi est animé (2 images) ; l’animation s’arrête si le système demande de réduire les animations.</span><span data-l="en">macOS: Compact view rendered off-screen by the SwiftUI tests. iOS, Android: full screen (simulator, emulator). Windows: LCD area of the real window on the GitHub Actions runner. Mochi is animated (2 frames); animation stops when the system asks for reduced motion.</span></p>
+</section>
+
+<!-- 5–9 -->
+<section id="platforms" aria-labelledby="platformsTitle">
+  <h2 id="platformsTitle"><span class="n">05–09</span><span data-l="fr">Les cinq applications</span><span data-l="en">The five apps</span></h2>
+  <p data-l="fr">Chaque application est écrite séparément dans la langue native de sa plateforme. Elles ne partagent que des <b>données et des règles</b> (<code>shared/</code>) : traductions, couleurs, scénarios DEMO, résultats attendus.</p>
+  <p data-l="en">Each app is written separately in its platform’s native language. They share only <b>data and rules</b> (<code>shared/</code>): translations, colours, DEMO scenarios, expected results.</p>
+  <div class="tabs" role="tablist" aria-label="Plateformes / Platforms">
+    <button type="button" role="tab" id="tab-macos" aria-controls="macos" aria-selected="true">macOS</button>
+    <button type="button" role="tab" id="tab-ios" aria-controls="ios" aria-selected="false" tabindex="-1">iOS</button>
+    <button type="button" role="tab" id="tab-android" aria-controls="android" aria-selected="false" tabindex="-1">Android</button>
+    <button type="button" role="tab" id="tab-linux" aria-controls="linux" aria-selected="false" tabindex="-1">Linux</button>
+    <button type="button" role="tab" id="tab-windows" aria-controls="windows" aria-selected="false" tabindex="-1">Windows</button>
+  </div>
+
+  <!-- 5 macOS -->
+  <div class="panel" id="macos" role="tabpanel" aria-labelledby="tab-macos">
+    <h3><span class="n badge">05</span> macOS — Swift · SwiftUI</h3>
+    <div class="meta">
+      <div><b><span data-l="fr">Exécuté sur</span><span data-l="en">Runs on</span></b><span data-l="fr">Mac réel (app <code>.app</code>)</span><span data-l="en">Real Mac (<code>.app</code>)</span></div>
+      <div><b>Tests</b><code>swift test</code> 79</div>
+      <div><b>CI</b><code>apple.yml</code></div>
+      <div><b><span data-l="fr">Recette PO</span><span data-l="en">PO acceptance</span></b><span data-l="fr">Approuvée 27/11/2026</span><span data-l="en">Approved 27 Nov 2026</span></div>
+    </div>
+    <p data-l="fr">Première plateforme. Seule application avec le <b>mode Compact</b> (petite fenêtre) et les raccourcis clavier (⌘1/2/3, ⌘L). Les captures « fenêtre » ont été enregistrées par l’application elle-même, sans autorisation d’enregistrement d’écran.</p>
+    <p data-l="en">The first platform. The only app with <b>Compact mode</b> (small window) and keyboard shortcuts (⌘1/2/3, ⌘L). The “window” captures were saved by the app itself, without screen-recording permission.</p>
+    <div class="gallery">
+      <figure class="shot"><button type="button"><img loading="lazy" src="../../apps/macos/snapshots/app-tour/04-home-fr-main.png" data-src-en="../../apps/macos/snapshots/app-tour/00-start-main.png" width="2200" height="1520" data-alt-fr="macOS, accueil" data-alt-en="macOS, home" alt="macOS, accueil"></button><figcaption><span data-l="fr">Accueil</span><span data-l="en">Home</span></figcaption></figure>
+      <figure class="shot"><button type="button"><img loading="lazy" src="../../apps/macos/snapshots/offscreen/route-1280-fr.png" data-src-en="../../apps/macos/snapshots/app-tour/01-route-main.png" width="2560" height="1600" data-alt-fr="macOS, trajet" data-alt-en="macOS, route" alt="macOS, trajet"></button><figcaption><span data-l="fr">Trajet</span><span data-l="en">Route</span></figcaption></figure>
+      <figure class="shot"><button type="button"><img loading="lazy" src="../../apps/macos/snapshots/app-tour/03-settings-fr-main.png" data-src-en="../../apps/macos/snapshots/app-tour/02-settings-main.png" width="2200" height="1520" data-alt-fr="macOS, réglages" data-alt-en="macOS, settings" alt="macOS, réglages"></button><figcaption><span data-l="fr">Réglages</span><span data-l="en">Settings</span></figcaption></figure>
+      <figure class="shot"><button type="button"><img loading="lazy" src="../../apps/macos/snapshots/offscreen/compact-fr.png" data-src-en="../../apps/macos/snapshots/offscreen/compact-en.png" width="560" height="766" data-alt-fr="macOS, mode Compact" data-alt-en="macOS, Compact mode" alt="macOS, mode Compact"></button><figcaption><span data-l="fr">Mode Compact (macOS seulement)</span><span data-l="en">Compact mode (macOS only)</span></figcaption></figure>
+    </div>
+  </div>
+
+  <!-- 6 iOS -->
+  <div class="panel" id="ios" role="tabpanel" aria-labelledby="tab-ios">
+    <h3><span class="n badge">06</span> iOS — Swift · SwiftUI</h3>
+    <div class="meta">
+      <div><b><span data-l="fr">Exécuté sur</span><span data-l="en">Runs on</span></b><span data-l="fr">Simulateur iPhone 17 Pro</span><span data-l="en">iPhone 17 Pro simulator</span></div>
+      <div><b>Tests</b>XCUITest 7</div>
+      <div><b>CI</b><code>apple.yml</code></div>
+      <div><b><span data-l="fr">Recette PO</span><span data-l="en">PO acceptance</span></b><span data-l="fr">Approuvée 05/12/2026 — iPhone réel non testé</span><span data-l="en">Approved 5 Dec 2026 — real iPhone not tested</span></div>
+    </div>
+    <p data-l="fr">Réutilise le même paquet Swift que macOS (logique et écrans), sans copie de code. Barre d’onglets en bas, outils DEMO dans les réglages, gros caractères testés.</p>
+    <p data-l="en">Reuses the same Swift package as macOS (logic and screens), with no code copy. Bottom tab bar, DEMO tools in settings, large text sizes tested.</p>
+    <div class="gallery phone">
+      <figure class="shot"><button type="button"><img loading="lazy" src="../../apps/ios/screenshots/uitest/01-home-fr.png" data-src-en="../../apps/ios/screenshots/uitest/04-home-en.png" width="1206" height="2622" data-alt-fr="iOS, accueil" data-alt-en="iOS, home" alt="iOS, accueil"></button><figcaption><span data-l="fr">Accueil</span><span data-l="en">Home</span></figcaption></figure>
+      <figure class="shot"><button type="button"><img loading="lazy" src="../../apps/ios/screenshots/uitest/02-route-fr.png" width="1206" height="2622" data-alt-fr="iOS, trajet" data-alt-en="iOS, route (French)" alt="iOS, trajet"></button><figcaption><span data-l="fr">Trajet</span><span data-l="en">Route (FR capture)</span></figcaption></figure>
+      <figure class="shot"><button type="button"><img loading="lazy" src="../../apps/ios/screenshots/uitest/03-settings-fr.png" width="1206" height="2622" data-alt-fr="iOS, réglages" data-alt-en="iOS, settings (French)" alt="iOS, réglages"></button><figcaption><span data-l="fr">Réglages</span><span data-l="en">Settings (FR capture)</span></figcaption></figure>
+      <figure class="shot"><button type="button"><img loading="lazy" src="../../apps/ios/screenshots/uitest/05-demo-tools.png" width="1206" height="2622" data-alt-fr="iOS, outils DEMO" data-alt-en="iOS, DEMO tools" alt="iOS, outils DEMO"></button><figcaption><span data-l="fr">Outils DEMO</span><span data-l="en">DEMO tools</span></figcaption></figure>
+    </div>
+  </div>
+
+  <!-- 7 Android -->
+  <div class="panel" id="android" role="tabpanel" aria-labelledby="tab-android">
+    <h3><span class="n badge">07</span> Android — Kotlin · Jetpack Compose</h3>
+    <div class="meta">
+      <div><b><span data-l="fr">Exécuté sur</span><span data-l="en">Runs on</span></b><span data-l="fr">Émulateur API 36</span><span data-l="en">Emulator, API 36</span></div>
+      <div><b>Tests</b><span data-l="fr">core 66 · UI 9 · 40 vérifications locales</span><span data-l="en">core 66 · UI 9 · 40 local checks</span></div>
+      <div><b>CI</b><code>android.yml</code> <span data-l="fr">(sans émulateur)</span><span data-l="en">(no emulator)</span></div>
+      <div><b><span data-l="fr">Recette PO</span><span data-l="en">PO acceptance</span></b><span data-l="fr">Approuvée 09/12/2026 — téléphone réel non testé</span><span data-l="en">Approved 9 Dec 2026 — real phone not tested</span></div>
+    </div>
+    <p data-l="fr">Module <code>core</code> en Kotlin pur (testé sur la JVM) et module <code>app</code> en Compose. Pas d’autorisation Internet. Saisie testée avec le clavier à l’écran AZERTY (accents compris).</p>
+    <p data-l="en">A pure Kotlin <code>core</code> module (tested on the JVM) and a Compose <code>app</code> module. No Internet permission. Input tested with the on-screen AZERTY keyboard (accents included).</p>
+    <div class="gallery phone">
+      <figure class="shot"><button type="button"><img loading="lazy" src="../evidence/android/home-fr.png" data-src-en="../evidence/android/home-en.png" width="1080" height="2400" data-alt-fr="Android, accueil" data-alt-en="Android, home" alt="Android, accueil"></button><figcaption><span data-l="fr">Accueil</span><span data-l="en">Home</span></figcaption></figure>
+      <figure class="shot"><button type="button"><img loading="lazy" src="../evidence/android/route-fr.png" data-src-en="../evidence/android/route-en.png" width="1080" height="2400" data-alt-fr="Android, trajet" data-alt-en="Android, route" alt="Android, trajet"></button><figcaption><span data-l="fr">Trajet</span><span data-l="en">Route</span></figcaption></figure>
+      <figure class="shot"><button type="button"><img loading="lazy" src="../evidence/android/settings-fr.png" data-src-en="../evidence/android/settings-en.png" width="1080" height="2400" data-alt-fr="Android, réglages" data-alt-en="Android, settings" alt="Android, réglages"></button><figcaption><span data-l="fr">Réglages</span><span data-l="en">Settings</span></figcaption></figure>
+      <figure class="shot"><button type="button"><img loading="lazy" src="../evidence/android/home-fr-font130.png" width="1080" height="2400" data-alt-fr="Android, réglages, texte agrandi 130 %" data-alt-en="Android, settings (French), 130% text" alt="Android, réglages, texte agrandi 130 %"></button><figcaption><span data-l="fr">Réglages, texte agrandi 130 %</span><span data-l="en">Settings, text size 130% (FR capture)</span></figcaption></figure>
+    </div>
+  </div>
+
+  <!-- 8 Linux -->
+  <div class="panel" id="linux" role="tabpanel" aria-labelledby="tab-linux">
+    <h3><span class="n badge">08</span> Linux — C11 · GTK 4</h3>
+    <div class="meta">
+      <div><b><span data-l="fr">Exécuté sur</span><span data-l="en">Runs on</span></b><span data-l="fr">Ubuntu 24.04 dans Docker, vu par VNC</span><span data-l="en">Ubuntu 24.04 in Docker, viewed over VNC</span></div>
+      <div><b>Tests</b><span data-l="fr">ctest 56 × 3 fuseaux · 109 vérifications de l’app</span><span data-l="en">ctest 56 × 3 time zones · 109 app checks</span></div>
+      <div><b>CI</b><code>linux.yml</code></div>
+      <div><b><span data-l="fr">Recette PO</span><span data-l="en">PO acceptance</span></b><span data-l="fr">Approuvée 10/12/2026 — PC Linux réel non testé</span><span data-l="en">Approved 10 Dec 2026 — real Linux PC not tested</span></div>
+    </div>
+    <p data-l="fr">Logique en C11 avec GLib, interface GTK 4. Contrôlée par ASan, UBSan et Valgrind. Trois mises en page selon la largeur de fenêtre. Les noms accessibles des contrôles sont vérifiés automatiquement.</p>
+    <p data-l="en">C11 logic with GLib, GTK 4 interface. Checked with ASan, UBSan and Valgrind. Three layouts depending on window width. Accessible control names are checked automatically.</p>
+    <div class="gallery">
+      <figure class="shot"><button type="button"><img loading="lazy" src="../evidence/linux/mvp-regular-home-fr.png" data-src-en="../evidence/linux/mvp-regular-home-en.png" width="1000" height="720" data-alt-fr="Linux, accueil" data-alt-en="Linux, home" alt="Linux, accueil"></button><figcaption><span data-l="fr">Accueil</span><span data-l="en">Home</span></figcaption></figure>
+      <figure class="shot"><button type="button"><img loading="lazy" src="../evidence/linux/mvp-regular-route-fr.png" data-src-en="../evidence/linux/mvp-regular-route-en.png" width="1000" height="720" data-alt-fr="Linux, trajet" data-alt-en="Linux, route" alt="Linux, trajet"></button><figcaption><span data-l="fr">Trajet</span><span data-l="en">Route</span></figcaption></figure>
+      <figure class="shot"><button type="button"><img loading="lazy" src="../evidence/linux/mvp-regular-settings-fr.png" data-src-en="../evidence/linux/mvp-regular-settings-en.png" width="1000" height="720" data-alt-fr="Linux, réglages" data-alt-en="Linux, settings" alt="Linux, réglages"></button><figcaption><span data-l="fr">Réglages</span><span data-l="en">Settings</span></figcaption></figure>
+      <figure class="shot"><button type="button"><img loading="lazy" src="../evidence/linux/mvp-wide-home-fr.png" data-src-en="../evidence/linux/mvp-wide-home-en.png" width="1280" height="800" data-alt-fr="Linux, fenêtre large" data-alt-en="Linux, wide window" alt="Linux, fenêtre large"></button><figcaption><span data-l="fr">Fenêtre large</span><span data-l="en">Wide window</span></figcaption></figure>
+    </div>
+  </div>
+
+  <!-- 9 Windows -->
+  <div class="panel" id="windows" role="tabpanel" aria-labelledby="tab-windows">
+    <h3><span class="n badge">09</span> Windows — C# · .NET 10 · WinUI 3</h3>
+    <div class="meta">
+      <div><b><span data-l="fr">Exécuté sur</span><span data-l="en">Runs on</span></b><span data-l="fr">Runner GitHub Actions Windows Server 2025</span><span data-l="en">GitHub Actions Windows Server 2025 runner</span></div>
+      <div><b>Tests</b><span data-l="fr">logique 78 · GUI 215 × 3 passes</span><span data-l="en">logic 78 · GUI 215 × 3 passes</span></div>
+      <div><b>CI</b><code>windows.yml</code></div>
+      <div><b><span data-l="fr">Recette PO</span><span data-l="en">PO acceptance</span></b><span data-l="fr">Vérification automatique approuvée 12/12/2026 — PC réel et recette visuelle en attente</span><span data-l="en">Automated verification approved 12 Dec 2026 — real PC and visual review pending</span></div>
+    </div>
+    <p data-l="fr">Aucun PC Windows disponible : l’application est compilée, lancée et pilotée en CI (vraie souris et vrai clavier via UI Automation et SendInput), puis capturée. Les captures sont celles du runner, pas d’un PC personnel.</p>
+    <p data-l="en">No Windows PC was available: the app is built, launched and driven in CI (real mouse and keyboard input through UI Automation and SendInput), then captured. Screenshots come from the runner, not a personal PC.</p>
+    <div class="gallery">
+      <figure class="shot"><button type="button"><img loading="lazy" src="../review/windows/screenshots/home-fr-regular.png" data-src-en="../review/windows/screenshots/home-en-regular.png" width="1000" height="720" data-alt-fr="Windows, accueil" data-alt-en="Windows, home" alt="Windows, accueil"></button><figcaption><span data-l="fr">Accueil</span><span data-l="en">Home</span></figcaption></figure>
+      <figure class="shot"><button type="button"><img loading="lazy" src="../review/windows/screenshots/route-fr-regular.png" data-src-en="../review/windows/screenshots/route-en-regular.png" width="1000" height="720" data-alt-fr="Windows, trajet" data-alt-en="Windows, route" alt="Windows, trajet"></button><figcaption><span data-l="fr">Trajet</span><span data-l="en">Route</span></figcaption></figure>
+      <figure class="shot"><button type="button"><img loading="lazy" src="../review/windows/screenshots/settings-fr-regular.png" data-src-en="../review/windows/screenshots/settings-en-regular.png" width="1000" height="720" data-alt-fr="Windows, réglages" data-alt-en="Windows, settings" alt="Windows, réglages"></button><figcaption><span data-l="fr">Réglages</span><span data-l="en">Settings</span></figcaption></figure>
+      <figure class="shot"><button type="button"><img loading="lazy" src="../review/windows/screenshots/home-fr-wide.png" width="1280" height="800" data-alt-fr="Windows, fenêtre large" data-alt-en="Windows, wide window (French)" alt="Windows, fenêtre large"></button><figcaption><span data-l="fr">Fenêtre large</span><span data-l="en">Wide window (FR capture)</span></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- 10 -->
+<section id="compare">
+  <h2><span class="n">10</span><span data-l="fr">Comparaison des plateformes</span><span data-l="en">Platform comparison</span></h2>
+  <div class="tbl">
+    <table>
+      <thead><tr><th></th><th>macOS</th><th>iOS</th><th>Android</th><th>Linux</th><th>Windows</th></tr></thead>
+      <tbody>
+        <tr><th><span data-l="fr">Langage · UI</span><span data-l="en">Language · UI</span></th><td>Swift · SwiftUI</td><td>Swift · SwiftUI</td><td>Kotlin · Compose</td><td>C11 · GTK 4</td><td>C# · WinUI 3</td></tr>
+        <tr><th><span data-l="fr">3 écrans · 6 états · FR/EN</span><span data-l="en">3 screens · 6 states · FR/EN</span></th><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+        <tr><th><span data-l="fr">14 scénarios DEMO, horloge DEMO</span><span data-l="en">14 DEMO scenarios, DEMO clock</span></th><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+        <tr><th><span data-l="fr">Adresse enregistrée sur l’appareil</span><span data-l="en">Address stored on device</span></th><td>UserDefaults</td><td>UserDefaults</td><td>SharedPreferences</td><td><code>settings.ini</code> 0600</td><td><code>%LOCALAPPDATA%</code></td></tr>
+        <tr><th><span data-l="fr">Mode Compact</span><span data-l="en">Compact mode</span></th><td class="yes">✓</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td></tr>
+        <tr><th><span data-l="fr">Mise en page bureau</span><span data-l="en">Desktop layout</span></th><td><span data-l="fr">Concept D (onglets à gauche)</span><span data-l="en">Concept D (tabs on the left)</span></td><td><span data-l="fr">Onglets en bas</span><span data-l="en">Bottom tabs</span></td><td><span data-l="fr">Onglets en bas</span><span data-l="en">Bottom tabs</span></td><td><span data-l="fr">Onglets à droite, horloge avec secondes</span><span data-l="en">Tabs on the right, clock with seconds</span></td><td><span data-l="fr">Comme Linux</span><span data-l="en">Same as Linux</span></td></tr>
+        <tr><th><span data-l="fr">Noms accessibles vérifiés</span><span data-l="en">Accessible names checked</span></th><td><span data-l="fr">Non automatisé</span><span data-l="en">Not automated</span></td><td>XCUITest</td><td><span data-l="fr">Tests UI</span><span data-l="en">UI tests</span></td><td>GTK a11y test</td><td>UI Automation</td></tr>
+        <tr><th><span data-l="fr">Appareil réel</span><span data-l="en">Real device</span></th><td class="yes"><span data-l="fr">Mac</span><span data-l="en">Mac</span></td><td class="no"><span data-l="fr">Simulateur</span><span data-l="en">Simulator</span></td><td class="no"><span data-l="fr">Émulateur</span><span data-l="en">Emulator</span></td><td class="no">Docker + VNC</td><td class="no"><span data-l="fr">Runner CI</span><span data-l="en">CI runner</span></td></tr>
+        <tr><th><span data-l="fr">Données réelles (PRIM)</span><span data-l="en">Real data (PRIM)</span></th><td class="no" colspan="5"><span data-l="fr">Non connectées sur les 5 plateformes — interface fournisseur prête, aucun appel réseau</span><span data-l="en">Not connected on all 5 platforms — provider interface ready, no network call</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p data-l="fr">Les différences de mise en page Linux/Windows par rapport à Concept D sont documentées et attendent une décision après la recette visuelle.</p>
+  <p data-l="en">Linux/Windows layout differences from Concept D are documented and await a decision after the visual review.</p>
+</section>
+
+<!-- 11 -->
+<section id="tests">
+  <h2><span class="n">11</span><span data-l="fr">Tests automatiques et CI</span><span data-l="en">Automated tests and CI</span></h2>
+  <div class="tbl">
+    <table>
+      <thead><tr><th><span data-l="fr">Cible</span><span data-l="en">Target</span></th><th><span data-l="fr">Contrôles</span><span data-l="en">Checks</span></th><th><span data-l="fr">Dernier résultat</span><span data-l="en">Latest result</span></th></tr></thead>
+      <tbody>
+        <tr><th><span data-l="fr">Ressources communes</span><span data-l="en">Shared resources</span></th><td><span data-l="fr">Balayage de référence (3 fuseaux), 118 clés FR/EN, couleurs, scénarios</span><span data-l="en">Reference sweep (3 time zones), 118 FR/EN keys, colours, scenarios</span></td><td><span data-l="fr">CI réussie</span><span data-l="en">CI passed</span></td></tr>
+        <tr><th>macOS</th><td><code>swift test</code> 79 + <span data-l="fr">build <code>.app</code></span><span data-l="en"><code>.app</code> build</span></td><td><span data-l="fr">Local et CI réussis</span><span data-l="en">Local and CI passed</span></td></tr>
+        <tr><th>iOS</th><td>XCUITest 7</td><td>7/7</td></tr>
+        <tr><th>Android</th><td><span data-l="fr">core 66, contenu de l’APK ; 9 tests UI + 40 vérifications en local</span><span data-l="en">core 66, APK contents; 9 UI tests + 40 local checks</span></td><td><span data-l="fr">CI 9/9, local 40/40 (3 fois de suite)</span><span data-l="en">CI 9/9, local 40/40 (3 runs in a row)</span></td></tr>
+        <tr><th>Linux</th><td><span data-l="fr">ctest 56 × 3 fuseaux, ASan/UBSan/Valgrind, test négatif, 109 vérifications de l’app GTK</span><span data-l="en">ctest 56 × 3 time zones, ASan/UBSan/Valgrind, negative test, 109 GTK app checks</span></td><td><span data-l="fr">Local 109/109 (3 fois de suite), CI réussie</span><span data-l="en">Local 109/109 (3 runs in a row), CI passed</span></td></tr>
+        <tr><th>Windows</th><td><span data-l="fr">Logique 78 (Windows + Ubuntu, 3 fuseaux), test négatif, GUI 215</span><span data-l="en">Logic 78 (Windows + Ubuntu, 3 time zones), negative test, GUI 215</span></td><td><span data-l="fr">CI : GUI 215/215, 3 passes</span><span data-l="en">CI: GUI 215/215, 3 passes</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="cols">
+    <div class="card">
+      <h3><span data-l="fr">Une référence indépendante</span><span data-l="en">An independent reference</span></h3>
+      <p data-l="fr">Une implémentation Python écrite à partir des règles seules (sans lire le code des apps) calcule 9 scénarios minute par minute : <b>1 359 lignes</b>. Les quatre logiques (Swift, Kotlin, C, C#) doivent produire exactement les mêmes lignes. Le premier essai a révélé 375 différences, toutes dues à 3 cas limites non spécifiés, tranchés puis documentés.</p>
+      <p data-l="en">A Python implementation written from the rules alone (without reading app code) computes 9 scenarios minute by minute: <b>1,359 lines</b>. All four logic cores (Swift, Kotlin, C, C#) must produce exactly the same lines. The first run revealed 375 differences, all caused by 3 unspecified edge cases, which were decided and documented.</p>
+    </div>
+    <div class="card">
+      <h3><span data-l="fr">Des tests qui savent échouer</span><span data-l="en">Tests that can fail</span></h3>
+      <p data-l="fr">Pour chaque nouveau contrôle, on vérifie d’abord qu’il échoue sur une entrée volontairement fausse (référence corrompue, contrôle sans nom, fausse clé d’API générée à l’exécution). Deux contrôles récents donnaient d’abord un mauvais résultat : ils ont été corrigés avant d’être utilisés.</p>
+      <p data-l="en">For each new check we first confirm it fails on deliberately wrong input (corrupted reference, unnamed control, a fake API key generated at run time). Two recent checks initially gave wrong results: they were fixed before being relied on.</p>
+    </div>
+  </div>
+  <p data-l="fr">6 workflows GitHub Actions : <code>shared</code>, <code>apple</code>, <code>android</code>, <code>linux</code>, <code>windows</code>, <code>secrets</code> — runners standard gratuits d’un dépôt public, aucun secret, actions épinglées par SHA. Détails et liens des exécutions : <a href="../TEST_REPORT.md">TEST_REPORT.md</a> (en coréen).</p>
+  <p data-l="en">6 GitHub Actions workflows: <code>shared</code>, <code>apple</code>, <code>android</code>, <code>linux</code>, <code>windows</code>, <code>secrets</code> — free standard runners of a public repository, no secrets, actions pinned by SHA. Details and run links: <a href="../TEST_REPORT.md">TEST_REPORT.md</a> (in Korean).</p>
+</section>
+
+<!-- 12 -->
+<section id="ai">
+  <h2><span class="n">12</span><span data-l="fr">Développement assisté par IA</span><span data-l="en">AI-assisted development</span></h2>
+  <div class="cols3">
+    <div class="card">
+      <h3>Product Owner</h3>
+      <p data-l="fr">Idée et exigences, choix du design, priorités, autorisations (comptes, installations, publication), recette des applications. N’écrit pas le code.</p>
+      <p data-l="en">Idea and requirements, design choice, priorities, permissions (accounts, installs, publishing), app acceptance. Does not write the code.</p>
+    </div>
+    <div class="card">
+      <h3>ChatGPT</h3>
+      <p data-l="fr">Aide à la planification : premiers documents, rédaction des consignes de tâche, analyse des rapports.</p>
+      <p data-l="en">Planning support: first documents, writing task instructions, analysing reports.</p>
+    </div>
+    <div class="card">
+      <h3>Claude Code</h3>
+      <p data-l="fr">Recherche technique, conception, code des 5 apps, tests, CI, débogage, Git, Issues GitHub et documentation.</p>
+      <p data-l="en">Technical research, design, code for the 5 apps, tests, CI, debugging, Git, GitHub Issues and documentation.</p>
+    </div>
+  </div>
+  <h3><span data-l="fr">Boucle de travail</span><span data-l="en">Working loop</span></h3>
+  <p data-l="fr">Tâche numérotée (TASK) avec objectif, contraintes et critères de fin → plan → petite implémentation → tests réellement exécutés → analyse des échecs → rapport avec preuves → recette et décision Product Owner. Chaque tâche a son Issue GitHub ; elle n’est close qu’avec une preuve.</p>
+  <p data-l="en">Numbered task (TASK) with goal, constraints and done criteria → plan → small implementation → tests actually run → failure analysis → report with evidence → PO review and decision. Each task has a GitHub Issue; it is closed only with evidence.</p>
+  <h3><span data-l="fr">Quelques problèmes réels</span><span data-l="en">A few real problems</span></h3>
+  <ul class="tight" data-l="fr">
+    <li><b>Pas de PC Windows :</b> l’app WinUI 3 est vérifiée entièrement en CI, avec de vraies entrées et des captures relues.</li>
+    <li><b>Site PRIM qui se recharge en boucle :</b> reproduit sans compte, documenté, aucun contournement ; un brouillon de message au support attend une décision Product Owner.</li>
+    <li><b>Clics perdus sous Linux :</b> taux mesuré avant correction (9 sur 1 462), cause isolée, puis 0 sur 700 après.</li>
+    <li><b>Contrôle de secrets :</b> exécuté avant chaque push et en CI ; son auto-test a trouvé 4 formats de clé qu’il ne détectait pas.</li>
+  </ul>
+  <ul class="tight" data-l="en">
+    <li><b>No Windows PC:</b> the WinUI 3 app is verified entirely in CI, with real input and screenshots that are reviewed.</li>
+    <li><b>PRIM site stuck in a reload loop:</b> reproduced without an account, documented, not bypassed; a draft support message awaits the PO’s decision.</li>
+    <li><b>Lost clicks on Linux:</b> failure rate measured before the fix (9 in 1,462), cause isolated, then 0 in 700 after.</li>
+    <li><b>Secret scanning:</b> runs before every push and in CI; its self-test found 4 key formats it was missing.</li>
+  </ul>
+  <p data-l="fr">Étude de cas complète (en coréen) : <a href="../portfolio/AI_CASE_STUDY.md">AI_CASE_STUDY.md</a> · Présentation : <a href="../portfolio/PROJECT_OVERVIEW.fr.md">FR</a> / <a href="../portfolio/PROJECT_OVERVIEW.en.md">EN</a></p>
+  <p data-l="en">Full case study (in Korean): <a href="../portfolio/AI_CASE_STUDY.md">AI_CASE_STUDY.md</a> · Overview: <a href="../portfolio/PROJECT_OVERVIEW.en.md">EN</a> / <a href="../portfolio/PROJECT_OVERVIEW.fr.md">FR</a></p>
+</section>
+
+<!-- 13 -->
+<section id="limits">
+  <h2><span class="n">13</span><span data-l="fr">Limites actuelles</span><span data-l="en">Current limitations</span></h2>
+  <div class="warn">
+    <ul class="tight" data-l="fr">
+      <li><b>Aucune donnée réelle :</b> la clé PRIM n’a pas pu être obtenue ; aucune requête réelle n’a été faite. Les horaires sont fictifs et marqués DEMO partout.</li>
+      <li>Pas de recherche d’adresse ni de géolocalisation : l’adresse est saisie à la main et reste sur l’appareil.</li>
+      <li>Appareils réels : seul le Mac a été testé. iPhone, téléphone Android, PC Linux et PC Windows ne l’ont pas été.</li>
+      <li>Lecteurs d’écran (VoiceOver, TalkBack, Orca, Narrateur) non testés.</li>
+      <li>Pas de signature de code, de notarisation ni de publication en boutique.</li>
+      <li>Mode Compact uniquement sur macOS ; quelques différences de mise en page sur Linux et Windows.</li>
+    </ul>
+    <ul class="tight" data-l="en">
+      <li><b>No real data:</b> the PRIM key could not be obtained; no real request has been made. Timetables are fictional and marked DEMO everywhere.</li>
+      <li>No address search or geolocation: the address is typed by hand and stays on the device.</li>
+      <li>Real devices: only the Mac was tested. iPhone, Android phone, Linux PC and Windows PC were not.</li>
+      <li>Screen readers (VoiceOver, TalkBack, Orca, Narrator) not tested.</li>
+      <li>No code signing, notarisation or store release.</li>
+      <li>Compact mode on macOS only; some layout differences on Linux and Windows.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 14 -->
+<section id="roadmap">
+  <h2><span class="n">14</span>Roadmap</h2>
+  <ol class="tight" data-l="fr">
+    <li>Obtenir une clé PRIM (action Product Owner) et confirmer les conditions d’utilisation.</li>
+    <li>Première vérification réelle, limitée à 20 requêtes et soumise à approbation ; conversion vers le format de données commun.</li>
+    <li>Fournisseur PRIM sur les 5 plateformes, avec erreurs, cache et données périmées visibles.</li>
+    <li>Mention de la source des données confirmée.</li>
+    <li>Recette sur appareils réels (PC Windows en premier) et avec lecteurs d’écran.</li>
+    <li>Alignement visuel Linux/Windows après recette ; puis distribution signée (décision séparée).</li>
+    <li>Plus tard : prototype matériel de porte-clés (écran LCD/OLED).</li>
+  </ol>
+  <ol class="tight" data-l="en">
+    <li>Obtain a PRIM key (PO action) and confirm the terms of use.</li>
+    <li>First real check, limited to 20 requests and subject to approval; mapping to the common data format.</li>
+    <li>PRIM provider on all 5 platforms, with visible errors, caching and stale data.</li>
+    <li>Confirmed data attribution text.</li>
+    <li>Review on real devices (Windows PC first) and with screen readers.</li>
+    <li>Linux/Windows visual alignment after review; then signed distribution (separate decision).</li>
+    <li>Later: a hardware keychain prototype (LCD/OLED screen).</li>
+  </ol>
+</section>
+
+</main>
+
+<footer>
+  <p data-l="fr">Données de transport (à venir) © Île-de-France Mobilités. Code et documents : licence MIT. Polices Pixelify Sans et Press Start 2P : SIL OFL 1.1. Adresses visibles dans les captures : valeurs de test fictives. <a href="../../README.md">README</a> · <a href="https://github.com/JesuisJ/metro-pocket">GitHub</a></p>
+  <p data-l="en">Transit data (upcoming) © Île-de-France Mobilités. Code and documents: MIT licence. Fonts Pixelify Sans and Press Start 2P: SIL OFL 1.1. Addresses visible in screenshots: fictional test values. <a href="../../README.md">README</a> · <a href="https://github.com/JesuisJ/metro-pocket">GitHub</a></p>
+</footer>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-labelledby="lbCap" hidden>
+  <img id="lbImg" alt="">
+  <p id="lbCap"></p>
+  <div class="bar">
+    <button type="button" id="lbPrev" aria-label="Précédente / Previous">‹</button>
+    <button type="button" id="lbClose"><span data-l="fr">Fermer</span><span data-l="en">Close</span></button>
+    <button type="button" id="lbNext" aria-label="Suivante / Next">›</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var root = document.documentElement;
+  root.classList.add('js');
+  var $ = function (s, el) { return (el || document).querySelector(s); };
+  var $$ = function (s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); };
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+
+  /* ---------- Language ---------- */
+  var lang = 'fr';
+  function setLang(l) {
+    lang = l === 'en' ? 'en' : 'fr';
+    root.lang = lang;
+    root.classList.remove('l-fr', 'l-en');
+    root.classList.add('l-' + lang);
+    $$('[data-set-lang]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.setLang === lang)); });
+    $$('img[data-alt-fr]').forEach(function (img) { img.alt = img.dataset['alt' + (lang === 'en' ? 'En' : 'Fr')]; });
+    $$('img[data-src-en]').forEach(function (img) {
+      if (!img.dataset.srcFr) img.dataset.srcFr = img.getAttribute('src');
+      img.setAttribute('src', lang === 'en' ? img.dataset.srcEn : img.dataset.srcFr);
+    });
+    document.title = lang === 'en' ? 'Métro Pocket — Project showcase' : 'Métro Pocket — Présentation du projet';
+    renderState();
+    store('mp-demo-lang', lang);
+  }
+  $$('[data-set-lang]').forEach(function (b) { b.addEventListener('click', function () { setLang(b.dataset.setLang); }); });
+
+  /* ---------- Mochi states ---------- */
+  var STATES = {
+    IDLE: { fr: ['Tu as le temps !', 'Plus de 30 min avant l’heure conseillée'], en: ['You have time!', 'More than 30 min before the recommended time'] },
+    READY: { fr: ['Prépare-toi !', '10 à 30 min'], en: ['Get ready!', '10 to 30 min'] },
+    RUN: { fr: ['Pars maintenant !', 'Moins de 10 min'], en: ['Leave now!', 'Under 10 min'] },
+    DEADLINE_PASSED: { fr: ['Vérifie ton trajet.', 'Heure conseillée dépassée, trajet pas encore parti'], en: ['Check your route.', 'Recommended time passed, route not yet departed'] },
+    MISSED: { fr: ['Dernier trajet manqué.', 'Seulement si le dernier trajet est confirmé comme parti'], en: ['Last ride missed.', 'Only when the last route is confirmed as departed'] },
+    UNKNOWN: { fr: ['Données incertaines', 'Données manquantes ou en erreur : aucune heure affichée'], en: ['Uncertain data', 'Missing or failed data: no time is shown'] }
+  };
+  var STATE_SRC = {
+    macos: function (s) { return '../../apps/macos/snapshots/offscreen/state-' + s + '-compact-en.png'; },
+    ios: function (s) { return '../../apps/ios/screenshots/uitest/06-state-' + s + '.png'; },
+    android: function (s) { return '../evidence/android/state-' + s + '.png'; },
+    windows: function (s) { return '../review/windows/screenshots/mochi-' + s + '.png'; }
+  };
+  var state = 'READY';
+  function renderState() {
+    var t = STATES[state][lang];
+    $('#stName').textContent = state;
+    $('#stSay').textContent = t[0];
+    $('#stRule').textContent = t[1];
+    $$('[data-state]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.state === state)); });
+    $$('img[data-st]').forEach(function (img) {
+      var p = img.dataset.st;
+      img.setAttribute('src', STATE_SRC[p](state));
+      img.alt = ({ macos: 'macOS', ios: 'iOS', android: 'Android', windows: 'Windows' })[p] + ' — Mochi ' + state;
+    });
+  }
+  $$('[data-state]').forEach(function (b) { b.addEventListener('click', function () { state = b.dataset.state; renderState(); }); });
+
+  /* ---------- Platform tabs ---------- */
+  var tabs = $$('[role="tab"]');
+  function selectPlatform(id, focus) {
+    tabs.forEach(function (t) {
+      var on = t.getAttribute('aria-controls') === id;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+      if (on && focus) t.focus();
+    });
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { selectPlatform(t.getAttribute('aria-controls')); });
+    t.addEventListener('keydown', function (e) {
+      var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (e.key === 'Home') { d = -i; } else if (e.key === 'End') { d = tabs.length - 1 - i; }
+      if (!d && e.key !== 'Home') return;
+      e.preventDefault();
+      selectPlatform(tabs[(i + d + tabs.length) % tabs.length].getAttribute('aria-controls'), true);
+    });
+  });
+  var PLATFORMS = ['macos', 'ios', 'android', 'linux', 'windows'];
+  function fromHash() {
+    var h = location.hash.replace('#', '');
+    if (PLATFORMS.indexOf(h) >= 0) { selectPlatform(h); var el = document.getElementById(h); if (el && el.scrollIntoView) el.scrollIntoView(); }
+  }
+  window.addEventListener('hashchange', fromHash);
+
+  /* ---------- Lightbox ---------- */
+  var lb = $('#lb'), lbImg = $('#lbImg'), lbCap = $('#lbCap'), opener = null, current = [], idx = 0;
+  function visibleShots() { return $$('figure.shot img').filter(function (img) { return img.offsetParent !== null; }); }
+  function show(i) {
+    idx = (i + current.length) % current.length;
+    var img = current[idx];
+    lbImg.src = img.currentSrc || img.src;
+    lbImg.alt = img.alt;
+    var cap = img.closest('figure').querySelector('figcaption');
+    var capText = cap ? (cap.querySelector('[data-l="' + lang + '"]') || cap).textContent.trim() : '';
+    lbCap.textContent = img.alt + (capText ? ' — ' + capText : '');
+  }
+  function openLb(img) {
+    opener = document.activeElement;
+    current = visibleShots();
+    lb.hidden = false;
+    document.body.style.overflow = 'hidden';
+    show(Math.max(0, current.indexOf(img)));
+    $('#lbClose').focus();
+  }
+  function closeLb() {
+    lb.hidden = true;
+    document.body.style.overflow = '';
+    lbImg.removeAttribute('src');
+    if (opener && opener.focus) opener.focus();
+  }
+  $$('figure.shot button').forEach(function (b) { b.addEventListener('click', function () { openLb(b.querySelector('img')); }); });
+  $('#lbClose').addEventListener('click', closeLb);
+  $('#lbPrev').addEventListener('click', function () { show(idx - 1); });
+  $('#lbNext').addEventListener('click', function () { show(idx + 1); });
+  lb.addEventListener('click', function (e) { if (e.target === lb) closeLb(); });
+  document.addEventListener('keydown', function (e) {
+    if (lb.hidden) return;
+    if (e.key === 'Escape') { closeLb(); }
+    else if (e.key === 'ArrowLeft') { show(idx - 1); }
+    else if (e.key === 'ArrowRight') { show(idx + 1); }
+    else if (e.key === 'Tab') {
+      var f = $$('button', lb), first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+
+  /* ---------- Start ---------- */
+  var q = (location.search.match(/[?&]lang=(fr|en)/) || [])[1];
+  var nav = (navigator.language || 'fr').slice(0, 2) === 'fr' ? 'fr' : 'en';
+  setLang(q || store('mp-demo-lang') || nav);
+  selectPlatform('macos');
+  fromHash();
+  window.mpDemo = { setLang: setLang, selectPlatform: selectPlatform, ready: true };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Showcase page checks</title>
+<!-- Loads ../index.html in iframes of several widths and checks it. Run with: sh scripts/test-demo-page.sh -->
+</head>
+<body>
+<pre id="out"></pre>
+<script>
+(async function () {
+  'use strict';
+  var out = document.getElementById('out');
+  var lines = [];
+  function log(ok, name, detail) { lines.push((ok ? 'PASS ' : 'FAIL ') + name + (detail ? ' — ' + detail : '')); }
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function load(width, height, query) {
+    return new Promise(function (resolve) {
+      var f = document.createElement('iframe');
+      f.style.width = width + 'px'; f.style.height = height + 'px'; f.style.border = '0';
+      f.onload = function () { resolve(f); };
+      f.src = '../index.html' + (query || '');
+      document.body.appendChild(f);
+    });
+  }
+  function noHScroll(doc) {
+    var de = doc.documentElement;
+    var wide = Array.prototype.filter.call(doc.querySelectorAll('body *'), function (el) {
+      if (el.closest('.tbl') || el.closest('nav.toc ol') || el.closest('.lb')) return false;
+      var r = el.getBoundingClientRect();
+      return r.width > 0 && r.right > de.clientWidth + 1;
+    });
+    return { ok: de.scrollWidth <= de.clientWidth && wide.length === 0, detail: 'scrollWidth=' + de.scrollWidth + ' clientWidth=' + de.clientWidth + (wide.length ? ' overflowing=' + wide.slice(0, 3).map(function (e) { return e.tagName + '.' + e.className; }).join(',') : '') };
+  }
+  function loadImage(src) {
+    return new Promise(function (resolve) {
+      var i = new Image();
+      i.onload = function () { resolve(i.naturalWidth > 0); };
+      i.onerror = function () { resolve(false); };
+      i.src = src;
+    });
+  }
+
+  try {
+    // ---- 1. Static structure (desktop frame) ----
+    var f = await load(1280, 900, '?lang=fr');
+    var w = f.contentWindow, d = f.contentDocument;
+    var errors = [];
+    w.addEventListener('error', function (e) { errors.push(e.message); });
+    log(w.mpDemo && w.mpDemo.ready === true, 'script initialised without error');
+    var ids = ['intro', 'scenario', 'design', 'mochi', 'macos', 'ios', 'android', 'linux', 'windows', 'compare', 'tests', 'ai', 'limits', 'roadmap'];
+    var missing = ids.filter(function (id) { return !d.getElementById(id); });
+    log(missing.length === 0, '14 required sections present', missing.join(','));
+    var badLinks = Array.prototype.filter.call(d.querySelectorAll('nav.toc a'), function (a) { return !d.getElementById(a.getAttribute('href').slice(1)); });
+    log(badLinks.length === 0, 'navigation links point to existing sections', String(badLinks.length));
+    var fr = d.querySelectorAll('[data-l="fr"]').length, en = d.querySelectorAll('[data-l="en"]').length;
+    log(fr > 50 && fr === en, 'every French text block has an English twin', 'fr=' + fr + ' en=' + en);
+    var emptyL = Array.prototype.filter.call(d.querySelectorAll('[data-l]'), function (el) { return !el.textContent.trim(); });
+    log(emptyL.length === 0, 'no empty language block', String(emptyL.length));
+
+    // ---- 2. No external resources ----
+    var ext = [];
+    Array.prototype.forEach.call(d.querySelectorAll('[src]'), function (el) { if (/^(https?:)?\/\//.test(el.getAttribute('src'))) ext.push(el.getAttribute('src')); });
+    Array.prototype.forEach.call(d.querySelectorAll('link[href], script[src], iframe, object, embed'), function (el) { ext.push(el.outerHTML.slice(0, 60)); });
+    var css = Array.prototype.map.call(d.querySelectorAll('style'), function (s) { return s.textContent; }).join('');
+    (css.match(/url\(([^)]*)\)/g) || []).forEach(function (u) { if (/https?:|\/\//.test(u)) ext.push(u); });
+    log(ext.length === 0, 'no external scripts, styles, fonts or images', ext.join(' | '));
+    await sleep(500);
+    var res = w.performance.getEntriesByType('resource').filter(function (r) { return !/^file:/.test(r.name); });
+    log(res.length === 0, 'every loaded resource is a local file', res.map(function (r) { return r.name; }).join(' | '));
+
+    // ---- 3. Every screenshot (both languages, all Mochi states) loads ----
+    var srcs = {};
+    function add(base, rel) { srcs[new URL(rel, base).href] = rel; }
+    Array.prototype.forEach.call(d.querySelectorAll('img[src]'), function (img) {
+      add(d.baseURI, img.getAttribute('src'));
+      if (img.dataset.srcEn) add(d.baseURI, img.dataset.srcEn);
+    });
+    ['IDLE', 'READY', 'RUN', 'DEADLINE_PASSED', 'MISSED', 'UNKNOWN'].forEach(function (s) {
+      add(d.baseURI, '../../apps/macos/snapshots/offscreen/state-' + s + '-compact-en.png');
+      add(d.baseURI, '../../apps/ios/screenshots/uitest/06-state-' + s + '.png');
+      add(d.baseURI, '../evidence/android/state-' + s + '.png');
+      add(d.baseURI, '../review/windows/screenshots/mochi-' + s + '.png');
+    });
+    var keys = Object.keys(srcs), broken = [];
+    for (var k = 0; k < keys.length; k++) { if (!(await loadImage(keys[k]))) broken.push(srcs[keys[k]]); }
+    log(broken.length === 0 && keys.length >= 60, 'all ' + keys.length + ' screenshot files load', broken.join(', '));
+    var noAlt = Array.prototype.filter.call(d.querySelectorAll('img'), function (i) { return i.id !== 'lbImg' && !i.alt; });
+    log(noAlt.length === 0, 'every screenshot has alt text', String(noAlt.length));
+    var dims = Array.prototype.filter.call(d.querySelectorAll('img[src]'), function (i) { return !(i.getAttribute('width') && i.getAttribute('height')); });
+    log(dims.length === 0, 'every screenshot declares width/height (no layout jump)', String(dims.length));
+
+    // ---- 4. Language switch ----
+    var h1 = function () { return Array.prototype.filter.call(d.querySelectorAll('h1 [data-l]'), function (e) { return e.offsetParent !== null; })[0].textContent; };
+    var frTitle = h1();
+    d.querySelector('[data-set-lang="en"]').click();
+    log(d.documentElement.lang === 'en' && h1() !== frTitle && /last ride/i.test(h1()), 'language switch FR → EN changes visible text', h1());
+    var visFr = Array.prototype.filter.call(d.querySelectorAll('[data-l="fr"]'), function (e) { return e.offsetParent !== null; });
+    log(visFr.length === 0, 'no French block visible in English mode', String(visFr.length));
+    var homeImg = d.querySelector('#macos img');
+    log(/00-start-main/.test(homeImg.getAttribute('src')) && homeImg.alt === 'macOS, home', 'English mode swaps screenshots and alt text', homeImg.getAttribute('src'));
+    log(d.querySelector('[data-set-lang="en"]').getAttribute('aria-pressed') === 'true', 'language button state is announced (aria-pressed)');
+    d.querySelector('[data-set-lang="fr"]').click();
+    log(d.documentElement.lang === 'fr' && h1() === frTitle && /04-home-fr/.test(homeImg.getAttribute('src')), 'language switch EN → FR restores French');
+
+    // ---- 5. Platform switch ----
+    var plats = ['macos', 'ios', 'android', 'linux', 'windows'], platOk = true, detail = [];
+    plats.forEach(function (p) {
+      d.getElementById('tab-' + p).click();
+      var shown = plats.filter(function (q) { return !d.getElementById(q).hidden && d.getElementById(q).offsetParent !== null; });
+      var sel = d.getElementById('tab-' + p).getAttribute('aria-selected');
+      if (shown.length !== 1 || shown[0] !== p || sel !== 'true') { platOk = false; detail.push(p + '→' + shown.join('+')); }
+    });
+    log(platOk, 'platform tabs show exactly one platform each', detail.join(' '));
+    d.getElementById('tab-macos').focus();
+    d.getElementById('tab-macos').dispatchEvent(new w.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    log(!d.getElementById('ios').hidden && d.activeElement.id === 'tab-ios', 'arrow key moves to the next platform tab');
+    w.location.hash = '#linux';
+    await sleep(200);
+    log(!d.getElementById('linux').hidden && d.getElementById('macos').hidden, 'link #linux opens the Linux tab');
+
+    // ---- 6. Mochi state switch ----
+    d.querySelector('[data-state="MISSED"]').click();
+    var stImgs = Array.prototype.map.call(d.querySelectorAll('img[data-st]'), function (i) { return i.getAttribute('src'); });
+    log(d.getElementById('stName').textContent === 'MISSED' && stImgs.length === 4 && stImgs.every(function (s) { return /MISSED/.test(s); }), 'Mochi state buttons switch text and the 4 screenshots');
+
+    // ---- 7. Lightbox ----
+    var firstShot = d.querySelector('#scenario figure.shot button');
+    firstShot.focus();
+    firstShot.click();
+    var lb = d.getElementById('lb');
+    log(!lb.hidden && /state-READY/.test(d.getElementById('lbImg').getAttribute('src')) && d.activeElement.id === 'lbClose', 'clicking a screenshot opens the enlarged view with focus on Close');
+    d.getElementById('lbNext').click();
+    log(/route-fr/.test(d.getElementById('lbImg').getAttribute('src')), 'next button shows the next screenshot');
+    d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    log(lb.hidden && d.activeElement === firstShot, 'Escape closes the enlarged view and returns focus');
+    w.mpDemo.setLang('en'); w.mpDemo.selectPlatform('macos');
+    d.querySelector('#macos figure.shot button').click();
+    var capEn = d.getElementById('lbCap').textContent;
+    log(capEn === 'macOS, home — Home', 'enlarged view caption uses only the current language', capEn);
+    d.getElementById('lbClose').click(); w.mpDemo.setLang('fr');
+
+    // ---- 8. Privacy: no personal data in page text or attributes ----
+    var html = d.documentElement.outerHTML;
+    var pats = [/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}/, /\/Users\//, /princess/i, /\+33\s?\d/, /\b0[67](\s?\d{2}){4}\b/, /apikey\s*[:=]/i, /Bearer\s+[A-Za-z0-9]/, /PRIM_API_KEY\s*=\s*\S/];
+    var hits = pats.filter(function (p) { return p.test(html); }).map(String);
+    log(hits.length === 0, 'no e-mail, home path, phone number or key in the page', hits.join(' '));
+    await sleep(300);
+    errors = errors.concat(w.mpErrors || ['mpErrors missing']);
+    log(errors.length === 0, 'no JavaScript error from load through interactions (desktop)', errors.join(' | '));
+
+    // ---- 9. Layout at several widths, both languages, every platform tab ----
+    var sizes = [[320, 640], [390, 844], [768, 1024], [1280, 800], [1440, 900]];
+    for (var s = 0; s < sizes.length; s++) {
+      var g = await load(sizes[s][0], sizes[s][1], '?lang=fr');
+      var gw = g.contentWindow, gd = g.contentDocument, errs = [];
+      gw.addEventListener('error', function (e) { errs.push(e.message); });
+      var problems = [];
+      ['fr', 'en'].forEach(function (l) {
+        gw.mpDemo.setLang(l);
+        plats.forEach(function (p) {
+          gw.mpDemo.selectPlatform(p);
+          var r = noHScroll(gd);
+          if (!r.ok) problems.push(l + '/' + p + ': ' + r.detail);
+        });
+      });
+      log(problems.length === 0, 'no horizontal scroll at ' + sizes[s][0] + 'px (FR+EN, 5 platforms)', problems.slice(0, 2).join(' ; '));
+      var small = Array.prototype.filter.call(gd.querySelectorAll('.lang button, .tabs button, .states button'), function (b) { var r = b.getBoundingClientRect(); return r.width > 0 && (r.height < 40 || r.width < 40); });
+      log(small.length === 0, 'controls are at least 40×40 px at ' + sizes[s][0] + 'px', String(small.length));
+      await sleep(200);
+      errs = errs.concat(gw.mpErrors || ['mpErrors missing']);
+      log(errs.length === 0 && gw.mpDemo.ready, 'no JavaScript error at ' + sizes[s][0] + 'px', errs.join(' | '));
+      g.remove();
+    }
+    f.remove();
+  } catch (e) {
+    log(false, 'test harness error', e && e.stack || String(e));
+  }
+  out.textContent = lines.join('\n') + '\nDONE';
+})();
+</script>
+</body>
+</html>
