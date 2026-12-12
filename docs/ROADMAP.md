@@ -49,7 +49,11 @@
 - [x] TASK 011-B: 4개 Core sweep 독립 기준 비교, 접근성 이름 검사(iOS·Android·Windows), 번역·리소스 검사, Windows 설정 ACL, Linux 클립보드
 - [x] TASK 011-C: macOS·iOS·Android·공통 리소스 CI 추가, 5개 workflow 모두 성공 (#19 Done)
 - [x] TASK 011-D: README·ARCHITECTURE·플랫폼 문서 통합
-- [ ] 다음 TASK(012)는 사용자 지시 후 시작
+- [x] TASK 012-A: PRIM 접근 문제 조사 — 사이트 쪽 새로고침 반복 재현, 토큰 절차·쿼터·지원 연락처 정리, 문의 초안(미발송) [PRIM_ACCESS.md](PRIM_ACCESS.md)
+- [x] TASK 012-B: 실제 데이터 연동 설계 — 기능별 API, 아키텍처(공급자 인터페이스 + 사용자 본인 토큰), 오류·캐시·보안, 검증 계획 [REALTIME_DATA_DESIGN.md](REALTIME_DATA_DESIGN.md)
+- [ ] ⛔ TASK 012-C: PRIM 첫 실제 요청과 공통 변환 — 토큰(#21)과 사용자 승인 필요
+- [ ] TASK 012-D: 5개 플랫폼 PRIM 공급자 구현
+- [ ] 안정성 후속(#28): Linux 앱 검사·Android 키보드 간헐 실패, C·C# sweep 음성 검사
 - [x] iOS 구현 및 시뮬레이터 빌드/실행 (TASK 007)
 - [ ] Git commit, 승인된 공개 push
 
@@ -152,3 +156,12 @@
 - **011-C:** `shared`·`apple`·`android` workflow를 추가하고 `linux` Action을 SHA로 고정했다. 5개 workflow 모두 성공했다
 - **011-D:** README와 설계 문서를 현재 수치에 맞췄다
 - **다음:** 사용자 시각 검수(#26), PRIM 키(#21). TASK 012는 지시 후 시작한다
+
+## 2026-12-12 — TASK 012-A · 012-B
+- **012-A:**
+  - PRIM 페이지가 로그인 없이도 몇 초마다 다시 불러와지는 현상을 재현했다. 매번 React #418 오류와 HTTP 405가 난다.
+  - 사용자 쪽 설정으로 해결되는 문제가 아닐 가능성이 높다. 공식 문의 초안(FR/KR)을 만들었고, 발송은 사용자가 결정한다.
+- **012-B:**
+  - 공급자 인터페이스 + 앱별 직접 연결 + 사용자 본인 토큰을 권장한다(비용 0원, 서버 없음).
+  - 공통 백엔드는 정식 배포 때 다시 판단한다.
+- **다음:** 토큰 발급(#21) 후 TASK 012-C(사용자 승인 필요)

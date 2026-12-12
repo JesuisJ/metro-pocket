@@ -1,6 +1,12 @@
 # Métro Pocket — 교통 API 조사 (PRIM / Navitia)
 
-조사일: 2026-11-26 (TASK 003). **실제 API 요청은 아직 보내지 않았다.** API 키가 없기 때문이다.
+조사일: 2026-11-26 (TASK 003).
+
+> **2026-12-12 갱신 (TASK 012-A·B):**
+> - 최신 접근 상태, 토큰 발급 절차, 쿼터, 지원 연락처: [PRIM_ACCESS.md](PRIM_ACCESS.md)
+> - 연동 설계: [REALTIME_DATA_DESIGN.md](REALTIME_DATA_DESIGN.md)
+> - 아래 내용 중 쿼터와 표기는 그 문서가 우선한다.
+ **실제 API 요청은 아직 보내지 않았다.** API 키가 없기 때문이다.
 
 신뢰도 표시:
 - ✅ 확인: 공식 문서를 직접 읽음
