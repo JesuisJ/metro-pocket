@@ -717,7 +717,7 @@
   setLang(q || store('mp-demo-lang') || nav);
   selectPlatform('macos');
   fromHash();
-  window.mpDemo = { setLang: setLang, selectPlatform: selectPlatform, ready: true };
+  window.mpDemo = { setLang: setLang, selectPlatform: selectPlatform, stateSrc: function (p, s) { return STATE_SRC[p](s); }, ready: true };
 })();
 </script>
 </body>

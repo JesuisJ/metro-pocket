@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>Showcase page checks</title>
-<!-- Loads ../index.html in iframes of several widths and checks it. Run with: sh scripts/test-demo-page.sh -->
+<!-- Loads the showcase page in iframes of several widths and checks it. Run with: sh scripts/test-demo-page.sh
+     ?base=<page URL> checks another copy (the built Pages site or the public URL); default ../index.html. -->
 </head>
 <body>
 <pre id="out"></pre>
@@ -14,12 +15,13 @@
   var lines = [];
   function log(ok, name, detail) { lines.push((ok ? 'PASS ' : 'FAIL ') + name + (detail ? ' — ' + detail : '')); }
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  var BASE = new URLSearchParams(location.search).get('base') || '../index.html';
   function load(width, height, query) {
     return new Promise(function (resolve) {
       var f = document.createElement('iframe');
       f.style.width = width + 'px'; f.style.height = height + 'px'; f.style.border = '0';
       f.onload = function () { resolve(f); };
-      f.src = '../index.html' + (query || '');
+      f.src = BASE + (query || '');
       document.body.appendChild(f);
     });
   }
@@ -66,8 +68,8 @@
     (css.match(/url\(([^)]*)\)/g) || []).forEach(function (u) { if (/https?:|\/\//.test(u)) ext.push(u); });
     log(ext.length === 0, 'no external scripts, styles, fonts or images', ext.join(' | '));
     await sleep(500);
-    var res = w.performance.getEntriesByType('resource').filter(function (r) { return !/^file:/.test(r.name); });
-    log(res.length === 0, 'every loaded resource is a local file', res.map(function (r) { return r.name; }).join(' | '));
+    var res = w.performance.getEntriesByType('resource').filter(function (r) { var u = new URL(r.name); return u.protocol !== 'file:' && u.origin !== w.location.origin; });
+    log(res.length === 0, 'every loaded resource comes from the page itself (no third party)', res.map(function (r) { return r.name; }).join(' | '));
 
     // ---- 3. Every screenshot (both languages, all Mochi states) loads ----
     var srcs = {};
@@ -77,10 +79,7 @@
       if (img.dataset.srcEn) add(d.baseURI, img.dataset.srcEn);
     });
     ['IDLE', 'READY', 'RUN', 'DEADLINE_PASSED', 'MISSED', 'UNKNOWN'].forEach(function (s) {
-      add(d.baseURI, '../../apps/macos/snapshots/offscreen/state-' + s + '-compact-en.png');
-      add(d.baseURI, '../../apps/ios/screenshots/uitest/06-state-' + s + '.png');
-      add(d.baseURI, '../evidence/android/state-' + s + '.png');
-      add(d.baseURI, '../review/windows/screenshots/mochi-' + s + '.png');
+      ['macos', 'ios', 'android', 'windows'].forEach(function (p) { add(d.baseURI, w.mpDemo.stateSrc(p, s)); });
     });
     var keys = Object.keys(srcs), broken = [];
     for (var k = 0; k < keys.length; k++) { if (!(await loadImage(keys[k]))) broken.push(srcs[keys[k]]); }
