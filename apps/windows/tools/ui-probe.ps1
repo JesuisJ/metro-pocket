@@ -617,6 +617,23 @@ Check 'search_unavailable' (-not (Find $s 'settings-search').Current.IsEnabled) 
 CheckFits $s 'settings_regular_fr'
 Shot $s 'settings-fr-regular'
 
+# Clipboard (TASK 010-E): paste a virtual value with Ctrl+V, copy it back out with Ctrl+A / Ctrl+C, then clear the box.
+$clip = "12 avenue de l'Exemple-Pâquerette, 75000 Paris"
+Set-Clipboard -Value $clip
+Check 'paste_focus_by_click' ((ClickId $s 'settings-address') -and (Find $s 'settings-address').Current.HasKeyboardFocus) ''
+Keys @($VK_CTRL, 0x56)
+Start-Sleep -Milliseconds 300
+$pasted = ValueOf (Find $s 'settings-address')
+Check 'paste_ctrl_v' ($pasted -eq $clip) "value length $($pasted.Length)/$($clip.Length)"
+Set-Clipboard -Value 'placeholder'
+Keys @($VK_CTRL, 0x41)
+Keys @($VK_CTRL, 0x43)
+$copied = (Get-Clipboard -Raw)
+Check 'copy_ctrl_c' ($copied -eq $clip) "clipboard length $(if ($copied) { $copied.Length } else { 0 })/$($clip.Length)"
+Keys @($VK_CTRL, 0x41)
+Keys @(0x08)
+Check 'clear_after_clipboard' ((ValueOf (Find $s 'settings-address')) -eq '') ''
+
 # Typing into the address (real click + real keys) while the clock runs: no rebuild interrupts it.
 $rebuildsBefore = CountLog $s 'state '
 $box = Find $s 'settings-address'
