@@ -1,0 +1,52 @@
+# Shared resources (TASK 011-C): translations FR/EN, design tokens vs docs/DESIGN.md, fixture lists of the 4 cores,
+# and the independent reference sweep (scripts/reference-sweep.py, Python standard library only).
+# The per-platform workflows also run on shared/** changes and compare their own core with shared/expected/sweep.txt.
+name: shared
+
+on:
+  push:
+    branches: [main, "task-*"]
+    paths:
+      - "shared/**"
+      - ".gitattributes"
+      - "apps/**"
+      - "docs/DESIGN.md"
+      - "scripts/reference-sweep.py"
+      - "scripts/check-shared-resources.py"
+      - ".github/workflows/shared.yml"
+  pull_request:
+    paths:
+      - "shared/**"
+      - ".gitattributes"
+      - "apps/**"
+      - "docs/DESIGN.md"
+      - "scripts/reference-sweep.py"
+      - "scripts/check-shared-resources.py"
+      - ".github/workflows/shared.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: shared-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  resources:
+    name: shared resources + reference sweep
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Reference sweep equals shared/expected/sweep.txt, in 3 PC time zones
+        run: |
+          set -eu
+          python3 --version
+          for tz in UTC Asia/Seoul America/New_York; do
+            echo "TZ=$tz"; TZ=$tz python3 -I scripts/reference-sweep.py --check shared/expected/sweep.txt
+          done
+      - name: Translations, colour tokens, fixture lists, key usage report
+        run: python3 -I scripts/check-shared-resources.py

@@ -9,6 +9,7 @@ on:
     paths:
       - "apps/windows/**"
       - "shared/**"
+      - ".gitattributes"
       - "design/assets/fonts/**"
       - "apps/macos/Tests/MetroPocketUITests/Golden/mochi-v2-cells.json"
       - ".github/workflows/windows.yml"
@@ -16,6 +17,7 @@ on:
     paths:
       - "apps/windows/**"
       - "shared/**"
+      - ".gitattributes"
       - "design/assets/fonts/**"
       - "apps/macos/Tests/MetroPocketUITests/Golden/mochi-v2-cells.json"
       - ".github/workflows/windows.yml"

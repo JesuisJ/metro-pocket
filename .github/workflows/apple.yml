@@ -1,0 +1,119 @@
+# macOS and iOS (TASK 011-C). Both apps share apps/macos (MetroPocketCore + MetroPocketUI Swift package).
+#   macos: swift test (core incl. the shared sweep, Mochi golden, UI snapshot tests) + the .app bundle build
+#   ios:   XCUITest suite on an iOS Simulator (real taps and typing, screenshots as artifacts)
+# Standard GitHub-hosted macOS runners are free for public repositories. No signing identity, no secrets:
+# the .app gets an ad-hoc signature and the iOS build runs only on the Simulator.
+name: apple
+
+on:
+  push:
+    branches: [main, "task-*"]
+    paths:
+      - "apps/macos/**"
+      - "apps/ios/**"
+      - "shared/**"
+      - ".gitattributes"
+      - "design/assets/fonts/**"
+      - "scripts/build-macos-app.sh"
+      - "scripts/test-ios-ui.sh"
+      - "scripts/sync-shared.sh"
+      - ".github/workflows/apple.yml"
+  pull_request:
+    paths:
+      - "apps/macos/**"
+      - "apps/ios/**"
+      - "shared/**"
+      - ".gitattributes"
+      - "design/assets/fonts/**"
+      - "scripts/build-macos-app.sh"
+      - "scripts/test-ios-ui.sh"
+      - "scripts/sync-shared.sh"
+      - ".github/workflows/apple.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apple-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  macos:
+    name: macOS (swift test + .app)
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Newest Xcode on the image (DEVELOPER_DIR, no sudo)
+        run: |
+          set -eu
+          X=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          echo "DEVELOPER_DIR=$X/Contents/Developer" >> "$GITHUB_ENV"
+          DEVELOPER_DIR="$X/Contents/Developer" xcodebuild -version
+          DEVELOPER_DIR="$X/Contents/Developer" swift --version
+      - name: Bundled resources are byte-identical copies of shared/ (sync-shared.sh leaves no diff)
+        run: |
+          set -eu
+          sh scripts/sync-shared.sh
+          git diff --exit-code -- apps/macos/Sources
+      - name: swift test
+        working-directory: apps/macos
+        run: swift test 2>&1 | tee "$RUNNER_TEMP/swift-test.txt"; exit "${PIPESTATUS[0]}"
+        shell: bash
+      - name: Sweep test ran (not filtered out)
+        run: grep -q 'sweepMatchesIndependentReference() passed' "$RUNNER_TEMP/swift-test.txt"
+      - name: Build MetroPocket.app (release, ad-hoc signature)
+        run: |
+          set -eu
+          sh scripts/build-macos-app.sh
+          codesign --verify --verbose=2 apps/macos/build/MetroPocket.app
+          plutil -p apps/macos/build/MetroPocket.app/Contents/Info.plist | grep -E 'CFBundleIdentifier|CFBundleShortVersionString'
+      - name: Upload test log
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: macos-swift-test
+          path: ${{ runner.temp }}/swift-test.txt
+          retention-days: 30
+
+  ios:
+    name: iOS (XCUITest on the Simulator)
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Newest Xcode and an available iPhone simulator
+        run: |
+          set -eu
+          X=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          echo "DEVELOPER_DIR=$X/Contents/Developer" >> "$GITHUB_ENV"
+          export DEVELOPER_DIR="$X/Contents/Developer"
+          xcodebuild -version
+          DEV=$(xcrun simctl list devices available | grep -E '^ +iPhone [0-9]+ Pro \(' | tail -1 | sed -E 's/^ +(.*) \([0-9A-F-]{36}\).*/\1/')
+          [ -n "$DEV" ] || DEV=$(xcrun simctl list devices available | grep -E '^ +iPhone' | tail -1 | sed -E 's/^ +(.*) \([0-9A-F-]{36}\).*/\1/')
+          echo "simulator: $DEV"
+          echo "IOS_DEVICE=$DEV" >> "$GITHUB_ENV"
+      - name: XCUITest suite (7 tests incl. accessibility names)
+        run: |
+          set -u
+          TMPDIR="$RUNNER_TEMP/" sh scripts/test-ios-ui.sh "$IOS_DEVICE" "$RUNNER_TEMP/ios-screenshots" | tee "$RUNNER_TEMP/ios-test.txt"
+          CODE=${PIPESTATUS[0]}
+          grep -E "Executed [0-9]+ tests?, with 0 failures" "$RUNNER_TEMP/ios-test.txt" | tail -1
+          exit $CODE
+        shell: bash
+      - name: Upload screenshots and log
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-xcuitest
+          path: |
+            ${{ runner.temp }}/ios-screenshots
+            ${{ runner.temp }}/ios-test.txt
+            ${{ runner.temp }}/metro-pocket-ios-uitests.log
+          retention-days: 30
+          if-no-files-found: warn

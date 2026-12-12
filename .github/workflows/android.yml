@@ -1,0 +1,74 @@
+# Android (TASK 011-C): Kotlin core tests (incl. the shared sweep), debug APK, instrumentation test APK, APK content.
+# Uses the runner's preinstalled JDK 17 and Android SDK; only the SDK platform this app compiles against is added.
+# Every Gradle dependency is checked against apps/android/gradle/verification-metadata.xml (SHA-256).
+# The Compose UI tests need an emulator and stay local (scripts/test-android.sh); they are compiled here.
+name: android
+
+on:
+  push:
+    branches: [main, "task-*"]
+    paths:
+      - "apps/android/**"
+      - "shared/**"
+      - ".gitattributes"
+      - "design/assets/fonts/**"
+      - "scripts/ci-android.sh"
+      - ".github/workflows/android.yml"
+  pull_request:
+    paths:
+      - "apps/android/**"
+      - "shared/**"
+      - ".gitattributes"
+      - "design/assets/fonts/**"
+      - "scripts/ci-android.sh"
+      - ".github/workflows/android.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    name: core tests + APK (Ubuntu)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      GRADLE_OPTS: -Dorg.gradle.daemon=false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: JDK 17 and Android SDK from the runner image
+        run: |
+          set -eu
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+          echo "METRO_POCKET_ANDROID_BUILD=$RUNNER_TEMP/android-build" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_17_X64/bin" >> "$GITHUB_PATH"
+          "$JAVA_HOME_17_X64/bin/java" -version
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          ls "$ANDROID_HOME/platforms" "$ANDROID_HOME/build-tools" | tr '\n' ' '; echo
+      - name: SDK platform android-37.1 (compileSdk 37.1) and build-tools 36.0.0
+        run: |
+          set -eu
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" --install "platforms;android-37.1" "build-tools;36.0.0" > /dev/null
+          ls "$ANDROID_HOME/platforms"
+      - name: Gradle wrapper checksum (gradle-wrapper.properties distributionSha256Sum)
+        run: grep -q '^distributionSha256Sum=' apps/android/gradle/wrapper/gradle-wrapper.properties
+      - name: Core tests, APKs, APK content
+        run: sh scripts/ci-android.sh
+      - name: Upload debug APK and test results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-debug-apk-and-tests
+          path: |
+            ${{ env.METRO_POCKET_ANDROID_BUILD }}/metro-pocket/app/outputs/apk/debug/app-debug.apk
+            ${{ env.METRO_POCKET_ANDROID_BUILD }}/metro-pocket/core/test-results/test/*.xml
+          retention-days: 14
+          if-no-files-found: warn

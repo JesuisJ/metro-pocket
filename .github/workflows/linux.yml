@@ -5,11 +5,13 @@ name: linux
 
 on:
   push:
+    branches: [main, "task-*"]
     paths:
       - "tools/linux-env/**"
       - "tools/linux-smoke/**"
       - "apps/linux/**"
       - "shared/**"
+      - ".gitattributes"
       - "design/assets/fonts/**"
       - "apps/macos/Tests/MetroPocketUITests/Golden/mochi-v2-cells.json"
       - "scripts/xwd2png.py"
@@ -20,7 +22,10 @@ on:
       - "tools/linux-smoke/**"
       - "apps/linux/**"
       - "shared/**"
+      - ".gitattributes"
       - "design/assets/fonts/**"
+      - "apps/macos/Tests/MetroPocketUITests/Golden/mochi-v2-cells.json"
+      - "scripts/xwd2png.py"
       - ".github/workflows/linux.yml"
   workflow_dispatch:
 
@@ -36,7 +41,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
@@ -59,7 +64,7 @@ jobs:
 
       - name: Upload screenshot (reference only)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: linux-smoke-screenshot
           path: out/
@@ -71,7 +76,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
@@ -96,7 +101,7 @@ jobs:
 
       - name: Upload screenshot (reference only)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: linux-mvp-screenshot
           path: out/
