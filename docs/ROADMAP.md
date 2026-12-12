@@ -54,6 +54,10 @@
 - [ ] ⛔ TASK 012-C: PRIM 첫 실제 요청과 공통 변환 — 토큰(#21)과 사용자 승인 필요
 - [ ] TASK 012-D: 5개 플랫폼 PRIM 공급자 구현
 - [x] TASK 011-E: 테스트 안정성(#28) — Linux 클릭 유실 원인 확인·수정, Android 입력 준비 확인, C·C# sweep 음성 검사, Linux 접근성 이름 자동 검사, 비밀정보 검사 강화와 자체 검사·CI
+- [x] TASK 014-A: GitHub 포트폴리오 — README 보강(문제, 공통 규칙, 플랫폼별 구조, 개인정보, 향후 계획), 영어·프랑스어 소개 문서 (#29)
+- [x] TASK 014-B: 통합 시연 페이지 `docs/demo/index.html` — 실제 앱 스크린샷, FR/EN, 플랫폼 전환, 확대 보기, 오프라인, 자동 검사 40개 (#30)
+- [x] TASK 014-C: AI 활용 개발 Case Study, 취업용 소개 문구 초안 (#31)
+- [ ] TASK 013 · TASK 014-D: 별도 승인 전 시작하지 않음
 - [x] iOS 구현 및 시뮬레이터 빌드/실행 (TASK 007)
 - [ ] Git commit, 승인된 공개 push
 
@@ -165,3 +169,10 @@
   - 공급자 인터페이스 + 앱별 직접 연결 + 사용자 본인 토큰을 권장한다(비용 0원, 서버 없음).
   - 공통 백엔드는 정식 배포 때 다시 판단한다.
 - **다음:** 토큰 발급(#21) 후 TASK 012-C(사용자 승인 필요)
+
+## 2026-12-12 — TASK 014-A · 014-B · 014-C (PRIM 연동보다 먼저 진행)
+- **먼저 진행한 이유(PO 결정):** PRIM 키 발급(#21)과 문의 발송 여부가 아직 확인되지 않아 TASK 012-C·012-D를 계속 보류한다. API와 상관없이 할 수 있는 포트폴리오·시연·Case Study를 먼저 끝낸다. 정식 배포 완료를 뜻하지 않는다.
+- **014-A:** README에 해결하려는 문제, 공통 데이터와 계산 규칙, 플랫폼별 구조, 개인정보 보호, 향후 계획, 포트폴리오 링크를 더했다. 영어·프랑스어 소개 문서: [PROJECT_OVERVIEW.en.md](portfolio/PROJECT_OVERVIEW.en.md), [PROJECT_OVERVIEW.fr.md](portfolio/PROJECT_OVERVIEW.fr.md)
+- **014-B:** [docs/demo/index.html](demo/index.html) — 실제 앱 스크린샷만 사용하는 정적 시연 페이지. 외부 라이브러리·CDN·네트워크 요청이 없다. `sh scripts/test-demo-page.sh` 40/40. GitHub Pages는 켜지 않았다(별도 승인)
+- **014-C:** [AI_CASE_STUDY.md](portfolio/AI_CASE_STUDY.md). 취업용 문구 초안(`CAREER_KIT.md`)은 개인 자료라 공개 저장소에 올리지 않고 로컬에만 두었다(공개 여부는 사용자 결정)
+- **다음:** TASK 012-C(토큰·약관 확인 후 승인), TASK 013, TASK 014-D는 별도 승인 전까지 시작하지 않는다

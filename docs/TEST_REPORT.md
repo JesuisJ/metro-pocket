@@ -898,3 +898,49 @@ workflow 5개가 같은 commit `542f692`에서 모두 성공했다. Android만 �
 | `windows` | 49004255854 | success | C# 음성 검사: 망가뜨린 기준으로 `RESULT: 78 tests, 77 passed, 1 failed`(SweepMatchesIndependentReference, line 100) → 원복 후 78/78. 3개 시간대 78/78, Windows 78/78, GUI job 성공 |
 | `shared` | 49004255850 | success | `apps/**` 변경으로 실행 |
 | `apple`, `android` | — | 실행 안 됨 | 이번 변경 경로가 아님. 로컬 `swift test` 79/79, `test-android.sh` 40/40 ×3 |
+
+## 2026-12-12 — TASK 014-A · 014-B · 014-C: 포트폴리오, 시연 페이지, Case Study (Issue #29·#30·#31)
+
+앱 코드와 CI 설정은 바꾸지 않았다. 실제 PRIM 요청은 하지 않았다.
+
+### 1. 시작 전 정리
+- Linux 테스트 컨테이너 `metro-pocket-linux`를 `docker stop`으로 멈췄다.
+  - 이 컨테이너는 테스트 스크립트가 `--rm`으로 만든 것이라 멈추면서 자동으로 지워졌다.
+  - 저장소 폴더만 연결해 쓰던 컨테이너라 지워진 데이터는 없다. 이미지 10개와 볼륨 9개는 그대로다.
+- Android 테스트용 Gradle daemon(`./gradlew --stop`)과 adb server(`adb kill-server`)를 멈췄다. 남은 에뮬레이터·qemu 프로세스는 없다.
+- `main` = `origin/main` = `3737184`. 작업 트리는 깨끗했다.
+
+### 2. 시연 페이지 자동 검사 — `sh scripts/test-demo-page.sh` 40/40 PASS (종료 코드 0)
+- 실행 환경: 로컬 Google Chrome headless. 임시 프로필을 쓰고 모든 호스트를 막았다(`--host-resolver-rules="MAP * ~NOTFOUND"`).
+- 검사 페이지: `docs/demo/tests/demo-test.html`. iframe에 `docs/demo/index.html`을 띄워 검사한다.
+- 검사 내용:
+  - 14개 섹션, 목차 링크, FR/EN 문단 짝(142 = 142)
+  - 외부 스크립트·스타일·폰트·이미지 없음. 불러온 자원은 모두 `file:`
+  - 스크린샷 파일 62개(두 언어, Mochi 6상태 × 4개 앱) 모두 로딩. 대체 텍스트와 크기 지정
+  - 언어 전환: 글, 이미지, 대체 텍스트, `aria-pressed`
+  - 플랫폼 탭 5개: 클릭, 화살표 키, `#linux` 링크
+  - Mochi 상태 전환, 확대 보기(열기, 다음, Esc, 포커스 복귀, 설명 언어)
+  - 개인정보 문자열 없음(이메일, 홈 경로, 전화번호, 키 형식)
+  - 320·390·768·1280·1440px × FR/EN × 플랫폼 5개에서 가로 스크롤 없음, 버튼 40×40px 이상, JavaScript 오류 없음
+- **음성 검사:** 페이지를 일부러 망가뜨렸다(이미지 경로 1개, 2000px 요소, EN 문단 1개 삭제, 로드 직후 JS 오류). 그 결과:
+  - 첫 실행: 7개 FAIL. 다만 JS 오류는 **잡지 못했다.**
+  - 원인: 검사 쪽 오류 수신기가 페이지 로드 뒤에 붙었다.
+  - 수정: 페이지 `<head>`에서 오류를 모으도록 바꿨다.
+  - 다시 실행: JS 오류 6개 FAIL(데스크톱 + 5개 너비).
+  - 원본으로 되돌린 뒤 40/40.
+- 시연 페이지 스크린샷 6장: `docs/demo/screenshots/` (`sh scripts/test-demo-page.sh shots`). 직접 열어 확인했다.
+  - 확인 중 고친 것:
+    - 제목 글꼴의 C가 O처럼 보이는 문제(일반 글꼴로 변경)
+    - 확대 보기 설명에 두 언어가 붙는 문제
+    - Android 130% 캡처 설명(실제로는 설정 화면)
+  - 처음 찍은 모바일 사진이 잘린 원인은 headless Chrome의 최소 창 폭이었다. 레이아웃 결함이 아니었다.
+
+### 3. 문서 검사
+- README, `docs/portfolio/*.md`, `docs/demo/index.html`의 상대 링크·이미지 103개를 스크립트로 확인했다. 실제 누락은 0개다.
+  - "state" 1건은 JavaScript 문자열을 잘못 잡은 것이다. 해당 이미지 24개는 위 페이지 검사에서 로딩을 확인했다.
+- 수치는 이 문서의 기존 결과에서만 가져왔다: Linux 109, Android 40, macOS 79, iOS 7, Windows GUI 215, Core 78, sweep 1,359줄.
+
+### 4. 범위 밖 · 미실행
+- GitHub Pages, 외부 호스팅, 공개 URL: 하지 않음(별도 승인 필요)
+- 앱 재빌드와 플랫폼 테스트 재실행: 하지 않음(앱 코드 변경 없음)
+- 실제 브라우저 여러 종류(Safari, Firefox), 실제 휴대폰에서 페이지 열기: 미실행. Chrome headless만 확인
