@@ -57,7 +57,8 @@
 - [x] TASK 014-A: GitHub 포트폴리오 — README 보강(문제, 공통 규칙, 플랫폼별 구조, 개인정보, 향후 계획), 영어·프랑스어 소개 문서 (#29)
 - [x] TASK 014-B: 통합 시연 페이지 `docs/demo/index.html` — 실제 앱 스크린샷, FR/EN, 플랫폼 전환, 확대 보기, 오프라인, 자동 검사 40개 (#30)
 - [x] TASK 014-C: AI 활용 개발 Case Study, 취업용 소개 문구 초안 (#31)
-- [ ] TASK 013 · TASK 014-D: 별도 승인 전 시작하지 않음
+- [x] TASK 014-D: 시연 페이지 GitHub Pages 공개 — <https://jesuisj.github.io/metro-pocket/> (allow-list 배포, 공개 URL 검사 41/41) (#32)
+- [ ] TASK 013 · TASK 014-E: 별도 승인 전 시작하지 않음
 - [x] iOS 구현 및 시뮬레이터 빌드/실행 (TASK 007)
 - [ ] Git commit, 승인된 공개 push
 
@@ -176,3 +177,9 @@
 - **014-B:** [docs/demo/index.html](demo/index.html) — 실제 앱 스크린샷만 사용하는 정적 시연 페이지. 외부 라이브러리·CDN·네트워크 요청이 없다. `sh scripts/test-demo-page.sh` 40/40. GitHub Pages는 켜지 않았다(별도 승인)
 - **014-C:** [AI_CASE_STUDY.md](portfolio/AI_CASE_STUDY.md). 취업용 문구 초안(`CAREER_KIT.md`)은 개인 자료라 공개 저장소에 올리지 않고 로컬에만 두었다(공개 여부는 사용자 결정)
 - **다음:** TASK 012-C(토큰·약관 확인 후 승인), TASK 013, TASK 014-D는 별도 승인 전까지 시작하지 않는다
+
+## 2026-12-12 — TASK 014-D: 시연 페이지 GitHub Pages 공개 (Issue #32)
+- **공개 URL:** <https://jesuisj.github.io/metro-pocket/> (무료 GitHub Pages, 로그인 없이 접속, HTTPS 강제)
+- **배포 방식:** 저장소 전체가 아니라 `scripts/build-pages.py`가 만든 allow-list 사이트(페이지 1개 + 스크린샷·폰트·폰트 라이선스 66개, 67개 파일)만 `pages.yml`이 공식 Pages Actions로 올린다. main에서 시연 페이지·스크린샷이 바뀔 때만 실행된다.
+- **비공개 유지:** `CAREER_KIT.md`는 로컬에만 있고 Git 추적·배포 대상이 아니다. 공개 URL에서 404를 확인했다.
+- **다음:** TASK 012-C·012-D(PRIM), TASK 013, TASK 014-E는 계속 보류한다.

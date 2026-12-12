@@ -941,6 +941,55 @@ workflow 5개가 같은 commit `542f692`에서 모두 성공했다. Android만 �
 - 수치는 이 문서의 기존 결과에서만 가져왔다: Linux 109, Android 40, macOS 79, iOS 7, Windows GUI 215, Core 78, sweep 1,359줄.
 
 ### 4. 범위 밖 · 미실행
-- GitHub Pages, 외부 호스팅, 공개 URL: 하지 않음(별도 승인 필요)
+- GitHub Pages, 외부 호스팅, 공개 URL: 하지 않음(별도 승인 필요) → 이후 TASK 014-D에서 승인받아 공개했다(아래 절)
 - 앱 재빌드와 플랫폼 테스트 재실행: 하지 않음(앱 코드 변경 없음)
 - 실제 브라우저 여러 종류(Safari, Firefox), 실제 휴대폰에서 페이지 열기: 미실행. Chrome headless만 확인
+
+## 2026-12-12 — TASK 014-D: 시연 페이지 GitHub Pages 공개 (Issue #32)
+
+공개 URL: <https://jesuisj.github.io/metro-pocket/>
+commit `65a7786`(배포), `cdba44e`(확대 보기 수정·링크). 모든 push 전 `sh scripts/secret-scan.sh` → `SECRET SCAN: CLEAN`, 종료 코드 0을 확인한 뒤 별도 단계로 push했다.
+
+### 1. 배포 결과물 만들기 — `python3 -I scripts/build-pages.py --out <dir>`
+- 결과: `PAGES BUILD: OK`, 67개 파일(index.html + 스크린샷 62개 + 폰트 2개 + OFL 라이선스 2개), 약 7.5 MB. CI 로그도 같은 67개.
+- 파일 선정: 페이지가 실제로 참조하는 경로만 복사한다(allow-list). `.md` 링크는 GitHub의 문서 주소로 바꾼다.
+- 자동 거부 조건: 숨김 파일, `.md`·`.log`·`.env`·`.git`·`CAREER`·`secret`·`token` 이름, html/png/ttf/txt 밖의 형식, 이메일·`/Users/`·`/home/`·`C:\Users`·키 패턴·`file://`, PNG 메타데이터.
+- **처음 빌드에서 막힌 것 2가지:**
+  1. OFL 폰트 라이선스 원문의 저작자 연락처를 이메일로 감지했다. 공개 라이선스 원문은 그대로 배포해야 하므로, 이 두 파일만 이메일 검사에서 제외했다(다른 검사는 그대로).
+  2. 스크린샷 38개에 PNG 메타데이터(eXIf, iOS는 XMP iTXt)가 있었다. 내용은 "Screenshot", 방향값뿐이고 개인정보는 없었다. 그래도 배포본에서는 텍스트·EXIF·시간 chunk를 빼고 복사한다. 이미지 데이터(IHDR/IDAT)는 원본과 62/62 동일함을 확인했다.
+- **음성 검사:** 빌드 결과에 `.env`, `CAREER_KIT.md`, `run.log`, 로컬 경로·가짜 키 문자열, 메타데이터가 있는 PNG를 일부러 넣었다. 검사가 11건을 모두 잡았다.
+
+### 2. 배포 workflow — `.github/workflows/pages.yml`
+- 공식 action을 commit SHA로 고정: `actions/checkout` v7.0.1, `actions/upload-pages-artifact` v5.0.0(`fc324d35…`), `actions/deploy-pages` v5.0.1(`368f8252…`).
+- 권한: 기본 `contents: read`. `pages: write`·`id-token: write`는 deploy job에만. 비밀값 사용 없음. 무료 `ubuntu-24.04` runner.
+- Pages 설정: `gh api -X POST repos/JesuisJ/metro-pocket/pages -f build_type=workflow`(PO 승인). 결과: `build_type: workflow`, `https_enforced: true`.
+- 실행:
+  - pages run 49020153444(`65a7786`) success: build, deploy 모두 성공. secrets run 49020153376 success
+  - pages run 49020775160(`cdba44e`) success. secrets run 49020775201 success
+  - 다른 플랫폼 CI는 path filter로 실행되지 않았다.
+
+### 3. 공개 URL 검사
+- **접속:** `curl` 결과 `200 text/html`(로그인 없음). `http://`로 접속하면 `301`으로 https로 이동한다.
+- **배포 내용 = 로컬 allow-list 빌드:** 67개 파일 모두 공개 URL에서 받아 SHA-256을 비교했다. 67/67 동일(두 번째 배포 후 다시 확인).
+- **비공개 파일 미노출(404):** `docs/portfolio/CAREER_KIT.md`, `README.md`, `.env`, `.env.example`, `.git/config`, `.git/HEAD`, `.github/workflows/pages.yml`, `CLAUDE.md`, `docs/TEST_REPORT.md`, `docs/AI_WORKFLOW.md`, `scripts/secret-scan.sh`, `scripts/build-pages.py`, `docs/demo/tests/*`, `apps/macos/Package.swift`, `shared/translations/strings.json`, `LICENSE` 등 18개 경로 모두 404.
+- **자동 검사 — `sh scripts/test-demo-page.sh url https://jesuisj.github.io/metro-pocket/`: 41/41 PASS, 종료 코드 0**
+  - 브라우저는 다른 사이트의 페이지를 로컬 검사 페이지가 읽지 못하게 막는다. 그래서 `docs/demo/tests/public-proxy.py`(표준 라이브러리, 127.0.0.1)가 검사 페이지와 공개 파일을 한 주소로 묶어 준다. 공개 파일은 매번 공개 URL에서 그대로 받아 온다. Chrome은 이 로컬 주소 외의 모든 호스트에 접속할 수 없다.
+  - 같은 검사를 원본 `docs/demo/index.html`(41/41)과 로컬 빌드 사이트(`site` 모드, 41/41)에도 실행했다.
+  - 이 검사는 다음을 본다: 14개 섹션, FR/EN 142=142, 스크린샷 62개 로딩, 외부 요청 0(같은 출처만), 언어 전환, 5개 플랫폼 탭과 방향키, `#linux` 주소, Mochi 상태, 확대 보기와 Escape, 개인정보 문자열 없음, 320·390·768·1280·1440px에서 가로 스크롤 없음, 버튼 40×40px 이상, JavaScript 오류 0.
+- **실제 브라우저(Claude 앱 내장 브라우저, `https://jesuisj.github.io` 원본):**
+  - 이미지 31/31 로딩, 외부 출처 요청 0, `mpErrors` 0, 1024px 가로 스크롤 없음.
+  - GitHub 문서 링크 6개는 모두 200(`curl -L`).
+- **공개 사이트에서 찾은 결함 1건 — 수정함:**
+  - 증상: 영어 화면에서 프랑스어로 바꾼 직후 Windows 스크린샷을 확대하면 영어 그림(`home-en-regular.png`)이 나왔다.
+  - 원인: 확대 보기가 `currentSrc`를 썼는데, 이 값은 새 그림을 다 받기 전까지 이전 그림을 가리킨다.
+  - 수정: `src` 속성을 쓰도록 바꿨다(`cdba44e`). 재배포 후 같은 순서로 다시 조작해 `home-fr-regular.png`가 나오는 것을 확인했다.
+  - 같은 순서를 재현하는 회귀 검사를 추가했다(40 → 41개). **다만 headless Chrome의 로컬 파일에서는 수정 전에도 통과한다.** 그림이 바로 로드되어 경합이 생기지 않기 때문이다. 그래서 이 수정의 실제 증거는 공개 사이트에서 직접 조작한 결과다.
+- **스크린샷(공개 URL, 커밋하지 않음):** 데스크톱 FR 1280px, 데스크톱 EN 플랫폼(Windows) 1280px, 모바일 FR 390px, 모바일 EN 플랫폼(Android) 390px.
+
+### 4. 연결한 곳
+README 첫머리, `PROJECT_OVERVIEW.en.md`, `PROJECT_OVERVIEW.fr.md`, 저장소 Website 항목(`gh repo edit --homepage`), ARCHITECTURE의 CI 표, ROADMAP, AI_WORKFLOW, 이 문서. workflow 개수를 6 → 7로 고쳤다(README, 소개 문서, 시연 페이지, Case Study).
+
+### 5. 미실행·한계
+- Safari·Firefox, 실제 휴대폰에서 공개 URL 열기: 미실행. Chrome(headless와 앱 내장 브라우저)만 확인했다.
+- GitHub Pages CDN 캐시(`max-age=600`)가 있어, 다음 배포 후 최대 10분 동안 이전 버전이 보일 수 있다.
+- 검색 엔진 노출, 접속 통계: 설정하지 않음.
