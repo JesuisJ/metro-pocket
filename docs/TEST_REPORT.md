@@ -889,3 +889,12 @@ workflow 5개가 같은 commit `542f692`에서 모두 성공했다. Android만 �
 ### 6. 그 밖의 실행
 - `swift test` (macOS) 79/79 통과
 - `sh scripts/secret-scan.sh` CLEAN
+
+### 7. CI (commit 9f6c147, push 1회)
+| workflow | run | 결과 | 확인한 내용 |
+|---|---|---|---|
+| `secrets` (신규) | 49004255886 | success | 자체 검사 14 passed, 0 failed. `SECRET SCAN: CLEAN` |
+| `linux` | 49004255866 | success | C 음성 검사: "sweep test failed (exit 134), 1 differing line, line 100 reported" → "restored … passed". GUI checks passed |
+| `windows` | 49004255854 | success | C# 음성 검사: 망가뜨린 기준으로 `RESULT: 78 tests, 77 passed, 1 failed`(SweepMatchesIndependentReference, line 100) → 원복 후 78/78. 3개 시간대 78/78, Windows 78/78, GUI job 성공 |
+| `shared` | 49004255850 | success | `apps/**` 변경으로 실행 |
+| `apple`, `android` | — | 실행 안 됨 | 이번 변경 경로가 아님. 로컬 `swift test` 79/79, `test-android.sh` 40/40 ×3 |
