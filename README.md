@@ -1,6 +1,6 @@
 # Métro Pocket
 
-> 🚧 **개발 초기 단계입니다.** macOS 앱은 **DEMO 데이터로 실행되며 사용자 검수를 거쳐 승인되었습니다**(2026-11-27). iOS 앱은 시뮬레이터에서 DEMO 데이터로 실행되며 사용자 검수를 거쳐 승인되었습니다(2026-12-05, 실제 iPhone 미검증). Android 앱은 에뮬레이터에서 DEMO 데이터로 실행되며 사용자 검수를 거쳐 승인되었습니다(2026-12-09, 실제 Android 기기 미검증). 실제 교통 API는 아직 연결하지 않았습니다. Linux 앱(C11 + GTK 4)은 Docker의 Ubuntu 24.04에서 DEMO 데이터로 실행되며 사용자 검수 12/12를 거쳐 승인되었습니다(2026-12-10, 실제 Linux PC 미검증). Windows 앱(C# + WinUI 3)은 DEMO 데이터로 3개 화면을 구현했고, GitHub Actions의 Windows runner에서 실제 앱 GUI 자동 검사 200개를 3회 연속 통과했습니다(2026-12-11). 자동 검증 결과는 승인되었고(2026-12-12), 사용자 검수를 준비 중입니다. 실제 Windows PC는 미검증입니다([docs/WINDOWS_MVP.md](docs/WINDOWS_MVP.md), 검수 안내 [docs/WINDOWS_REVIEW.md](docs/WINDOWS_REVIEW.md)). Linux 개발 환경(Docker + Ubuntu 24.04 + GTK4, VNC로 화면 확인)은 승인되었습니다(2026-12-10).
+> 🚧 **개발 초기 단계입니다.** macOS 앱은 **DEMO 데이터로 실행되며 사용자 검수를 거쳐 승인되었습니다**(2026-11-27). iOS 앱은 시뮬레이터에서 DEMO 데이터로 실행되며 사용자 검수를 거쳐 승인되었습니다(2026-12-05, 실제 iPhone 미검증). Android 앱은 에뮬레이터에서 DEMO 데이터로 실행되며 사용자 검수를 거쳐 승인되었습니다(2026-12-09, 실제 Android 기기 미검증). 실제 교통 API는 아직 연결하지 않았습니다. Linux 앱(C11 + GTK 4)은 Docker의 Ubuntu 24.04에서 DEMO 데이터로 실행되며 사용자 검수 12/12를 거쳐 승인되었습니다(2026-12-10, 실제 Linux PC 미검증). Windows 앱(C# + WinUI 3)은 DEMO 데이터로 3개 화면을 구현했고, GitHub Actions의 Windows runner에서 실제 앱 GUI 자동 검사 200개를 3회 연속 통과했습니다(2026-12-11). PO 결정에 따라 AI 기반 자동 검증으로 진행 승인되었습니다(2026-12-12, [docs/WINDOWS_VERIFICATION.md](docs/WINDOWS_VERIFICATION.md)). 사용자 시각 검수는 나중에 진행합니다. 실제 Windows PC는 미검증입니다([docs/WINDOWS_MVP.md](docs/WINDOWS_MVP.md), 검수 안내 [docs/WINDOWS_REVIEW.md](docs/WINDOWS_REVIEW.md)). Linux 개발 환경(Docker + Ubuntu 24.04 + GTK4, VNC로 화면 확인)은 승인되었습니다(2026-12-10).
 
 ## 프로젝트 소개
 
@@ -93,7 +93,7 @@ metro-pocket/
 | iOS | 구현 (DEMO) | 시뮬레이터용 빌드 검증 | iOS 시뮬레이터 실행 + XCUITest 검증, 사용자 승인. 실제 iPhone 미검증 | 미검증 |
 | Android | 구현 (DEMO) | 디버그 APK 빌드 검증 | 에뮬레이터(API 36) 실행 + UI 테스트 검증, **사용자 검수 승인** (2026-12-09). 실제 Android 기기 미검증 | 미검증 |
 | Linux | 구현 (DEMO) | Docker(Ubuntu 24.04)에서 빌드 검증 | 가상 디스플레이 + VNC(5902) 실행 검증 (자동 94개), **사용자 검수 승인** (2026-12-10). 실제 Linux PC 미검증 | 미검증 |
-| Windows | DEMO MVP 구현 (3개 화면, Mochi 6상태, DEMO 시나리오 14개, FR/EN, 설정 저장) | GitHub Actions에서 x64 빌드·ZIP 검증 | CI runner에서 실제 앱 GUI 검사 200개 × 3회 연속 통과. 실제 Windows PC 미검증 | 검수 대기 |
+| Windows | 구현 (DEMO) | GitHub Actions에서 x64 빌드·ZIP 검증 | CI runner에서 실제 앱 GUI 검사 204개 × 3회 연속 통과, **AI 기반 자동 검증 승인** (2026-12-12). 실제 Windows PC·사용자 시각 검수 미실행 | 미검증 |
 
 완료한 준비 작업:
 - 기획 문서

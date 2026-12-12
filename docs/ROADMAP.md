@@ -43,7 +43,10 @@
 - [x] TASK 010-B: Windows CI 환경 검증(최소 WinUI 3 창, GUI 자동화 43/43, 스크린샷) + C# 공통 로직 77개 테스트 (#18, [WINDOWS_ENV.md](WINDOWS_ENV.md))
 - [ ] TASK 010-C: Windows 네이티브 MVP (C# + WinUI 3) — 구현 완료, GUI 자동 검사 200개 × 3회 연속 통과(run 48689572339). **사용자 최종 검수 대기** (#18 In Progress). 실제 Windows PC·HiDPI·IME·Narrator 미검증, PRIM·GPS·주소 검색·Compact Mode·코드 서명 미구현. [WINDOWS_MVP.md](WINDOWS_MVP.md)
 - [x] TASK 010-C 자동 검증 결과 승인 (2026-12-12). 실제 Windows PC 사용자 검수는 아직 승인 전
-- [ ] TASK 010-D: Windows 사용자 검수 준비 — 검수 HTML 페이지(`docs/review/windows/index.html`), ZIP 다운로드·SHA-256·재생성 안내 완료. **사용자 검수 결과 대기** (#18 In Progress). [WINDOWS_REVIEW.md](WINDOWS_REVIEW.md)
+- [x] TASK 010-D: Windows 사용자 검수 준비 — 검수 HTML 페이지(`docs/review/windows/index.html`), ZIP 다운로드·SHA-256·재생성 안내 완료. **사용자 검수 결과 대기** (#18 In Progress). [WINDOWS_REVIEW.md](WINDOWS_REVIEW.md)
+- [x] TASK 010-E: Windows AI 기반 최종 검증 — GUI 204/204 × 3(run 48923870587, 복사·붙여넣기 추가), 항목별 상태표 [WINDOWS_VERIFICATION.md](WINDOWS_VERIFICATION.md). 실제 Windows PC 검수 미실행, 사용자 시각 검수 대기(후속 항목)
+- [x] TASK 011-A: 5개 플랫폼 통합 품질 조사 — P0·P1 0건, P2 6건, P3 7건, 미구현 1건 [TASK011_QUALITY_AUDIT.md](TASK011_QUALITY_AUDIT.md)
+- [ ] TASK 011-B / 011-C / 011-D: 계획 작성 완료, **사용자 승인 대기**
 - [x] iOS 구현 및 시뮬레이터 빌드/실행 (TASK 007)
 - [ ] Git commit, 승인된 공개 push
 
@@ -132,3 +135,9 @@
 - 실행 ZIP 다운로드, 전체 SHA-256, 만료일(2026-12-25), SmartScreen 주의, Artifact 재생성 방법: [WINDOWS_REVIEW.md](WINDOWS_REVIEW.md)
 - 앱 코드와 CI는 바꾸지 않았고 CI를 다시 실행하지 않았다
 - 다음: 사용자 검수 결과 수신. 그 전에는 TASK 010-E와 TASK 011을 시작하지 않는다
+
+## 2026-12-12 — TASK 010-E · 011-A (Issue #18)
+- PO 결정: 실제 Windows PC가 없어 AI 기반 자동 검증을 진행 기준으로 사용한다. 실제 PC 검수와 시각 검수는 후속 항목이다
+- 010-E: 복사·붙여넣기 검사를 추가해 GUI 204/204 × 3 통과(run 48923870587). 항목별 상태: [WINDOWS_VERIFICATION.md](WINDOWS_VERIFICATION.md)
+- 011-A: 5개 플랫폼 비교와 문제 14개: [TASK011_QUALITY_AUDIT.md](TASK011_QUALITY_AUDIT.md)
+- 다음: TASK 011-B는 사용자 승인 후 시작한다

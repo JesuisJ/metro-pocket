@@ -616,3 +616,28 @@ Linux 앱 검사는 실행할 때마다 `docs/evidence/linux/` 스크린샷 일�
 내장 브라우저는 페이지를 `data:` URL로 열어 localStorage가 꺼져 있었다. 자동 저장은 이 환경에서 확인하지 못했고, 꺼져 있어도 페이지가 오류 없이 동작하는 것만 확인했다. 클립보드 복사 버튼은 실제 브라우저에서 사용자가 누를 때 확인된다.
 
 미검증: 실제 Windows PC 실행 항목 10개 전부(사용자 검수 대상), 그 외 [WINDOWS_REVIEW.md §6](WINDOWS_REVIEW.md#6-미검증-항목).
+
+## 2026-12-12 — TASK 010-E: Windows AI 기반 최종 검증 (Issue #18)
+
+실제 Windows PC 검수가 아니다. 모든 결과는 GitHub windows-2025 runner에서 얻었다.
+
+| 검사 | 환경 | 결과 |
+|---|---|---|
+| 기존 증거 재분류 | main run 48691726706 (47eae14) | 200/200 × 3. 17개 검증 항목별로 [WINDOWS_VERIFICATION.md](WINDOWS_VERIFICATION.md)에 대응시켰다 |
+| 복사·붙여넣기(신규 검사 4개) | run [48923870587](https://github.com/JesuisJ/metro-pocket/actions/runs/48923870587), commit 95ee5b7 | `paste_focus_by_click`, `paste_ctrl_v`(46/46자), `copy_ctrl_c`(46/46자), `clear_after_clipboard` 모두 PASS × 3 |
+| GUI 전체 | 같은 run, ZIP을 회차마다 새 폴더에 풀어 실행 | **204/204 PASS × 3회 연속**, 실패 0 |
+| 공통 로직 | Windows UTC + Ubuntu 3개 시간대 | 각 77/77 PASS |
+
+앱 코드는 바꾸지 않았다(검사 스크립트만 추가). 미검증: 실제 PC, 사용자 시각 검수, SmartScreen, HiDPI, 실제 키보드·IME, Narrator, 고대비, 터치, 장시간 실행.
+
+## 2026-12-12 — TASK 011-A: 5개 플랫폼 통합 품질 조사
+
+조사 결과는 [TASK011_QUALITY_AUDIT.md](TASK011_QUALITY_AUDIT.md)에 있다. 이 조사를 위해 새로 실행한 플랫폼 테스트는 없다.
+
+| 확인 | 방법 | 결과 |
+|---|---|---|
+| 공통 fixture 복사본 | `shasum`으로 shared/와 macOS 복사본 10개 비교 | 모두 동일 |
+| 번역·토큰 복사본 | `cmp` | 동일 |
+| 번역 키 | FR·EN 키 집합 비교 | 118 = 118, 빠진 키 없음 |
+| fixture checkpoint 사용 | 4개 Core 테스트 코드 검색 | macOS·Android·Linux·Windows 모두 checkpoint 29개 전체 검사 |
+| 로그 개인정보 | 로그 함수 중 주소·역 관련 출력 검색 | 해당 없음 |
