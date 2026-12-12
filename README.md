@@ -18,6 +18,18 @@ Métro Pocket은 파리와 일드프랑스(Île-de-France)에서 **집에 갈 �
 
 모든 화면은 각 앱을 실제로 실행해 찍었습니다. 환경은 macOS 앱, iPhone 17 Pro 시뮬레이터, Android 에뮬레이터(API 36), Docker 안의 Ubuntu 24.04, GitHub Actions의 Windows Server 2025 runner입니다. 데이터는 모두 가상(DEMO)입니다.
 
+**포트폴리오 자료:**
+- 시연 페이지: [`docs/demo/index.html`](docs/demo/index.html) — 저장소를 받은 뒤 브라우저로 파일을 열면 오프라인으로 볼 수 있습니다(FR/EN). 앱이 아니라 실제 앱 스크린샷을 모은 소개 페이지입니다.
+- 외부 소개 문서: [English](docs/portfolio/PROJECT_OVERVIEW.en.md) · [Français](docs/portfolio/PROJECT_OVERVIEW.fr.md)
+- AI 활용 개발 사례: [docs/portfolio/AI_CASE_STUDY.md](docs/portfolio/AI_CASE_STUDY.md)
+
+## 해결하려는 문제
+
+- 밤늦게 파리에서 대중교통으로 집에 갈 수 있는지, 언제 나가야 하는지 알려면 여러 정보를 함께 봐야 합니다: 막차, 환승, 역까지 걷는 시간, 자정 이후 날짜 변경.
+- 몇 분만 잘못 계산해도 마지막 교통편을 놓칩니다.
+- Métro Pocket은 화면에서 **"출발까지 몇 분 남았나"** 하나를 가장 크게 보여 줍니다. 경로, 다음 열차, 탑승 가능 여부는 그 아래에 둡니다.
+- 확인되지 않은 정보는 단정하지 않고 "미확인(UNKNOWN)"으로 표시합니다.
+
 ## 제작 목적
 
 - **AI 활용 실험 프로젝트입니다.** Product Owner(사용자)는 코드를 직접 쓰지 않습니다.
@@ -64,6 +76,41 @@ API를 쓸 수 없을 때 데모 데이터를 실제 정보처럼 보여 주지 
 - 색: Shell `#E5E3D7`, LCD `#B8C79B`, Secondary `#879E72`, Pixel secondary `#526B43`, Primary `#293C27` (`shared/design-tokens/tokens.json`)
 - 프로토타입 [design/concept-d.html](design/concept-d.html)은 디자인 검증용입니다. 실제 앱은 네이티브로 구현했습니다.
 - **플랫폼별 차이(사용자 시각 검수 후 결정 예정):** Linux·Windows의 DEMO 배지 색, 탭 위치, 초 단위 시계, 넓은 창 하단 띠가 Concept D와 다릅니다([docs/TASK011_QUALITY_AUDIT.md](docs/TASK011_QUALITY_AUDIT.md) Q-03~Q-05).
+
+## 공통 데이터와 계산 규칙
+
+플랫폼끼리는 UI 코드를 공유하지 않고 `shared/`의 데이터와 규칙만 공유합니다.
+
+| 공유 자료 | 내용 |
+|---|---|
+| `shared/api-contracts/` | 경로·구간·데이터 상태 JSON 계약(`source`: `demo` 또는 `prim`, `fetchedAt`) |
+| `shared/test-fixtures/` | DEMO 시나리오 10개와 기대 결과(기준 시점 29개): 자정 이후, 서머타임, 환승 불가, 경로 없음, 위치 거부, API 오류, 오래된 데이터 등 |
+| `shared/translations/` | FR/EN 문구 118개 키 |
+| `shared/design-tokens/` | Concept D 색과 간격 |
+| `shared/expected/sweep.txt` | 독립 기준 구현이 만든 1,359줄 결과(4개 Core가 줄 단위로 일치해야 함) |
+
+**계산 규칙(요약, 전체는 [docs/RULES_REFERENCE.md](docs/RULES_REFERENCE.md)):**
+- 모든 시각은 Europe/Paris 기준입니다. 04:00 전 시각은 전날 운행일로 봅니다.
+- 권장 출발 = 경로 출발 − 5분. 경로 출발에 첫 도보가 이미 들어 있으므로 도보를 다시 빼지 않습니다.
+- Mochi:
+  - 30분 초과 `IDLE`, 10~30분 `READY`, 10분 미만 `RUN`
+  - 권장 시각이 지났지만 경로가 아직 출발 전이면 `DEADLINE_PASSED`
+  - 막차로 확인된 경로가 출발했으면 `MISSED`
+  - 데이터가 없거나 오류이면 `UNKNOWN`(시각을 보여 주지 않음)
+- 다음 열차: (남은 분 − 역까지 도보)가 2분 이상이면 탑승 가능, 0~1분이면 빠듯함, 0분 미만이면 늦음.
+
+## 플랫폼별 구조
+
+5개 앱은 같은 계층을 따릅니다: **네이티브 UI → 도메인 로직 → `TransitDataProvider` → DEMO fixture(현재) 또는 PRIM(개발 예정)**.
+
+| OS | 로직 | 화면 | 설정 저장 | 공통 자료 사용 방식 |
+|---|---|---|---|---|
+| macOS · iOS | `MetroPocketCore` (Swift Package) | `MetroPocketUI` (SwiftUI, 두 OS 공용) | UserDefaults | 앱 번들에 복사, 원본과 다르면 테스트 실패 |
+| Android | `core` 모듈 (순수 Kotlin) | `app` 모듈 (Compose) | SharedPreferences | 빌드 때 `shared/`에서 생성 |
+| Linux | `core` (C11 + GLib + json-glib) | GTK 4 | `~/.config/metro-pocket/settings.ini` (0600) | 빌드 때 `shared/`에서 복사 |
+| Windows | `MetroPocket.Core` (C#) | WinUI 3 | `%LOCALAPPDATA%\MetroPocket\settings.json` | 빌드 때 `shared/`에서 연결 |
+
+자세한 구조는 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), 실제 데이터 연동 설계는 [docs/REALTIME_DATA_DESIGN.md](docs/REALTIME_DATA_DESIGN.md)에 있습니다.
 
 ## 빌드 및 실행
 
@@ -177,6 +224,14 @@ metro-pocket/
 └── .github/workflows/  # shared, apple, android, linux, windows, secrets
 ```
 
+## 개인정보 보호와 보안
+
+- 현재 앱은 회원가입, 사용 기록 수집, 네트워크 요청이 없습니다. Android 앱은 인터넷 권한을 요청하지 않습니다.
+- 집 주소와 출발역은 기기에만 저장합니다. 로그에는 장소를 남기지 않습니다(Linux·Windows는 자동 검사).
+- 스크린샷과 테스트에는 가상 주소만 씁니다.
+- push 전 비밀정보 검사와 CI 검사(`secrets.yml`)는 위 "AI 활용 개발 방식"에 적었습니다.
+- 실제 API 키 처리(개발 예정): 사용자가 본인 키를 넣고, OS의 자격 증명 저장소에 보관하며, 화면에는 마지막 4자만 보여 줍니다. 로그와 스크린샷에는 남기지 않습니다.
+
 ## 한계와 범위 밖
 
 - **실제 교통 데이터를 연결하지 않았습니다.** PRIM API 키 발급이 보류 중이고, 실제 API 요청은 한 번도 하지 않았습니다.
@@ -184,6 +239,15 @@ metro-pocket/
 - **실제 기기 검수:** macOS만 실제 Mac에서 했습니다. iOS·Android·Linux·Windows는 시뮬레이터·에뮬레이터·Docker·CI runner에서만 확인했습니다.
 - **배포:** 코드 서명, 공증, 스토어 배포, Linux 패키지는 하지 않았습니다.
 - Compact Mode는 macOS에만 있습니다.
+
+## 향후 개발 계획
+
+1. PRIM 키 발급(사용자 작업, #21)과 이용 약관 확인
+2. 첫 실제 요청 검증(최대 20회, 별도 승인 후)과 공통 계약 변환 (TASK 012-C)
+3. 5개 플랫폼 PRIM 공급자 구현: 오류, 캐시, 오래된 데이터 표시 (TASK 012-D)
+4. 데이터 출처 표기 문구 확정(#23)
+5. 실제 기기·화면 낭독기 검수(Windows PC 먼저, #26), 사용자 시각 검수 후 Linux·Windows 디자인 차이 정리
+6. 코드 서명과 배포는 별도 결정. 하드웨어 키링은 후속 아이디어로만 남겨 둡니다.
 
 ## 교통 데이터 출처
 
