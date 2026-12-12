@@ -105,8 +105,9 @@ Europe/Paris 시간대와 자정 이후 서비스 날짜/DST 고려. 첫 열차�
 | `shared.yml` | ubuntu-24.04 | 기준 sweep(UTC·Seoul·New York), 번역·토큰·fixture 검사 |
 | `apple.yml` | macos-15 | macOS `swift test` + `.app` 빌드, iOS 시뮬레이터 XCUITest |
 | `android.yml` | ubuntu-24.04 | core 테스트, 디버그·테스트 APK, APK 내용. Gradle 의존성 SHA-256 검증 |
-| `linux.yml` | ubuntu-24.04 | Docker(Ubuntu 24.04, digest 고정) 안에서 빌드, ctest, sanitizer, Valgrind, GTK 4 앱 |
-| `windows.yml` | windows-2025 + ubuntu-24.04 | 공통 로직, WinUI 3 빌드, ZIP, 실제 앱 GUI 검사 3회 |
+| `linux.yml` | ubuntu-24.04 | Docker(Ubuntu 24.04, digest 고정) 안에서 빌드, ctest, sanitizer, Valgrind, sweep 음성 검사, GTK 4 앱 |
+| `windows.yml` | windows-2025 + ubuntu-24.04 | 공통 로직, sweep 음성 검사(Ubuntu), WinUI 3 빌드, ZIP, 실제 앱 GUI 검사 3회 |
+| `secrets.yml` | ubuntu-24.04 | 모든 push·PR: 비밀정보 검사(전체 이력) + 가짜 키 자체 검사 (TASK 011-E) |
 
 - **공통 원칙:**
   - 토큰 권한은 `contents: read`이고, secrets는 쓰지 않는다.
@@ -115,5 +116,5 @@ Europe/Paris 시간대와 자정 이후 서비스 날짜/DST 고려. 첫 열차�
 - `shared/**`와 `.gitattributes` 변경은 5개 플랫폼 workflow를 모두 실행한다.
 - **CI에서 못 하는 것:**
   - Android 에뮬레이터 UI 테스트(`scripts/test-android.sh`, 로컬)
-  - Linux 전체 앱 검사 95개(`scripts/test-linux-app.sh`, 로컬. CI는 축약판 `ci-app-check.sh`)
+  - Linux 전체 앱 검사 109개(`scripts/test-linux-app.sh`, 로컬. CI는 축약판 `ci-app-check.sh`)
   - 실제 기기와 화면 낭독기

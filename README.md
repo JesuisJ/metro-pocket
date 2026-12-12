@@ -130,11 +130,11 @@ Mac에는 설치할 것이 없습니다. GitHub Actions(`windows.yml`)가 빌드
 | 공통 리소스 | 기준 sweep(3개 시간대), FR/EN 키 118개, 색 토큰, fixture 목록 | CI 통과 |
 | macOS | `swift test` 79개(sweep, Mochi 그림, 화면 스냅샷 포함) + `.app` 빌드 | 로컬·CI 통과 |
 | iOS | XCUITest 7개(실제 탭·입력, 접근성 이름 포함) | 로컬·CI 7/7 통과 |
-| Android | core 66개, APK 내용 검사. 에뮬레이터 UI 테스트 9개 + 실행 검사(전체 39항목)는 로컬에서만 | CI 9/9, 로컬 39/39 통과 |
-| Linux | ctest 56개 × 3개 시간대, ASan·UBSan·Valgrind, 실제 GTK 4 앱 검사 95개(로컬) | 로컬 95/95, CI 통과 |
+| Android | core 66개, APK 내용 검사. 에뮬레이터 UI 테스트 9개 + 실행 검사(전체 40항목, 입력 준비 확인 포함)는 로컬에서만 | CI 9/9, 로컬 40/40 (콜드 부팅 직후부터 3회 연속) |
+| Linux | ctest 56개 × 3개 시간대, ASan·UBSan·Valgrind, sweep 음성 검사, 실제 GTK 4 앱 검사 109개(로컬, 접근성 이름·가짜 키 누출 검사 포함) | 로컬 109/109 (3회 연속), CI 통과 |
 | Windows | 공통 로직 78개(Windows + Ubuntu 3개 시간대), 실제 앱 GUI 검사 215개 × 3회 연속 | CI 통과 |
 
-- **GitHub Actions workflow 5개:** `shared`, `apple`(macOS·iOS), `android`, `linux`, `windows`
+- **GitHub Actions workflow 6개:** `shared`, `apple`(macOS·iOS), `android`, `linux`, `windows`, `secrets`(비밀정보 검사)
   - 공개 저장소의 무료 표준 runner를 씁니다. 비밀정보는 쓰지 않습니다.
   - Action은 commit SHA로 고정하고, 토큰 권한은 읽기 전용입니다.
   - `shared/`가 바뀌면 5개 플랫폼 workflow가 모두 실행됩니다.
@@ -154,7 +154,7 @@ Mac에는 설치할 것이 없습니다. GitHub Actions(`windows.yml`)가 빌드
 | Claude Code | 파일 생성·수정, 빌드, 테스트, CI, Git, 문서 관리 |
 
 - 작업 순서: 계획 → 작은 단위 구현 → 실제 테스트 → 실패 분석과 수정 → 결과 보고 → 사용자 검수
-- 모든 push 전에 `scripts/secret-scan.sh`로 비밀정보를 검사합니다(전체 Git 이력, 이미지 안 텍스트, 작성자 이메일 포함).
+- 모든 push 전에 `scripts/secret-scan.sh`로 비밀정보를 검사합니다(전체 Git 이력, 이미지 안 텍스트, 작성자 이메일 포함). 같은 검사와 자체 검사(`scripts/secret-scan-selftest.sh`, 실행할 때 만든 가짜 키 사용)가 모든 push에서 CI(`secrets.yml`)로도 돕니다.
 - 작업 기록: [docs/AI_WORKFLOW.md](docs/AI_WORKFLOW.md), 일정: [docs/ROADMAP.md](docs/ROADMAP.md), 구조: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - Project 보드: [Métro Pocket Development](https://github.com/users/JesuisJ/projects/1)
 
@@ -174,7 +174,7 @@ metro-pocket/
 ├── scripts/        # 빌드·테스트·CI 스크립트, secret-scan.sh, reference-sweep.py, check-shared-resources.py
 ├── design/         # 디자인 시안 HTML 프로토타입과 검수 문서
 ├── docs/           # 기획·설계·검증 문서
-└── .github/workflows/  # shared, apple, android, linux, windows
+└── .github/workflows/  # shared, apple, android, linux, windows, secrets
 ```
 
 ## 한계와 범위 밖

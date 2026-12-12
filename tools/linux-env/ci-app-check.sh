@@ -35,6 +35,10 @@ step "Valgrind on the core tests"
 valgrind --error-exitcode=9 --leak-check=full --errors-for-leak-kinds=definite --quiet $B/test-core
 end
 
+step "negative check: a corrupted sweep reference must fail the C sweep test (isolated copy)"
+sh /src/linux/tests/sweep-negative.sh /src/linux /src/shared /src/fonts /src/golden/mochi-v2-cells.json
+end
+
 step "error exits"
 set +e
 $APP --bogus 2>/tmp/e1; e1=$?
@@ -62,7 +66,15 @@ wait_state() {
 }
 pos() { awk -v n="$1" '/^widgets=begin/{delete b} /^w=/{s=substr($0,3); k=s; sub(/=.*/,"",k); v=s; sub(/^[^=]*=/,"",v); b[k]=v} END{if(n in b) print b[n]}' $L \
   | awk -F, '{print int($1+$3/2), int($2+$4/2)}'; }
-click() { c=$(pos "$1"); [ -n "$c" ] || fail "no widget $1"; xdotool mousemove 1 1 sleep 0.1 mousemove $c sleep 0.1 click 1; }
+# Same click as scripts/test-linux-app.sh (TASK 011-E): press only once the app reports the pointer over the target,
+# and hold the button 50 ms like a real click (a 1 ms XTEST click was sometimes cancelled by GTK under load).
+click() {
+  c=$(pos "$1"); [ -n "$c" ] || fail "no widget $1"
+  n0=$(wc -l < $L); xdotool mousemove 1 1 sleep 0.1 mousemove $c
+  i=0; until tail -n +$((n0 + 1)) $L | grep '^hover=' | tail -1 | grep -qF "|$1|"; do
+    i=$((i + 1)); [ $i -gt 20 ] && fail "the app did not report the pointer over $1"; sleep 0.25; done
+  xdotool mousedown 1 sleep 0.05 mouseup 1
+}
 
 launch --reset --size=1000x720 --lang=fr
 wait_state 'screen=home layout=regular lang=fr scenario=READY mochi=READY'

@@ -12,7 +12,7 @@ sh scripts/linux-env.sh restart-app --scenario=RUN --lang=en   # 옵션을 바�
 sh scripts/linux-env.sh restart-app --size=400x800             # 좁은 창(단일 열 + 하단 탭)
 sh scripts/linux-env.sh restart-app --size=1280x800            # 넓은 창(카드 2열 + 전체 경로 띠)
 sh scripts/linux-env.sh vnc                      # VNC 비밀번호를 Mac 클립보드에 복사 (출력하지 않음)
-sh scripts/test-linux-app.sh                     # MVP 자동 검증 95개 (약 5분), 끝나면 앱을 검수용으로 다시 실행
+sh scripts/test-linux-app.sh                     # MVP 자동 검증 109개 (약 9분), 끝나면 앱을 검수용으로 다시 실행
 ```
 
 화면 보기: macOS 화면 공유 앱 → `vnc://localhost:5902` → 비밀번호 붙여넣기.
@@ -84,7 +84,7 @@ apps/linux/
 
 | 항목 | 결과 |
 |---|---|
-| `sh scripts/test-linux-app.sh` | **94/94 PASS, exit 0 — 최종 코드로 연속 3회** (300 s, 297 s, 282 s). TASK 011-B에서 앱 안 클립보드 왕복(Ctrl+C → Ctrl+V) 검사를 더해 95/95 PASS |
+| `sh scripts/test-linux-app.sh` | **94/94 PASS, exit 0 — 최종 코드로 연속 3회** (300 s, 297 s, 282 s). TASK 011-B에서 앱 안 클립보드 왕복(Ctrl+C → Ctrl+V) 검사를 더해 95/95 PASS. TASK 011-E에서 클릭 안정화, 음성 검사, 접근성 이름, 가짜 키 누출 검사를 더해 **109/109 PASS 연속 3회** |
 | 코어 테스트 (ctest) | 56개 × 3개 시간대 통과, fixture 기준 시점 29개, 기준 sweep 1,359줄 일치 (TASK 011-B. 처음에는 55개) |
 | ASan + UBSan + LeakSanitizer (코어) | 오류·누수 없음 (LeakSanitizer 실제 동작 확인) |
 | Valgrind memcheck (코어) | 오류 없음, 확정 누수 없음 |

@@ -763,3 +763,129 @@ workflow 5개가 같은 commit `542f692`에서 모두 성공했다. Android만 �
 - Linux 앱 검사 간헐 실패(위젯 목록 지연)
 - Android 부팅 직후 키보드 지연
 - C·C# sweep 테스트의 음성 검사(기준 파일을 망가뜨렸을 때 실패하는지) 미실시
+
+## 2026-12-12 — TASK 011-E: 테스트 안정성 (Issue #28)
+
+### 1. Linux 앱 검사 간헐 실패 — 원인 확인, 수정, 연속 3회 통과
+- **재현 방법:**
+  - 4절의 클릭 순서(탭 → 언어 → 탭)를 임시 스크립트로 반복했다.
+  - 컨테이너 안에서 core 테스트와 Valgrind를 동시에 돌려 부하를 걸었다.
+  - 임시 스크립트는 scratchpad에만 두었다.
+- **로그 추가 (테스트 로그 전용, `apps/linux/app/testlog.c`):**
+  - 창이 받은 GDK 버튼 이벤트: `raw=down`, `raw=up`
+  - 창의 클릭 제스처: `press=`, `release=`
+  - GTK의 취소: `gesture=cancel`, `gesture=unpaired-release`
+- **원인 (로그로 확인):**
+  - 앱은 클릭을 받았다. down과 up이 1 ms 간격으로 모두 들어왔다.
+  - 그런데 그 사이에 GTK가 클릭 제스처를 취소했다. 그래서 버튼의 `clicked`가 나지 않았다.
+  - 다시 그리기 문제는 아니었다. 위젯 목록은 완전했고, press 이후 다시 그린 흔적도 없었다.
+  - 실패는 매번 상단 탭이었고, 직전 클릭이 상단 막대를 다시 만든 직후였다.
+  - GTK 내부에서 무엇이 취소했는지는 끝까지 찾지 못했다(아래 "남은 문제").
+  - 011-B의 "no widget lang-fr" 연쇄 실패도 이 방식으로 한 번 재현했다. 탭 클릭이 빠져 화면이 바뀌지 않았다.
+- **처음 세운 가설은 틀렸다:**
+  - 가설: 포인터 위치를 GTK가 아직 처리하지 않았다.
+  - 확인: 앱이 "포인터가 목표 위에 있다"(`hover=`)고 기록한 뒤에 눌러도 실패했다(313회 중 7회).
+- **수정:**
+  - 테스트가 버튼을 1 ms(`xdotool click`)가 아니라 50 ms 동안 누른다(`mousedown`, `sleep 0.05`, `mouseup`). 실제 마우스 클릭에 가깝다.
+  - 누르기 전에 앱의 `hover=` 줄로 포인터가 목표 위에 있는지 확인한다. 화면 준비 기준이고, 시간이 아니다.
+  - 같은 클릭을 CI 스크립트(`ci-app-check.sh`)에도 적용했다.
+  - 재시도는 넣지 않았다. 검사 기준도 바꾸지 않았다.
+  - 결과를 버리던 `wait_state … >/dev/null` 3곳을 실제 검사로 바꿨다. 실패가 이후 검사로 번지지 않고 그 자리에서 보인다.
+
+| 조건 (부하 동일) | 클릭 수 | 클릭 유실 |
+|---|---|---|
+| 기존 1 ms 클릭, 부하 없음 | 105 | 0 |
+| 기존 1 ms 클릭, 부하 | 1,462 | 9 (0.6%) |
+| 1 ms + `hover=` 확인 | 313 | 7 |
+| **50 ms + `hover=` 확인 (최종)** | **700** | **0** |
+
+- 유실률이 0.6%라면 700회 연속 무유실이 나올 확률은 약 1.5%다. 강한 근거지만 증명은 아니다.
+- **최종 전체 검사:** `sh scripts/test-linux-app.sh` **109/109 PASS, 연속 3회**, exit 0.
+  - 기존 95개에 14개를 더했다: 음성 검사 1, 결과를 버리던 대기 3, 접근성 7, 가짜 키 3.
+- **CI 스크립트 로컬 재현:** `ci-app-check.sh`를 CI와 같은 `docker run` 옵션으로 실행했다. exit 0, "GUI checks passed".
+
+### 2. Android 부팅 직후 키보드 지연 — 원인 확인, 입력 준비 확인 추가, 연속 3회 통과
+- **측정 (콜드 부팅, snapshot 불러오기 실패 확인):**
+  - `sys.boot_completed=1` 시점에 기본 키보드(LatinIME)가 아직 연결되지 않았다(`mBoundToMethod=false`).
+  - 5.8초 뒤에 연결됐다(`dumpsys input_method`를 0.5초 간격으로 확인).
+- **Mac에 부하가 걸린 상태의 콜드 부팅 (Linux 부하 검사를 동시에 돌림):**
+  - System UI와 phone에서 ANR이 났다(`am_anr` 4건).
+  - "System UI isn't responding" 창이 포커스를 잡고 사라지지 않았다.
+  - 이 상태에서는 키보드가 뜨지 않는다. adb로 입력한 글자도 그 창으로 간다.
+  - 011-B 1회차의 증상과 같다: 키보드 5초 안에 안 뜸 → 입력 검사 실패 → 이후 실패 연쇄.
+- **수정 (`scripts/test-android.sh`의 0절, 입력 준비 확인):** 최대 120초 동안 다음을 기다린다.
+  - 부팅 완료
+  - 기본 IME 연결(`mBoundToMethod=true`, `mCurId` = 기본 IME)
+  - 포커스 창이 ANR 창이 아님
+- ANR 창이 있으면 원인을 출력하고 **그 자리에서 멈춘다.** ANR 창을 자동으로 닫지 않는다.
+- UI 테스트(5초 키보드 대기 포함)와 검사 범위는 바꾸지 않았다.
+- **확인한 것:**
+  - ANR 창이 있는 에뮬레이터에서 준비 확인이 실패했다(음성 확인).
+  - 창을 닫자 통과했다.
+- **결과:** 에뮬레이터를 끄고 콜드 부팅했다(53 s). 곧바로 `sh scripts/test-android.sh` **40/40 PASS, 연속 3회**.
+  - 39개 + 입력 준비 확인 1개.
+  - 이번 부팅에서는 ANR 0건이었다(부하 없음).
+  - 증거 PNG는 검사가 다시 만든 것이라 `git checkout`으로 되돌렸다.
+
+### 3. C·C# sweep 음성 검사
+| 코어 | 방법 | 결과 |
+|---|---|---|
+| Swift·Kotlin (011-B) | 기준 파일을 망가뜨리고 테스트 실행(수동 1회) | 실패 확인 → 원복 후 통과 |
+| C (Linux) | `apps/linux/tests/sweep-negative.sh` | 아래 |
+| C# (Windows 코어, Ubuntu job) | `windows.yml`의 음성 검사 step | CI 결과는 아래 CI 절 |
+
+- **C 음성 검사 (`apps/linux/tests/sweep-negative.sh`):**
+  - `shared/`를 임시 폴더에 복사한다. 원본은 컨테이너에 읽기 전용으로 마운트된다.
+  - 복사본 100번째 줄의 4번째 칸을 `XXX`로 바꾼다. 한 줄만 바뀌었는지 먼저 확인한다.
+  - 그 복사본으로 따로 빌드한 `test-core`의 `/rules/sweep-matches-reference`가 실패해야 한다(exit 134). 1줄 차이와 line 100이 보고돼야 한다.
+  - 원본 내용으로 되돌리면 같은 바이너리가 통과해야 한다.
+  - 로컬 앱 검사 3회와 CI 스크립트 로컬 재현에서 모두 OK였다.
+- **C# 음성 검사:**
+  - 임시 저장소 루트를 만든다. 그 안에 `shared/` 복사본을 넣고 `apps/`는 링크로 둔다. `MP_REPO_ROOT`로 그 루트를 지정한다.
+  - 같은 위치를 망가뜨렸을 때 다음을 확인한다:
+    - 테스트 exit가 0이 아님
+    - `SweepMatchesIndependentReference`만 실패
+    - 메시지에 "expected <0> but was <1>"와 `line 100`
+  - 원본으로 되돌리면 전체가 통과해야 한다.
+  - Mac에는 .NET이 없어(설치 금지) CI에서만 실행한다.
+- **Swift·Kotlin과 다른 점:** C·C#은 이제 CI에서 매번 자동으로 실행된다. Swift·Kotlin은 011-B의 수동 1회 기록뿐이다.
+
+### 4. 접근성 자동 검사
+- **Linux (구현, 설치 없음):**
+  - GTK의 테스트 접근성 백엔드 `GTK_A11Y=test`와 공개 API `gtk_test_accessible_*`를 쓴다.
+  - 조작할 수 있는 모든 컨트롤(버튼, 입력칸, 스위치 등)을 검사한다. 숨김 처리된 장식은 뺀다.
+  - 이름으로 인정하는 것: 접근성 이름, labelled-by 관계, 보이는 글자.
+  - 3개 화면 × FR/EN에서 모두 이름이 있었다(홈 4, 경로 3, 설정 25개).
+  - **음성 검사:**
+    - 위치 스위치의 이름 지정을 잠시 지우자 `switch|settings-location|0`이 나왔다. 되돌리자 1이 나왔다.
+    - 처음에는 `GTK_A11Y` 없이 검사해서 스위치가 이름이 있는데도 0으로 나왔다. AT-SPI 버스가 없으면 접근성 context가 없기 때문이다.
+    - 이 문제를 음성 검사에서 발견해 고쳤다.
+- **macOS (불가, 기록):**
+  - 화면 밖 `NSHostingView`의 NSAccessibility 트리를 시험했다. 자식이 0개였다(run loop를 돌려도 같음).
+  - SwiftUI는 보조 기술 클라이언트가 붙어야 트리를 만든다. 클라이언트는 macOS 손쉬운 사용 권한(TCC)이 필요하다. 이번 작업 범위 밖이라 하지 않았다.
+  - 시험 코드는 지웠다. macOS `swift test`는 79/79 통과로 그대로다.
+  - 공통 SwiftUI 부품은 iOS XCUITest의 접근성 이름 검사(011-B)로 일부 확인된다.
+- **화면 낭독기:** VoiceOver, Orca, TalkBack, Narrator 모두 실행하지 않았다. **미검증.**
+
+### 5. API 키 보안 준비 (실제 키 없음, 요청·열람하지 않음)
+- **`secret-scan.sh` 결함 수정:**
+  - 대소문자를 구분해서 `PRIM_API_KEY=<값>`을 놓치고 있었다.
+  - 대괄호 표현식 안의 `\]` 때문에 `KEY=값`, C# 형식도 놓치고 있었다. 자체 검사의 첫 실행에서 4건 실패로 발견했다.
+  - 추가로 잡는 것: `apikey:` 헤더, `Bearer`, 추적·staged `.env*`, Git 제외가 풀린 `.env`.
+- **`secret-scan-selftest.sh` 14/14 PASS:**
+  - 실행할 때마다 무작위 `FAKE…` 키를 만든다.
+  - 임시 저장소에서 다음 형식이 모두 차단된다:
+    - `.env` 형식, 소문자 키
+    - Kotlin·C#·Swift 형식
+    - 헤더, Bearer
+    - staged만 된 키, 삭제됐지만 이력에 남은 키
+    - `.env` 커밋, `.env.staging`, Git 제외 해제
+    - noreply가 아닌 작성자
+  - 깨끗한 저장소는 CLEAN이 나온다. 출력에 키 값이 없다.
+- **`secrets.yml`:** 모든 push·PR에서 위 두 스크립트를 실행한다. CI 러너에서는 러너 자체의 사용자·호스트 이름 검사를 하지 않는다. 이름이 "runner"라서 오탐이 나기 때문이다.
+- **Linux 7b절:** 가짜 키를 주면 PRIM 공급자가 선택된다. 아직 미구현이라 UNKNOWN 상태와 `ERROR: notConfigured`가 나온다. 키는 어떤 출력에도 없다. `METRO_POCKET_DEMO=1`이면 DEMO가 우선한다.
+- **설계 보완:** [REALTIME_DATA_DESIGN.md](REALTIME_DATA_DESIGN.md) 7.1절 (뒤 4자만 표시, 비밀번호 입력 위젯, 배포 빌드는 `.env`를 읽지 않음, 키 지우기, 0600 파일 권한 테스트).
+
+### 6. 그 밖의 실행
+- `swift test` (macOS) 79/79 통과
+- `sh scripts/secret-scan.sh` CLEAN

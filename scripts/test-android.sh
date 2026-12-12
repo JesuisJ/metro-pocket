@@ -64,6 +64,34 @@ shot() { adb exec-out screencap -p > "$EVID/$1.png"; }
 
 adb get-state >/dev/null 2>&1 || { echo "No emulator. Run: sh scripts/android-app.sh emulator"; exit 2; }
 
+# Input readiness (TASK 011-E). sys.boot_completed=1 comes before the system can take keyboard input: on a cold boot
+# the default keyboard (LatinIME) was bound only ~6 s later, and under host load System UI hit an ANR whose
+# "isn't responding" dialog then held the focus — no keyboard, adb text went to the dialog, and every following
+# check failed. Wait (max 120 s) until the IME is bound and nothing but a normal window has the focus; if an ANR
+# dialog is up, stop here and say so: it is an emulator problem, not an app result, and is never clicked away.
+ime_bound() {
+  d="$(adb shell dumpsys input_method 2>/dev/null)"; def="$(adb shell settings get secure default_input_method | tr -d '\r')"
+  echo "$d" | grep -q 'mBoundToMethod=true' && echo "$d" | grep -qF "mCurId=$def" && [ -n "$def" ] && [ "$def" != null ]
+}
+focus_win() { adb shell dumpsys window 2>/dev/null | grep -m1 'mCurrentFocus=' | tr -d '\r'; }
+input_ready() {
+  t=0
+  while :; do
+    if [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && ime_bound && ! focus_win | grep -qiE 'Not Responding|isn.t responding'; then
+      echo "  input ready after ${t} s of waiting" | tee -a "$LOG"; return 0
+    fi
+    [ $t -ge 120 ] && return 1
+    sleep 1; t=$((t + 1))
+  done
+}
+echo "== 0. Emulator input readiness"
+if ! check "emulator ready for input: boot completed, default keyboard bound, no ANR dialog in focus (max 120 s)" input_ready; then
+  echo "  focus: $(focus_win | sed 's/.*mCurrentFocus=//')" | tee -a "$LOG"
+  echo "  IME bound: $(ime_bound && echo yes || echo no)" | tee -a "$LOG"
+  echo "Emulator not ready (see above); nothing else was run. Restart it: adb emu kill; sh scripts/android-app.sh emulator"
+  exit 1
+fi
+
 # The PO's own settings (address, station, language) must survive this run: the UI tests reset them and
 # uninstall the app. Back them up (private temp file, never printed) and restore them at the end (hash checked).
 PREFS=shared_prefs/metro-pocket-settings.xml

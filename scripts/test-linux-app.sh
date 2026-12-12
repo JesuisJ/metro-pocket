@@ -34,7 +34,9 @@ stop() {
 fresh_log() { inside sh -c ": > $TLOG"; }   # empty (not delete) the test log so no old line is read
 launch() {
   stop; fresh_log
-  docker exec -d -e MP_TEST_LOG=$TLOG "$NAME" dbus-run-session -- sh -c 'exec "$0" "$@" >/tmp/metro-pocket/mvp.log 2>&1' \
+  # LAUNCH_ENV="NAME=value …": extra environment for this launch only (e.g. the fake PRIM key check)
+  # shellcheck disable=SC2086
+  docker exec -d -e MP_TEST_LOG=$TLOG $(for v in ${LAUNCH_ENV:-}; do printf -- '-e %s ' "$v"; done) "$NAME" dbus-run-session -- sh -c 'exec "$0" "$@" >/tmp/metro-pocket/mvp.log 2>&1' \
     "$APP" --settings=$TSET "$@"
   # the app empties the test log at start; wait for this run's ready line and its widget list
   i=0; until inside sh -c "grep -q '^ready=1' $TLOG && grep -q '^widgets=end' $TLOG" 2>/dev/null; do
@@ -74,7 +76,14 @@ click() { # click <widget name>: move first (GTK on a bare X server ignores a cl
     n=$((n + 1)); [ $n -gt 8 ] && { note "cannot scroll to $1"; return 1; }
     inside xdotool mousemove 500 $((top + 100)) click --repeat 5 $wheel; sleep 1
   done
-  inside xdotool mousemove 1 1 sleep 0.1 mousemove $c sleep 0.1 click 1
+  # Press only when the app is ready for it: its test log says the pointer is over the target (hover line written
+  # after this move, naming the widget). Pressing earlier raced GTK's pointer-focus update after a rebuilt top bar:
+  # the press reached the old state, GTK cancelled the click on the release, and the click was lost (TASK 011-E).
+  n0=$(inside sh -c "wc -l < $TLOG")
+  inside xdotool mousemove 1 1 sleep 0.1 mousemove $c
+  i=0; until inside sh -c "tail -n +$((n0 + 1)) $TLOG | grep '^hover=' | tail -1 | grep -qF '|$1|'"; do
+    i=$((i + 1)); [ $i -gt 20 ] && { note "the app did not report the pointer over $1"; return 1; }; sleep 0.25; done
+  inside xdotool mousedown 1 sleep 0.05 mouseup 1   # a real click lasts tens of ms, not the 1 ms of "click"
 }
 wid() { inside xdotool search --name '^Métro Pocket$' | head -1; }
 shot() { # shot <file>: the app window only
@@ -178,6 +187,8 @@ fi
 check "core tests under ASan + UBSan + LeakSanitizer: no error, no leak" "[ $A -eq 0 ] && ! grep -qE 'runtime error|AddressSanitizer|LeakSanitizer: detected' '$TMP/asan.txt'"
 inside sh -c 'valgrind --error-exitcode=9 --leak-check=full --errors-for-leak-kinds=definite --quiet /work/app/test-core' > "$TMP/vg.txt" 2>&1
 check "core tests under Valgrind memcheck: no error, no definite leak" "[ $? -eq 0 ]"
+inside sh /src/linux/tests/sweep-negative.sh /src/linux /src/shared /src/fonts /src/golden/mochi-v2-cells.json > "$TMP/neg.txt" 2>&1
+check "negative check: corrupted sweep reference (isolated copy) fails the C sweep test at line 100, pristine copy passes" "[ $? -eq 0 ] && grep -q 'SWEEP NEGATIVE CHECK: OK' '$TMP/neg.txt'"
 
 echo "== 3. Failure messages and exit codes"
 inside $APP --bogus > "$TMP/e1.txt" 2>&1; E=$?
@@ -212,7 +223,8 @@ click tab-home
 check "click 'Home' tab → Home in English" "wait_state 'screen=home layout=regular lang=en'"
 click see-route
 check "click 'See route' button → Route" "wait_state 'screen=route'"
-click tab-settings; wait_state 'screen=settings' >/dev/null
+click tab-settings
+check "click 'Settings' tab from Route → Settings screen (English)" "wait_state 'screen=settings layout=regular lang=en'"
 click lang-fr
 check "click 'Français' → back to French" "wait_state 'screen=settings layout=regular lang=fr'"
 check "no GTK warning or error so far" "no_errors"
@@ -238,7 +250,8 @@ check "clipboard: Ctrl+C in the address, Ctrl+V in the station field → saved s
 launch --size=1000x720 --screen=settings
 check "relaunch: address restored (address_set=1, without logging the text)" "inside grep -q '^address_set=1' $TLOG"
 check "relaunch: language restored (fr)" "wait_state 'lang=fr'"
-click lang-en; wait_state 'lang=en' >/dev/null
+click lang-en
+check "click 'English' after relaunch → English (saved for the next launch)" "wait_state 'screen=settings layout=regular lang=en'"
 launch --size=1000x720
 check "relaunch after switching to English: English restored" "wait_state 'screen=home layout=regular lang=en'"
 check "test log never contains the address" "! inside grep -qF 'Exemple' $TLOG"
@@ -271,7 +284,8 @@ shot "$TMP/e.png"; sleep 1; shot "$TMP/f.png"
 check "--no-animation (same as system 'animations off'): Mochi stays on frame 1" "crop_same '$TMP/e.png' '$TMP/f.png' '$B'"
 launch --scenario=READY --pause --size=1000x720
 check "--pause: DEMO clock paused" "wait_state 'paused=1'"
-click tab-settings; wait_state 'screen=settings' >/dev/null
+click tab-settings
+check "click 'Réglages' tab → Settings (DEMO tools)" "wait_state 'screen=settings'"
 click demo-pause
 check "DEMO tools: Resume → clock running" "wait_state 'paused=0'"
 click scenario-RUN
@@ -297,6 +311,35 @@ launch --scenario=UNKNOWN --pause --size=1000x720
 check "UNKNOWN: no countdown time, 'data unavailable' notes, no +1" "state | grep -q 'countdown=--' && has next-unknown && ! has plus-one-note"
 click tab-route
 check "UNKNOWN: Route shows 'cannot show the route'" "wait_state 'screen=route' && has route-unknown"
+
+echo "== 4b. Accessibility: every control has an accessible name (GTK test a11y backend GTK_A11Y=test, not a screen reader)"
+# a11y=<role>|<widget>|<1 named, 0 not> lines from the last painted widget list (testlog.c: audit)
+a11y() { inside cat $TLOG | awk '/^widgets=begin/{delete r; n=0} /^a11y=/{r[++n]=substr($0,6)} END{for(i=1;i<=n;i++) print r[i]}'; }
+for lang in fr en; do
+  for scr in home route settings; do
+    LAUNCH_ENV="GTK_A11Y=test" launch --reset --pause --size=1000x720 --lang=$lang --screen=$scr
+    wait_state "screen=$scr layout=regular lang=$lang" >/dev/null || { ko "a11y $scr $lang: screen not shown"; continue; }
+    a11y > "$TMP/a11y.txt"
+    unnamed=$(grep -c '|0$' "$TMP/a11y.txt"); total=$(wc -l < "$TMP/a11y.txt" | tr -d ' ')
+    check "a11y $scr $lang: $total controls (tabs, buttons, fields, switch), all named" \
+      "[ $total -ge 3 ] && [ $unnamed -eq 0 ] && grep -q '^button|tab-home|1$' '$TMP/a11y.txt'" \
+      || grep '|0$' "$TMP/a11y.txt" | sed 's/^/  unnamed: /' | tee -a "$LOG"
+  done
+done
+check "a11y settings: address field, location switch and Save are in the audit" \
+  "grep -q '|settings-address|1$' '$TMP/a11y.txt' && grep -q '^switch|settings-location|1$' '$TMP/a11y.txt' && grep -q '|settings-save|1$' '$TMP/a11y.txt'"
+
+echo "== 7b. A PRIM key never reaches a log (random FAKE key, nothing is sent: no network code, PRIM on hold)"
+FAKE_KEY="FAKE$(python3 -c 'import secrets; print(secrets.token_hex(14))')"
+LAUNCH_ENV="PRIM_API_KEY=$FAKE_KEY" launch --reset --pause --size=1000x720
+check "with a key set: PRIM provider chosen, not implemented → UNKNOWN, never a silent DEMO fallback" \
+  "wait_state 'mochi=UNKNOWN' && inside grep -qx 'ERROR: notConfigured' /tmp/metro-pocket/mvp.log"
+check "the fake key appears in no app output: stderr/stdout log, test log, settings file" \
+  "! inside grep -rqF '$FAKE_KEY' /tmp/metro-pocket/mvp.log $TLOG $TSET"
+LAUNCH_ENV="PRIM_API_KEY=$FAKE_KEY METRO_POCKET_DEMO=1" launch --reset --pause --size=1000x720
+check "METRO_POCKET_DEMO=1 wins over a key: DEMO data (READY), key in no output" \
+  "wait_state 'scenario=READY mochi=READY' && no_errors && ! inside grep -rqF '$FAKE_KEY' /tmp/metro-pocket/mvp.log $TLOG $TSET"
+unset FAKE_KEY
 
 echo "== 8. Window sizes (DESIGN.md breakpoints)"
 launch --size=400x800

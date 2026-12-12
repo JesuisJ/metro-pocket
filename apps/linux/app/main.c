@@ -395,6 +395,7 @@ static void on_activate(GtkApplication *gapp, gpointer data) {
     g_object_unref(quit);
     const char *quit_keys[] = { "<Control>q", NULL };
     gtk_application_set_accels_for_action(gapp, "app.quit", quit_keys);
+    tlog_watch_pointer(a);
     refresh_now(a, TRUE);
     tick_id = g_timeout_add(500, tick, a);
     gtk_window_present(GTK_WINDOW(a->window));

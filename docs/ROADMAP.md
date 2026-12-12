@@ -53,7 +53,7 @@
 - [x] TASK 012-B: 실제 데이터 연동 설계 — 기능별 API, 아키텍처(공급자 인터페이스 + 사용자 본인 토큰), 오류·캐시·보안, 검증 계획 [REALTIME_DATA_DESIGN.md](REALTIME_DATA_DESIGN.md)
 - [ ] ⛔ TASK 012-C: PRIM 첫 실제 요청과 공통 변환 — 토큰(#21)과 사용자 승인 필요
 - [ ] TASK 012-D: 5개 플랫폼 PRIM 공급자 구현
-- [ ] 안정성 후속(#28): Linux 앱 검사·Android 키보드 간헐 실패, C·C# sweep 음성 검사
+- [x] TASK 011-E: 테스트 안정성(#28) — Linux 클릭 유실 원인 확인·수정, Android 입력 준비 확인, C·C# sweep 음성 검사, Linux 접근성 이름 자동 검사, 비밀정보 검사 강화와 자체 검사·CI
 - [x] iOS 구현 및 시뮬레이터 빌드/실행 (TASK 007)
 - [ ] Git commit, 승인된 공개 push
 
@@ -81,7 +81,7 @@
 | macOS | 구현 (DEMO) | `.app` 빌드 검증 | 실제 Mac 실행, `swift test` 79개 | `apple.yml` | 승인 | 미연결 |
 | iOS | 구현 (DEMO) | 시뮬레이터 빌드 검증 | 시뮬레이터 XCUITest 7개 | `apple.yml` | 승인 (실기기 미검증) | 미연결 |
 | Android | 구현 (DEMO) | 디버그 APK 빌드 검증 | 에뮬레이터 전체 검증 39항목(UI 테스트 9개), core 66개 | `android.yml`(에뮬레이터 제외) | 승인 (실기기 미검증) | 미연결 |
-| Linux | 구현 (DEMO) | Docker(Ubuntu 24.04) 빌드 검증 | 앱 검사 95개, ctest 56개 × 3개 시간대 | `linux.yml` | 승인 (실제 PC 미검증) | 미연결 |
+| Linux | 구현 (DEMO) | Docker(Ubuntu 24.04) 빌드 검증 | 앱 검사 109개, ctest 56개 × 3개 시간대 | `linux.yml` | 승인 (실제 PC 미검증) | 미연결 |
 | Windows | 구현 (DEMO) | CI에서 x64 빌드·ZIP 검증 | CI runner GUI 검사 215개 × 3회, 공통 로직 78개 | `windows.yml` | AI 기반 자동 검증 승인, 실제 PC·시각 검수 대기(#26) | 미연결 |
 
 ## 향후

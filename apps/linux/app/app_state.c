@@ -34,6 +34,7 @@ void app_state_free(App *a) {
     g_free(a->signature);
     g_free(a->chrome_signature);
     g_free(a->test_log);
+    g_free(a->hover);
 }
 
 void app_load_scenario(App *a, const MpDemoScenario *sc, int paused) {

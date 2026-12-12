@@ -65,6 +65,29 @@ jobs:
               dotnet tests/MetroPocket.Core.Tests/bin/Release/net10.0/MetroPocket.Core.Tests.dll
             echo "::endgroup::"
           done
+      # Negative check (TASK 011-E): the sweep test must FAIL when the independent reference is wrong.
+      # Isolated: a temporary repository root with a COPY of shared/ (line 100, column 4 changed to XXX);
+      # apps/ is a read-only link to the checkout. Then the pristine copy must pass again.
+      - name: Negative check — corrupted reference must fail the sweep test
+        run: |
+          set +e -u   # the default bash -e would stop at the expected failure; every step is checked explicitly
+          NEG="$RUNNER_TEMP/sweep-neg"; mkdir -p "$NEG"
+          cp -R "$GITHUB_WORKSPACE/shared" "$NEG/shared" || exit 1
+          ln -s "$GITHUB_WORKSPACE/apps" "$NEG/apps"
+          REF="$NEG/shared/expected/sweep.txt"; cp "$REF" "$NEG/pristine.txt"
+          awk -F'|' -v OFS='|' 'NR==100{$4="XXX"}1' "$NEG/pristine.txt" > "$REF"
+          [ "$(diff "$NEG/pristine.txt" "$REF" | grep -c '^<')" -eq 1 ] || { echo "corruption must change exactly one line"; exit 1; }
+          DLL=tests/MetroPocket.Core.Tests/bin/Release/net10.0/MetroPocket.Core.Tests.dll
+          MP_REPO_ROOT="$NEG" dotnet "$DLL" > "$NEG/bad.txt" 2>&1; BAD=$?
+          grep -E "^(FAIL|RESULT)|line 100" "$NEG/bad.txt" || true
+          [ $BAD -ne 0 ] || { echo "sweep test passed with a corrupted reference"; exit 1; }
+          grep -q "FAIL TimeTests.SweepMatchesIndependentReference: AssertionFailed: lines differing from shared/expected/sweep.txt expected <0> but was <1>" "$NEG/bad.txt" || { echo "expected exactly 1 differing line"; exit 1; }
+          grep -q "  line 100" "$NEG/bad.txt" || { echo "failure does not point at line 100"; exit 1; }
+          [ "$(grep -c '^FAIL ' "$NEG/bad.txt")" -eq 1 ] || { echo "only the sweep test may fail"; exit 1; }
+          cp "$NEG/pristine.txt" "$REF"
+          MP_REPO_ROOT="$NEG" dotnet "$DLL" > "$NEG/good.txt" 2>&1 || { cat "$NEG/good.txt"; echo "restored reference does not pass"; exit 1; }
+          grep "^RESULT" "$NEG/good.txt"
+          echo "SWEEP NEGATIVE CHECK: OK"
 
   windows:
     name: core tests + WinUI 3 window (Windows)

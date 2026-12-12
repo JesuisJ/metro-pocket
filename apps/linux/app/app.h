@@ -33,6 +33,7 @@ typedef struct {
     char *chrome_signature;    /* what the top bar / tabs show (not the minutes: tabs are not replaced every minute) */
     gboolean built;
     char *test_log;            /* MP_TEST_LOG: test-only log (no personal data) */
+    char *hover;               /* test log: last named widget under the pointer */
     guint log_widgets_id;      /* retry until the window has a frame clock */
     gboolean log_pending;      /* widget positions to write after the next painted frame */
     GdkFrameClock *paint_clock;
@@ -95,3 +96,4 @@ void tlog(App *a, const char *key, const char *fmt, ...) G_GNUC_PRINTF(3, 4);
 void tlog_state(App *a);
 void tlog_widgets_later(App *a);
 void tlog_widgets_stop(App *a);
+void tlog_watch_pointer(App *a);
