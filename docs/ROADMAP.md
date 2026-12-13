@@ -58,6 +58,7 @@
 - [x] TASK 014-B: 통합 시연 페이지 `docs/demo/index.html` — 실제 앱 스크린샷, FR/EN, 플랫폼 전환, 확대 보기, 오프라인, 자동 검사 40개 (#30)
 - [x] TASK 014-C: AI 활용 개발 Case Study, 취업용 소개 문구 초안 (#31)
 - [x] TASK 014-D: 시연 페이지 GitHub Pages 공개 — <https://jesuisj.github.io/metro-pocket/> (allow-list 배포, 공개 URL 검사 41/41) (#32)
+- [ ] TASK 014-D-2: 시연 페이지 UI/UX 개선(한국어, GitHub 링크, 모바일 비교표, Mochi·Concept D 정렬) — 구현·자동 검증·공개 배포 완료, **PO 최종 디자인 승인 대기** (#33)
 - [ ] TASK 013 · TASK 014-E: 별도 승인 전 시작하지 않음
 - [x] iOS 구현 및 시뮬레이터 빌드/실행 (TASK 007)
 - [ ] Git commit, 승인된 공개 push
@@ -183,3 +184,9 @@
 - **배포 방식:** 저장소 전체가 아니라 `scripts/build-pages.py`가 만든 allow-list 사이트(페이지 1개 + 스크린샷·폰트·폰트 라이선스 66개, 67개 파일)만 `pages.yml`이 공식 Pages Actions로 올린다. main에서 시연 페이지·스크린샷이 바뀔 때만 실행된다.
 - **비공개 유지:** `CAREER_KIT.md`는 로컬에만 있고 Git 추적·배포 대상이 아니다. 공개 URL에서 404를 확인했다.
 - **다음:** TASK 012-C·012-D(PRIM), TASK 013, TASK 014-E는 계속 보류한다.
+
+## 2026-12-13 — TASK 014-D-2: 공개 시연 페이지 UI/UX 개선 (Issue #33)
+- **배경:** PO 검수(Mac·휴대폰) 기존 기능 PASS 26/28, FAIL 0. 피드백: 한국어 추가, GitHub 링크를 찾기 어려움, 모바일 비교표 글자가 세로로 줄바꿈, Mochi·Concept D 이미지 정렬이 어긋남.
+- **반영:** FR/EN/KO 전환(한국어는 시연 페이지에만), 헤더·첫 화면·문서 목록의 GitHub 링크, 모바일 비교표·테스트 표 카드형, 모든 스크린샷 고정 틀(늘이거나 자르지 않음), Concept D 대표 이미지 우선, Mochi 6개 버튼·고정 높이 LCD·4개 같은 틀, 새 그림 로딩 중 이전 그림 흐리게.
+- **상태:** 구현·자동 검증(70개)·공개 배포·공개 URL 재검증 완료. **PO 최종 디자인 승인은 아직이다.**
+- **다음:** PO 재검수. TASK 012-C·012-D·013·014-E는 계속 보류.
