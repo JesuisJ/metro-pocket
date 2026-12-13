@@ -12,7 +12,7 @@ Métro Pocket is a retro, green-LCD companion app for Paris and Île-de-France. 
 |---|---|---|
 | <img src="../../apps/ios/screenshots/uitest/04-home-en.png" alt="iOS app, home screen" width="190"> | <img src="../evidence/android/home-en.png" alt="Android app, home screen" width="190"> | <img src="../evidence/linux/mvp-regular-home-en.png" alt="Linux app, home screen" width="320"> |
 
-All screenshots were taken from the real apps (Mac, iPhone simulator, Android emulator, Ubuntu in Docker, GitHub Actions Windows runner). **Live showcase: <https://jesuisj.github.io/metro-pocket/>** — a static page (FR/EN) that works on phone and desktop without installing anything. It is not the app: it shows real app screenshots and DEMO data only. Source: [`docs/demo/index.html`](../demo/index.html), which also works offline.
+All screenshots were taken from the real apps (Mac, iPhone simulator, Android emulator, Ubuntu in Docker, GitHub Actions Windows runner). **Live showcase: <https://jesuisj.github.io/metro-pocket/>** — a static page (FR/EN/KO; Korean exists on this page only, the apps are FR/EN) that works on phone and desktop without installing anything. It is not the app: it shows real app screenshots and DEMO data only. Source: [`docs/demo/index.html`](../demo/index.html), which also works offline.
 
 ## 1. Who did what
 

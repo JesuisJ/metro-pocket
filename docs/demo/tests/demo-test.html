@@ -34,6 +34,46 @@
     });
     return { ok: de.scrollWidth <= de.clientWidth && wide.length === 0, detail: 'scrollWidth=' + de.scrollWidth + ' clientWidth=' + de.clientWidth + (wide.length ? ' overflowing=' + wide.slice(0, 3).map(function (e) { return e.tagName + '.' + e.className; }).join(',') : '') };
   }
+  function visible(el) { var r = el.getBoundingClientRect(); return el.offsetParent !== null && r.width > 0 && r.height > 0; }
+  // Text that wraps almost one letter per line (the old phone comparison table) — returns the bad cells.
+  function verticalText(doc, root) {
+    var bad = [];
+    Array.prototype.forEach.call(root.querySelectorAll('td, tbody th'), function (cell) {
+      if (!visible(cell)) return;
+      var walker = doc.createTreeWalker(cell, NodeFilter.SHOW_TEXT), n, tops = {}, chars = 0;
+      while ((n = walker.nextNode())) {
+        if (!n.textContent.trim() || (n.parentElement && n.parentElement.offsetParent === null)) continue;
+        chars += n.textContent.trim().length;
+        var rg = doc.createRange(); rg.selectNodeContents(n);
+        Array.prototype.forEach.call(rg.getClientRects(), function (r) { if (r.width > 0) tops[Math.round(r.top)] = 1; });
+      }
+      var lines = Object.keys(tops).length;
+      if (chars >= 8 && lines > 1 && chars / lines < 5) bad.push(cell.textContent.trim().slice(0, 20) + ' (' + lines + ' lines)');
+    });
+    return bad;
+  }
+  // Screenshot frames that sit on one row must have the same top and the same height, and pictures are
+  // scaled to fit, not stretched or cropped.
+  function frameProblems(doc) {
+    var bad = [];
+    Array.prototype.forEach.call(doc.querySelectorAll('.gallery'), function (g) {
+      if (!visible(g)) return;
+      var rows = {};
+      Array.prototype.forEach.call(g.querySelectorAll(':scope > figure.shot'), function (fig) {
+        var b = fig.querySelector('button').getBoundingClientRect(), c = fig.querySelector('figcaption');
+        var key = Math.round(b.top);
+        (rows[key] = rows[key] || []).push({ h: Math.round(b.height), cap: c ? Math.round(c.getBoundingClientRect().top) : null });
+        var img = fig.querySelector('img'), fit = doc.defaultView.getComputedStyle(img).objectFit;
+        if (fit !== 'contain') bad.push((g.id || g.className) + ': object-fit ' + fit);
+      });
+      Object.keys(rows).forEach(function (k) {
+        var r = rows[k], h = r.map(function (x) { return x.h; }), c = r.map(function (x) { return x.cap; }).filter(function (x) { return x !== null; });
+        if (Math.max.apply(null, h) - Math.min.apply(null, h) > 1) bad.push((g.id || g.className) + ': heights ' + h.join('/'));
+        if (c.length && Math.max.apply(null, c) - Math.min.apply(null, c) > 1) bad.push((g.id || g.className) + ': captions ' + c.join('/'));
+      });
+    });
+    return bad;
+  }
   function loadImage(src) {
     return new Promise(function (resolve) {
       var i = new Image();
@@ -44,6 +84,24 @@
   }
 
   try {
+    // ---- 0. Enlarged view right after a language switch ----
+    // Race seen on the public site: when the French picture has never been loaded, right after a switch the
+    // browser still reports the old (English) picture as current until the new one arrives.
+    var race = await load(1280, 800, '?lang=en');
+    var rw = race.contentWindow, rd = race.contentDocument;
+    rw.mpDemo.selectPlatform('windows');
+    var winImg = rd.querySelector('#windows img');
+    winImg.loading = 'eager';
+    await new Promise(function (r) { if (winImg.complete && winImg.naturalWidth) r(); else { winImg.onload = r; winImg.onerror = r; } });
+    // The browser fetches the French picture while it reads the page (before the script switches to English),
+    // so it is already cached. A unique address makes it a picture the browser has really never loaded.
+    winImg.dataset.srcFr = winImg.dataset.srcFr + '?t=' + Date.now();
+    rd.querySelector('[data-set-lang="fr"]').click();
+    rd.querySelector('#windows figure.shot button').click();
+    var lbSrc = rd.getElementById('lbImg').getAttribute('src');
+    log(/home-fr-regular/.test(lbSrc), 'enlarged view shows the current-language picture right after a language switch', lbSrc);
+    race.remove();
+
     // ---- 1. Static structure (desktop frame) ----
     var f = await load(1280, 900, '?lang=fr');
     var w = f.contentWindow, d = f.contentDocument;
@@ -57,6 +115,10 @@
     log(badLinks.length === 0, 'navigation links point to existing sections', String(badLinks.length));
     var fr = d.querySelectorAll('[data-l="fr"]').length, en = d.querySelectorAll('[data-l="en"]').length;
     log(fr > 50 && fr === en, 'every French text block has an English twin', 'fr=' + fr + ' en=' + en);
+    var ko = d.querySelectorAll('[data-l="ko"]').length;
+    log(ko === fr, 'every French text block has a Korean twin', 'fr=' + fr + ' ko=' + ko);
+    var altMiss = Array.prototype.filter.call(d.querySelectorAll('img[data-alt-fr]'), function (i) { return !i.dataset.altEn || !i.dataset.altKo; });
+    log(altMiss.length === 0, 'every translated alt text exists in FR, EN and KO', String(altMiss.length));
     var emptyL = Array.prototype.filter.call(d.querySelectorAll('[data-l]'), function (el) { return !el.textContent.trim(); });
     log(emptyL.length === 0, 'no empty language block', String(emptyL.length));
 
@@ -99,8 +161,29 @@
     var homeImg = d.querySelector('#macos img');
     log(/00-start-main/.test(homeImg.getAttribute('src')) && homeImg.alt === 'macOS, home', 'English mode swaps screenshots and alt text', homeImg.getAttribute('src'));
     log(d.querySelector('[data-set-lang="en"]').getAttribute('aria-pressed') === 'true', 'language button state is announced (aria-pressed)');
+    d.querySelector('[data-set-lang="ko"]').click();
+    log(d.documentElement.lang === 'ko' && /[\uac00-\ud7a3]/.test(h1()), 'language switch → KO shows Korean text', h1());
+    var visOther = Array.prototype.filter.call(d.querySelectorAll('[data-l="fr"], [data-l="en"]'), function (e) { return e.offsetParent !== null; });
+    log(visOther.length === 0, 'no French or English block visible in Korean mode', String(visOther.length));
+    log(/00-start-main/.test(homeImg.getAttribute('src')) && homeImg.alt === 'macOS, 홈', 'Korean mode keeps the real English screenshots with Korean alt text', homeImg.getAttribute('src') + ' / ' + homeImg.alt);
+    var bodyCs = w.getComputedStyle(d.body);
+    log(/Apple SD Gothic Neo/.test(bodyCs.fontFamily) && /Malgun Gothic/.test(bodyCs.fontFamily) && bodyCs.wordBreak === 'keep-all', 'Korean uses a system Hangul font and wraps between words', bodyCs.wordBreak);
+    log(/페이지에서만/.test(d.querySelector('.disclaimer').textContent), 'Korean mode says Korean exists on this page only');
+    var again = await load(800, 600, '');
+    log(again.contentDocument.documentElement.lang === 'ko', 'chosen language is kept on the next visit', again.contentDocument.documentElement.lang);
+    again.remove();
     d.querySelector('[data-set-lang="fr"]').click();
     log(d.documentElement.lang === 'fr' && h1() === frTitle && /04-home-fr/.test(homeImg.getAttribute('src')), 'language switch EN → FR restores French');
+
+    // ---- 4b. GitHub and documents ----
+    var REPO = 'https://github.com/JesuisJ/metro-pocket';
+    log(d.getElementById('ghTop').href === REPO && d.getElementById('ghCta').href === REPO && d.getElementById('ghDocs').href === REPO, 'GitHub link in the header, the first screen and the documents list');
+    var docHrefs = Array.prototype.map.call(d.querySelectorAll('#docs a'), function (a) { return a.getAttribute('href'); });
+    var wantDocs = ['PROJECT_OVERVIEW.fr.md', 'PROJECT_OVERVIEW.en.md', 'AI_CASE_STUDY.md', 'TEST_REPORT.md', 'README.md'];
+    var lostDocs = wantDocs.filter(function (n) { return !docHrefs.some(function (h) { return h.indexOf(n) >= 0; }); });
+    log(lostDocs.length === 0, 'documents list links the overviews, case study, test report and README', lostDocs.join(','));
+    var outLinks = Array.prototype.filter.call(d.querySelectorAll('a[href]'), function (a) { var h = a.getAttribute('href'); return /^https?:/.test(h) && h.indexOf(REPO) !== 0; });
+    log(outLinks.length === 0, 'every outside link goes to this GitHub repository', outLinks.map(function (a) { return a.href; }).join(' '));
 
     // ---- 5. Platform switch ----
     var plats = ['macos', 'ios', 'android', 'linux', 'windows'], platOk = true, detail = [];
@@ -122,6 +205,18 @@
     d.querySelector('[data-state="MISSED"]').click();
     var stImgs = Array.prototype.map.call(d.querySelectorAll('img[data-st]'), function (i) { return i.getAttribute('src'); });
     log(d.getElementById('stName').textContent === 'MISSED' && stImgs.length === 4 && stImgs.every(function (s) { return /MISSED/.test(s); }), 'Mochi state buttons switch text and the 4 screenshots');
+    var moved = [];
+    ['fr', 'en', 'ko'].forEach(function (l) {
+      w.mpDemo.setLang(l);
+      var ref = null;
+      ['IDLE', 'READY', 'RUN', 'DEADLINE_PASSED', 'MISSED', 'UNKNOWN'].forEach(function (st) {
+        d.querySelector('[data-state="' + st + '"]').click();
+        var m = Math.round(d.getElementById('mochi').getBoundingClientRect().height) + '/' + Math.round(d.getElementById('stGallery').getBoundingClientRect().top - d.getElementById('mochi').getBoundingClientRect().top);
+        if (ref === null) ref = m; else if (m !== ref) moved.push(l + ' ' + st + ' ' + m + '≠' + ref);
+      });
+    });
+    w.mpDemo.setLang('fr');
+    log(moved.length === 0, 'changing Mochi state never moves the pictures (FR, EN, KO)', moved.slice(0, 3).join(' ; '));
 
     // ---- 7. Lightbox ----
     var firstShot = d.querySelector('#scenario figure.shot button');
@@ -138,16 +233,12 @@
     var capEn = d.getElementById('lbCap').textContent;
     log(capEn === 'macOS, home — Home', 'enlarged view caption uses only the current language', capEn);
     d.getElementById('lbClose').click();
-    // Load the English picture first, then open the enlarged view in the same tick as the switch to French.
-    d.getElementById('tab-windows').click();
-    var winImg = d.querySelector('#windows img');
-    winImg.loading = 'eager';
-    await new Promise(function (r) { if (winImg.complete && winImg.naturalWidth) r(); else { winImg.onload = r; winImg.onerror = r; } });
-    w.mpDemo.setLang('fr');
-    d.querySelector('#windows figure.shot button').click();
-    var lbSrc = d.getElementById('lbImg').getAttribute('src');
-    log(/home-fr-regular/.test(lbSrc), 'enlarged view shows the current-language picture right after a language switch', lbSrc);
-    d.getElementById('lbClose').click(); w.mpDemo.selectPlatform('macos');
+    w.mpDemo.setLang('ko');
+    d.querySelector('#macos figure.shot button').click();
+    var capKo = d.getElementById('lbCap').textContent;
+    log(capKo === 'macOS, 홈 — 홈', 'enlarged view caption in Korean', capKo);
+    d.getElementById('lbClose').click(); w.mpDemo.setLang('en');
+    d.getElementById('lbClose').click(); w.mpDemo.setLang('fr'); w.mpDemo.selectPlatform('macos');
 
     // ---- 8. Privacy: no personal data in page text or attributes ----
     var html = d.documentElement.outerHTML;
@@ -165,15 +256,26 @@
       var gw = g.contentWindow, gd = g.contentDocument, errs = [];
       gw.addEventListener('error', function (e) { errs.push(e.message); });
       var problems = [];
-      ['fr', 'en'].forEach(function (l) {
+      var ghBad = [], tblBad = [], tiny = [], frames = [];
+      ['fr', 'en', 'ko'].forEach(function (l) {
         gw.mpDemo.setLang(l);
         plats.forEach(function (p) {
           gw.mpDemo.selectPlatform(p);
           var r = noHScroll(gd);
           if (!r.ok) problems.push(l + '/' + p + ': ' + r.detail);
+          frameProblems(gd).forEach(function (x) { frames.push(l + '/' + p + ' ' + x); });
         });
+        ['ghTop', 'ghCta'].forEach(function (id) {
+          var r = gd.getElementById(id).getBoundingClientRect();
+          if (!(r.width >= 40 && r.height >= 40 && r.left >= 0 && r.right <= gd.documentElement.clientWidth && r.top >= 0 && r.bottom <= gw.innerHeight)) ghBad.push(l + ' ' + id + ' ' + Math.round(r.top) + '/' + Math.round(r.width) + 'x' + Math.round(r.height));
+        });
+        verticalText(gd, gd.querySelector('#compare')).concat(verticalText(gd, gd.querySelector('#tests'))).forEach(function (x) { tblBad.push(l + ' ' + x); });
+        Array.prototype.forEach.call(gd.querySelectorAll('.tbl td, .tbl th'), function (c) { if (visible(c) && parseFloat(gw.getComputedStyle(c).fontSize) < 13) tiny.push(l); });
       });
-      log(problems.length === 0, 'no horizontal scroll at ' + sizes[s][0] + 'px (FR+EN, 5 platforms)', problems.slice(0, 2).join(' ; '));
+      log(problems.length === 0, 'no horizontal scroll at ' + sizes[s][0] + 'px (FR+EN+KO, 5 platforms)', problems.slice(0, 2).join(' ; '));
+      log(ghBad.length === 0, 'GitHub links visible on the first screen at ' + sizes[s][0] + 'px (FR+EN+KO)', ghBad.slice(0, 3).join(' ; '));
+      log(tblBad.length === 0 && tiny.length === 0, 'comparison and test tables readable at ' + sizes[s][0] + 'px (no letter-per-line text, ≥13px)', tblBad.slice(0, 3).join(' ; ') + (tiny.length ? ' small text ' + tiny.length : ''));
+      log(frames.length === 0, 'screenshot frames aligned per row, pictures not stretched, at ' + sizes[s][0] + 'px', frames.slice(0, 3).join(' ; '));
       var small = Array.prototype.filter.call(gd.querySelectorAll('.lang button, .tabs button, .states button'), function (b) { var r = b.getBoundingClientRect(); return r.width > 0 && (r.height < 40 || r.width < 40); });
       log(small.length === 0, 'controls are at least 40×40 px at ' + sizes[s][0] + 'px', String(small.length));
       await sleep(200);

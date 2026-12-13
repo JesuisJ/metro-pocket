@@ -49,6 +49,10 @@ if [ "$1" = "shots" ]; then
   shot mobile-fr 390 1500 "lang=fr"
   shot mobile-en-platforms 390 1500 "lang=en&target=platforms&platform=android"
   shot desktop-en-zoom 1280 800 "lang=en&platform=linux&zoom=linux"
+  shot desktop-ko 1280 1300 "lang=ko"
+  shot desktop-fr-design 1280 900 "lang=fr&target=design"
+  shot mobile-ko-mochi 390 1500 "lang=ko&target=mochi"
+  shot mobile-fr-compare 320 1300 "lang=fr&target=compare"
   exit 0
 fi
 

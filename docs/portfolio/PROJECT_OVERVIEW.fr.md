@@ -12,7 +12,7 @@ Métro Pocket est une application compagnon rétro, sur écran LCD vert, pour Pa
 |---|---|---|
 | <img src="../../apps/ios/screenshots/uitest/01-home-fr.png" alt="Application iOS, accueil" width="190"> | <img src="../evidence/android/home-fr.png" alt="Application Android, accueil" width="190"> | <img src="../evidence/linux/mvp-regular-home-fr.png" alt="Application Linux, accueil" width="320"> |
 
-Toutes les captures proviennent des vraies applications (Mac, simulateur iPhone, émulateur Android, Ubuntu dans Docker, runner Windows de GitHub Actions). **Présentation en ligne : <https://jesuisj.github.io/metro-pocket/>** — une page statique (FR/EN) consultable sur téléphone et ordinateur sans rien installer. Ce n’est pas l’application : elle montre de vraies captures et des données DEMO uniquement. Source : [`docs/demo/index.html`](../demo/index.html), utilisable aussi hors ligne.
+Toutes les captures proviennent des vraies applications (Mac, simulateur iPhone, émulateur Android, Ubuntu dans Docker, runner Windows de GitHub Actions). **Présentation en ligne : <https://jesuisj.github.io/metro-pocket/>** — une page statique (FR/EN/KO ; le coréen n’existe que sur cette page, les applications sont en FR/EN) consultable sur téléphone et ordinateur sans rien installer. Ce n’est pas l’application : elle montre de vraies captures et des données DEMO uniquement. Source : [`docs/demo/index.html`](../demo/index.html), utilisable aussi hors ligne.
 
 ## 1. Qui a fait quoi
 
