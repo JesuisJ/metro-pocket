@@ -126,7 +126,7 @@
   .meta div { background: var(--shell); border-radius: 10px; padding: 8px 10px; font-size: 14px; }
   .meta b { display: block; font-size: 12px; color: var(--px-2); text-transform: uppercase; letter-spacing: .4px; }
 
-  /* Mochi: 6 equal state buttons, one LCD line, then the same state in 4 apps in 4 equal frames */
+  /* Mochi: 6 equal state buttons, one LCD line, then the same state in the 5 apps in 5 equal frames */
   .states { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin: 10px 0; }
   .states button { padding: 8px 6px; font-size: 13px; line-height: 1.2; }
   .lcdbox { background: var(--lcd); border: 3px solid var(--px-1); border-radius: 12px; padding: 12px 16px; display: grid; }
@@ -137,6 +137,7 @@
   .lcdbox .s { font: 400 14px/1.5 var(--digit); }
   .lcdbox .say { font: 700 18px/1.4 var(--pixel); margin: 4px 0; }
   .mochi-grid figure.shot button { aspect-ratio: 3 / 5; }
+  .mochi-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .mochi-grid figcaption { text-align: center; font-weight: 700; }
 
   /* Steps */
@@ -167,6 +168,8 @@
     ol.steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .cols3 { grid-template-columns: 1fr; }
     .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .mochi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .mochi-grid figure.shot:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 7px); }
     .states { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .concept { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .concept figure.shot:first-child { grid-column: 1 / -1; }
@@ -390,9 +393,9 @@
 <!-- 4 -->
 <section id="mochi">
   <h2><span class="n">04</span><span data-l="fr">Les 6 états de Mochi</span><span data-l="en">Mochi’s 6 states</span><span data-l="ko">Mochi의 6가지 상태</span></h2>
-  <p data-l="fr">Choisis un état : les captures montrent le même état dans quatre applications natives. Les seuils sont calculés par rapport à l’heure de départ conseillée.</p>
-  <p data-l="en">Pick a state: the screenshots show the same state in four native apps. Thresholds are measured against the recommended departure time.</p>
-  <p data-l="ko">상태를 고르면 네 가지 네이티브 앱에서 같은 상태의 화면을 보여 줍니다. 기준은 권장 출발 시각까지 남은 시간입니다.</p>
+  <p data-l="fr">Choisis un état : les captures montrent le même état dans les cinq applications natives. Les seuils sont calculés par rapport à l’heure de départ conseillée.</p>
+  <p data-l="en">Pick a state: the screenshots show the same state in all five native apps. Thresholds are measured against the recommended departure time.</p>
+  <p data-l="ko">상태를 고르면 다섯 개의 네이티브 앱 모두에서 같은 상태의 화면을 보여 줍니다. 기준은 권장 출발 시각까지 남은 시간입니다.</p>
   <div class="states" role="group" aria-label="Mochi">
     <button type="button" data-state="IDLE" aria-pressed="false">IDLE</button>
     <button type="button" data-state="READY" aria-pressed="true">READY</button>
@@ -409,10 +412,11 @@
       <figure class="shot"><button type="button"><img loading="lazy" data-st="macos" src="../../apps/macos/snapshots/offscreen/state-READY-compact-en.png" width="560" height="764" alt="macOS READY"></button><figcaption>macOS</figcaption></figure>
       <figure class="shot"><button type="button"><img loading="lazy" data-st="ios" src="../../apps/ios/screenshots/uitest/06-state-READY.png" width="1206" height="2622" alt="iOS READY"></button><figcaption>iOS</figcaption></figure>
       <figure class="shot"><button type="button"><img loading="lazy" data-st="android" src="../evidence/android/state-READY.png" width="1080" height="2400" alt="Android READY"></button><figcaption>Android</figcaption></figure>
+      <figure class="shot"><button type="button"><img loading="lazy" data-st="linux" src="../review/linux/screenshots/mochi-READY.png" width="340" height="410" alt="Linux READY"></button><figcaption>Linux</figcaption></figure>
       <figure class="shot"><button type="button"><img loading="lazy" data-st="windows" src="../review/windows/screenshots/mochi-READY.png" width="340" height="404" alt="Windows READY"></button><figcaption>Windows</figcaption></figure>
     </div>
   </div>
-  <p class="note"><span data-l="fr">macOS : vue Compact rendue hors écran par les tests SwiftUI. iOS, Android : écran complet (simulateur, émulateur). Windows : zone LCD de la fenêtre réelle sur le runner GitHub Actions. Mochi est animé (2 images) ; l’animation s’arrête si le système demande de réduire les animations.</span><span data-l="en">macOS: Compact view rendered off-screen by the SwiftUI tests. iOS, Android: full screen (simulator, emulator). Windows: LCD area of the real window on the GitHub Actions runner. Mochi is animated (2 frames); animation stops when the system asks for reduced motion.</span><span data-l="ko">macOS: SwiftUI 테스트가 화면 밖에서 그린 Compact 보기. iOS, Android: 전체 화면(시뮬레이터, 에뮬레이터). Windows: GitHub Actions runner에서 실행한 실제 창의 LCD 영역. Mochi는 2프레임 애니메이션이며, 시스템에서 동작 줄이기를 켜면 멈춥니다.</span></p>
+  <p class="note"><span data-l="fr">macOS : vue Compact rendue hors écran par les tests SwiftUI. iOS, Android : écran complet (simulateur, émulateur). Linux : zone LCD de la vraie fenêtre GTK 4 dans le conteneur Docker Ubuntu 24.04. Windows : zone LCD de la fenêtre réelle sur le runner GitHub Actions. Mochi est animé (2 images) ; l’animation s’arrête si le système demande de réduire les animations.</span><span data-l="en">macOS: Compact view rendered off-screen by the SwiftUI tests. iOS, Android: full screen (simulator, emulator). Linux: LCD area of the real GTK 4 window in the Docker Ubuntu 24.04 container. Windows: LCD area of the real window on the GitHub Actions runner. Mochi is animated (2 frames); animation stops when the system asks for reduced motion.</span><span data-l="ko">macOS: SwiftUI 테스트가 화면 밖에서 그린 Compact 보기. iOS, Android: 전체 화면(시뮬레이터, 에뮬레이터). Linux: Docker Ubuntu 24.04 컨테이너에서 실행한 실제 GTK 4 창의 LCD 영역. Windows: GitHub Actions runner에서 실행한 실제 창의 LCD 영역. Mochi는 2프레임 애니메이션이며, 시스템에서 동작 줄이기를 켜면 멈춥니다.</span></p>
 </section>
 
 <!-- 5–9 -->
@@ -791,6 +795,7 @@
     macos: function (s) { return '../../apps/macos/snapshots/offscreen/state-' + s + '-compact-en.png'; },
     ios: function (s) { return '../../apps/ios/screenshots/uitest/06-state-' + s + '.png'; },
     android: function (s) { return '../evidence/android/state-' + s + '.png'; },
+    linux: function (s) { return '../review/linux/screenshots/mochi-' + s + '.png'; },
     windows: function (s) { return '../review/windows/screenshots/mochi-' + s + '.png'; }
   };
   var state = 'READY';
@@ -815,7 +820,7 @@
     $$('img[data-st]').forEach(function (img) {
       var p = img.dataset.st;
       setSrc(img, STATE_SRC[p](state));
-      img.alt = ({ macos: 'macOS', ios: 'iOS', android: 'Android', windows: 'Windows' })[p] + ' — Mochi ' + state;
+      img.alt = ({ macos: 'macOS', ios: 'iOS', android: 'Android', linux: 'Linux', windows: 'Windows' })[p] + ' — Mochi ' + state;
     });
   }
   $$('[data-state]').forEach(function (b) { b.addEventListener('click', function () { state = b.dataset.state; renderState(); }); });

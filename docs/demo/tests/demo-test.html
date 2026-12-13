@@ -54,6 +54,27 @@
   }
   // Screenshot frames that sit on one row must have the same top and the same height, and pictures are
   // scaled to fit, not stretched or cropped.
+  // Platforms come from the page's own platform tabs, so a platform added there but missing in Mochi fails.
+  function tabPlatforms(doc) {
+    return Array.prototype.map.call(doc.querySelectorAll('.tabs [role="tab"]'), function (t) { return { id: t.getAttribute('aria-controls'), name: t.textContent.trim() }; });
+  }
+  function mochiProblems(doc) {
+    var bad = [], tabs = tabPlatforms(doc), vw = doc.documentElement.clientWidth;
+    var figs = Array.prototype.slice.call(doc.querySelectorAll('#stGallery > figure.shot'));
+    var got = figs.map(function (f) { var i = f.querySelector('img[data-st]'); return i ? i.dataset.st : '?'; });
+    var want = tabs.map(function (t) { return t.id; });
+    if (want.length !== 5) bad.push('platform tabs ' + want.length);
+    if (got.join() !== want.join()) bad.push('Mochi platforms ' + got.join('/') + ' ≠ ' + want.join('/'));
+    var hs = [], ws = [];
+    figs.forEach(function (f, k) {
+      var cap = f.querySelector('figcaption'), b = f.querySelector('button').getBoundingClientRect();
+      if (!tabs[k] || !cap || cap.textContent.trim() !== tabs[k].name) bad.push('caption ' + (cap ? cap.textContent.trim() : '-'));
+      if (!visible(f) || b.width < 40 || b.left < 0 || b.right > vw + 0.5) bad.push(got[k] + ' not visible ' + Math.round(b.left) + '/' + Math.round(b.width));
+      hs.push(Math.round(b.height)); ws.push(Math.round(b.width));
+    });
+    if (hs.length && (Math.max.apply(null, hs) - Math.min.apply(null, hs) > 1 || Math.max.apply(null, ws) - Math.min.apply(null, ws) > 1)) bad.push('frame sizes ' + ws.join('/') + ' x ' + hs.join('/'));
+    return bad;
+  }
   function frameProblems(doc) {
     var bad = [];
     Array.prototype.forEach.call(doc.querySelectorAll('.gallery'), function (g) {
@@ -146,10 +167,13 @@
       if (img.dataset.srcEn) add(d.baseURI, img.dataset.srcEn);
     });
     ['IDLE', 'READY', 'RUN', 'DEADLINE_PASSED', 'MISSED', 'UNKNOWN'].forEach(function (s) {
-      ['macos', 'ios', 'android', 'windows'].forEach(function (p) { add(d.baseURI, w.mpDemo.stateSrc(p, s)); });
+      tabPlatforms(d).forEach(function (t) {
+        var src = null; try { src = w.mpDemo.stateSrc(t.id, s); } catch (e) { src = null; }
+        if (src) add(d.baseURI, src); else srcs['missing:' + t.id + ':' + s] = 'no Mochi picture for ' + t.id + ' ' + s;
+      });
     });
     var keys = Object.keys(srcs), broken = [];
-    for (var k = 0; k < keys.length; k++) { if (!(await loadImage(keys[k]))) broken.push(srcs[keys[k]]); }
+    for (var k = 0; k < keys.length; k++) { if (/^missing:/.test(keys[k]) || !(await loadImage(keys[k]))) broken.push(srcs[keys[k]]); }
     log(broken.length === 0 && keys.length >= 60, 'all ' + keys.length + ' screenshot files load', broken.join(', '));
     var noAlt = Array.prototype.filter.call(d.querySelectorAll('img'), function (i) { return i.id !== 'lbImg' && !i.alt; });
     log(noAlt.length === 0, 'every screenshot has alt text', String(noAlt.length));
@@ -209,7 +233,20 @@
     // ---- 6. Mochi state switch ----
     d.querySelector('[data-state="MISSED"]').click();
     var stImgs = Array.prototype.map.call(d.querySelectorAll('img[data-st]'), function (i) { return i.getAttribute('src'); });
-    log(d.getElementById('stName').textContent === 'MISSED' && stImgs.length === 4 && stImgs.every(function (s) { return /MISSED/.test(s); }), 'Mochi state buttons switch text and the 4 screenshots');
+    log(d.getElementById('stName').textContent === 'MISSED' && stImgs.length === 5 && stImgs.every(function (s) { return /MISSED/.test(s); }), 'Mochi state buttons switch text and the 5 screenshots');
+    var mochiBad = [];
+    ['fr', 'en', 'ko'].forEach(function (l) {
+      w.mpDemo.setLang(l);
+      ['IDLE', 'READY', 'RUN', 'DEADLINE_PASSED', 'MISSED', 'UNKNOWN'].forEach(function (st) {
+        d.querySelector('[data-state="' + st + '"]').click();
+        mochiProblems(d).forEach(function (x) { mochiBad.push(l + ' ' + st + ' ' + x); });
+        Array.prototype.forEach.call(d.querySelectorAll('img[data-st]'), function (i) {
+          if (i.getAttribute('src').indexOf(st) < 0 || i.alt.indexOf(st) < 0) mochiBad.push(l + ' ' + st + ' ' + i.dataset.st + ' picture/alt');
+        });
+      });
+    });
+    d.querySelector('[data-state="MISSED"]').click();
+    log(mochiBad.length === 0, 'Mochi shows all 5 platforms of the page (macOS, iOS, Android, Linux, Windows) for every state (FR, EN, KO)', mochiBad.slice(0, 3).join(' ; '));
     var moved = [];
     ['fr', 'en', 'ko'].forEach(function (l) {
       w.mpDemo.setLang(l);
@@ -261,7 +298,7 @@
       var gw = g.contentWindow, gd = g.contentDocument, errs = [];
       gw.addEventListener('error', function (e) { errs.push(e.message); });
       var problems = [];
-      var ghBad = [], tblBad = [], tiny = [], frames = [];
+      var ghBad = [], tblBad = [], tiny = [], frames = [], mochiW = [];
       ['fr', 'en', 'ko'].forEach(function (l) {
         gw.mpDemo.setLang(l);
         plats.forEach(function (p) {
@@ -270,6 +307,7 @@
           if (!r.ok) problems.push(l + '/' + p + ': ' + r.detail);
           frameProblems(gd).forEach(function (x) { frames.push(l + '/' + p + ' ' + x); });
         });
+        mochiProblems(gd).forEach(function (x) { mochiW.push(l + ' ' + x); });
         ['ghTop', 'ghCta'].forEach(function (id) {
           var r = gd.getElementById(id).getBoundingClientRect();
           if (!(r.width >= 40 && r.height >= 40 && r.left >= 0 && r.right <= gd.documentElement.clientWidth && r.top >= 0 && r.bottom <= gw.innerHeight)) ghBad.push(l + ' ' + id + ' ' + Math.round(r.top) + '/' + Math.round(r.width) + 'x' + Math.round(r.height));
@@ -281,6 +319,7 @@
       log(ghBad.length === 0, 'GitHub links visible on the first screen at ' + sizes[s][0] + 'px (FR+EN+KO)', ghBad.slice(0, 3).join(' ; '));
       log(tblBad.length === 0 && tiny.length === 0, 'comparison and test tables readable at ' + sizes[s][0] + 'px (no letter-per-line text, ≥13px)', tblBad.slice(0, 3).join(' ; ') + (tiny.length ? ' small text ' + tiny.length : ''));
       log(frames.length === 0, 'screenshot frames aligned per row, pictures not stretched, at ' + sizes[s][0] + 'px', frames.slice(0, 3).join(' ; '));
+      log(mochiW.length === 0, 'Mochi: 5 platforms visible, same frame size, at ' + sizes[s][0] + 'px (FR+EN+KO)', mochiW.slice(0, 3).join(' ; '));
       var small = Array.prototype.filter.call(gd.querySelectorAll('.lang button, .tabs button, .states button'), function (b) { var r = b.getBoundingClientRect(); return r.width > 0 && (r.height < 40 || r.width < 40); });
       log(small.length === 0, 'controls are at least 40×40 px at ' + sizes[s][0] + 'px', String(small.length));
       await sleep(200);
