@@ -100,6 +100,11 @@
     rd.querySelector('#windows figure.shot button').click();
     var lbSrc = rd.getElementById('lbImg').getAttribute('src');
     log(/home-fr-regular/.test(lbSrc), 'enlarged view shows the current-language picture right after a language switch', lbSrc);
+    rd.getElementById('lbClose').click();
+    var winFig = winImg.closest('figure'), fadedWhileLoading = winFig.classList.contains('loading');
+    await new Promise(function (r) { if (winImg.complete) r(); else { winImg.addEventListener('load', r); winImg.addEventListener('error', r); } });
+    await sleep(50);
+    log(fadedWhileLoading && !winFig.classList.contains('loading'), 'old picture is faded while the new one loads, then shown normally');
     race.remove();
 
     // ---- 1. Static structure (desktop frame) ----
