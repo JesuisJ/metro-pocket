@@ -1,6 +1,8 @@
 # Linux (GTK4) environment check — TASK 009-B. Builds the same Docker image as the Mac setup and runs
 # build, unit checks, ASan/UBSan, Valgrind and a headless click/typing check. Free GitHub-hosted runner, no secrets.
-# A green run is NOT a GUI review (that is done by the reviewer over VNC).
+# Job full-gui (TASK 015-D): the complete local suite scripts/test-linux-app.sh (109 checks: real X clicks and keys,
+# 14 scenarios, a11y, window sizes, ASan/UBSan and Valgrind on the GUI app, screenshots) in headless mode (Xvfb, no VNC).
+# A green run is NOT a visual review by a person.
 name: linux
 
 on:
@@ -15,6 +17,8 @@ on:
       - "design/assets/fonts/**"
       - "apps/macos/Tests/MetroPocketUITests/Golden/mochi-v2-cells.json"
       - "scripts/xwd2png.py"
+      - "scripts/linux-env.sh"
+      - "scripts/test-linux-app.sh"
       - ".github/workflows/linux.yml"
   pull_request:
     paths:
@@ -26,6 +30,8 @@ on:
       - "design/assets/fonts/**"
       - "apps/macos/Tests/MetroPocketUITests/Golden/mochi-v2-cells.json"
       - "scripts/xwd2png.py"
+      - "scripts/linux-env.sh"
+      - "scripts/test-linux-app.sh"
       - ".github/workflows/linux.yml"
   workflow_dispatch:
 
@@ -107,3 +113,37 @@ jobs:
           path: out/
           if-no-files-found: ignore
           retention-days: 7
+
+  # Full Linux suite (TASK 015-D): same script as on the Mac, headless (MP_NO_VNC is set automatically on Actions).
+  full-gui:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Log folder outside the checkout
+        run: echo "METRO_POCKET_LINUX_STATE=$RUNNER_TEMP/linux-state" >> "$GITHUB_ENV"
+
+      - name: Build image (Ubuntu 24.04, pinned digest)
+        run: docker build -t metro-pocket-linux:24.04 tools/linux-env
+
+      - name: Full Linux app suite (scripts/test-linux-app.sh, Xvfb, no VNC)
+        run: sh scripts/test-linux-app.sh
+
+      - name: Stop the container
+        if: always()
+        run: sh scripts/linux-env.sh down || true
+
+      - name: Upload test log and screenshots
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: linux-full-gui-results
+          path: |
+            ${{ env.METRO_POCKET_LINUX_STATE }}/test-linux-app.log
+            docs/evidence/linux/*.png
+          if-no-files-found: warn
+          retention-days: 7
+

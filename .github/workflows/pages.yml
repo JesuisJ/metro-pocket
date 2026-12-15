@@ -1,5 +1,6 @@
 # Publishes the static showcase page (docs/demo/index.html) to GitHub Pages (TASK 014-D).
 # Only the page and the files it references are deployed — never the whole repository.
+# The built site must pass the page checks (scripts/test-demo-page.sh site) before it is uploaded (TASK 015-D).
 # scripts/build-pages.py builds that allow-listed site and fails on hidden files, private
 # documents, local paths, key patterns or image metadata. No secrets are used.
 name: pages
@@ -11,6 +12,9 @@ on:
       - "docs/demo/index.html"
       - "docs/evidence/**"
       - "docs/review/windows/screenshots/**"
+      - "docs/review/linux/screenshots/**"
+      - "docs/demo/tests/**"
+      - "scripts/test-demo-page.sh"
       - "apps/macos/snapshots/**"
       - "apps/ios/screenshots/**"
       - "design/screenshots/**"
@@ -36,6 +40,11 @@ jobs:
           persist-credentials: false
       - name: Build and check the allow-listed site
         run: python3 -I scripts/build-pages.py --out "$RUNNER_TEMP/site"
+      - name: Page checks on the built site before deploy (headless Chrome, every network host blocked)
+        env:
+          CHROME: /usr/bin/google-chrome
+          CHROME_FLAGS: --no-sandbox
+        run: sh scripts/test-demo-page.sh site "$RUNNER_TEMP/site"
       - name: List published files
         run: cd "$RUNNER_TEMP/site" && find . -type f | sort
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
