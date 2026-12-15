@@ -38,6 +38,27 @@ final class MetroPocketiOSUITests: XCTestCase {
 
     var locationSwitch: XCUIElement { app.descendants(matching: .any)["settings-location"].firstMatch }
 
+    /// Turns "use my location" off and waits for the manual-station field it reveals. On a slow runner a tap
+    /// sent while the keyboard is still closing can be lost (PR #52 CI run: the field never appeared), so the
+    /// switch's own value ("1" on, "0" off) is checked, and one more tap is sent only if it is still on.
+    @discardableResult
+    func turnLocationOff(file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
+        let toggle = locationSwitch
+        XCTAssertTrue(toggle.waitForExistence(timeout: 10), "location switch missing", file: file, line: line)
+        XCTAssertEqual(toggle.value as? String, "1", "location must start on", file: file, line: line)
+        let off = NSPredicate(format: "value == '0'")
+        for attempt in 1...2 where toggle.value as? String != "0" {
+            let hittable = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isHittable == true"), object: toggle)
+            _ = XCTWaiter().wait(for: [hittable], timeout: 10)
+            toggle.tap()
+            if XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: off, object: toggle)], timeout: 10) == .completed { break }
+            if attempt == 2 { XCTFail("location switch did not turn off", file: file, line: line) }
+        }
+        let manual = app.textFields["settings-manual"]
+        XCTAssertTrue(manual.waitForExistence(timeout: 10), "manual-station field not shown", file: file, line: line)
+        return manual
+    }
+
     func bubble() -> String { app.staticTexts["mochi-bubble"].label }
 
     func scrollToTop() { for _ in 0..<4 { app.swipeDown() } }
@@ -146,9 +167,7 @@ final class MetroPocketiOSUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["settings-search-note"].label.contains("Saisis l’adresse à la main, puis enregistre."))
         addr.tap()
         addr.typeText("1 rue du Test, 75000 Paris\n")
-        locationSwitch.tap()
-        let manual = app.textFields["settings-manual"]
-        XCTAssertTrue(manual.waitForExistence(timeout: 5))
+        let manual = turnLocationOff()
         manual.tap()
         manual.typeText("Nation\n")
         app.buttons["lang-en"].tap()
@@ -235,9 +254,7 @@ final class MetroPocketiOSUITests: XCTestCase {
     func testKeyboardDoesNotCoverTheField() {
         launch(["--lang", "fr"])
         app.buttons["tab-settings"].tap()
-        locationSwitch.tap()      // shows the manual-station field (lower on screen)
-        let manual = app.textFields["settings-manual"]
-        XCTAssertTrue(manual.waitForExistence(timeout: 5))
+        let manual = turnLocationOff()   // shows the manual-station field (lower on screen)
         manual.tap()
         let keyboard = app.keyboards.firstMatch
         if keyboard.waitForExistence(timeout: 5) {
