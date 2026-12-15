@@ -1,7 +1,8 @@
 # Android (TASK 011-C): Kotlin core tests (incl. the shared sweep), debug APK, instrumentation test APK, APK content.
 # Uses the runner's preinstalled JDK 17 and Android SDK; only the SDK platform this app compiles against is added.
 # Every Gradle dependency is checked against apps/android/gradle/verification-metadata.xml (SHA-256).
-# The Compose UI tests need an emulator and stay local (scripts/test-android.sh); they are compiled here.
+# Job ui-emulator (TASK 015-C): the Compose UI tests and the full local suite scripts/test-android.sh run on an
+# Android emulator (API 36 x86_64, KVM) on the standard Ubuntu runner.
 name: android
 
 on:
@@ -13,6 +14,10 @@ on:
       - ".gitattributes"
       - "design/assets/fonts/**"
       - "scripts/ci-android.sh"
+      - "scripts/ci-android-emulator.sh"
+      - "scripts/ci-gradle-warmup.sh"
+      - "scripts/test-android.sh"
+      - "scripts/android-env.sh"
       - ".github/workflows/android.yml"
   pull_request:
     paths:
@@ -21,6 +26,10 @@ on:
       - ".gitattributes"
       - "design/assets/fonts/**"
       - "scripts/ci-android.sh"
+      - "scripts/ci-android-emulator.sh"
+      - "scripts/ci-gradle-warmup.sh"
+      - "scripts/test-android.sh"
+      - "scripts/android-env.sh"
       - ".github/workflows/android.yml"
   workflow_dispatch:
 
@@ -60,6 +69,15 @@ jobs:
           ls "$ANDROID_HOME/platforms"
       - name: Gradle wrapper checksum (gradle-wrapper.properties distributionSha256Sum)
         run: grep -q '^distributionSha256Sum=' apps/android/gradle/wrapper/gradle-wrapper.properties
+      - name: Gradle cache (GitHub Actions cache, free; key = Gradle files and verification metadata)
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper/dists
+          key: gradle-${{ runner.os }}-${{ hashFiles('apps/android/**/*.gradle.kts', 'apps/android/gradle/wrapper/gradle-wrapper.properties', 'apps/android/gradle/verification-metadata.xml', 'apps/android/gradle.properties') }}
+      - name: Gradle warm-up (downloads only; network errors retried, tests never)
+        run: sh scripts/ci-gradle-warmup.sh
       - name: Core tests, APKs, APK content
         run: sh scripts/ci-android.sh
       - name: Upload debug APK and test results
@@ -72,3 +90,60 @@ jobs:
             ${{ env.METRO_POCKET_ANDROID_BUILD }}/metro-pocket/core/test-results/test/*.xml
           retention-days: 14
           if-no-files-found: warn
+
+  ui-emulator:
+    name: emulator UI tests + full suite (Ubuntu, KVM)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      GRADLE_OPTS: -Dorg.gradle.daemon=false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: JDK 17 and Android SDK from the runner image
+        run: |
+          set -eu
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+          echo "METRO_POCKET_ANDROID_BUILD=$RUNNER_TEMP/android-build" >> "$GITHUB_ENV"
+          echo "ANDROID_USER_HOME=$HOME/.android" >> "$GITHUB_ENV"
+      - name: SDK platform android-37.1 (compileSdk 37.1) and build-tools 36.0.0
+        run: |
+          set -eu
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" --install "platforms;android-37.1" "build-tools;36.0.0" > /dev/null
+      - name: Open /dev/kvm to the runner user (hardware acceleration for the emulator)
+        run: |
+          set -eu
+          ls -l /dev/kvm
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules > /dev/null
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm
+      - name: Gradle cache (GitHub Actions cache, free; key = Gradle files and verification metadata)
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper/dists
+          key: gradle-${{ runner.os }}-${{ hashFiles('apps/android/**/*.gradle.kts', 'apps/android/gradle/wrapper/gradle-wrapper.properties', 'apps/android/gradle/verification-metadata.xml', 'apps/android/gradle.properties') }}
+      - name: Gradle warm-up (downloads only; network errors retried, tests never)
+        run: sh scripts/ci-gradle-warmup.sh
+      - name: Emulator, Compose UI tests and the full Android suite
+        run: sh scripts/ci-android-emulator.sh
+      - name: Upload test log, UI test results, screenshots and emulator logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-emulator-results
+          path: |
+            ${{ env.METRO_POCKET_ANDROID_BUILD }}/test-android.log
+            ${{ env.METRO_POCKET_ANDROID_BUILD }}/ui-test-gradle.log
+            ${{ env.METRO_POCKET_ANDROID_BUILD }}/diag-*.png
+            ${{ env.METRO_POCKET_ANDROID_BUILD }}/emulator/
+            ${{ env.METRO_POCKET_ANDROID_BUILD }}/metro-pocket/app/outputs/androidTest-results/
+            docs/evidence/android/*.png
+          retention-days: 14
+          if-no-files-found: warn
+

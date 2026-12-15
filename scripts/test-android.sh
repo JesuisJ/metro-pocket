@@ -142,6 +142,7 @@ IME0="$(adb shell settings get secure show_ime_with_hard_keyboard | tr -d '\r')"
 adb shell settings put secure show_ime_with_hard_keyboard 1   # temporary: show the on-screen keyboard (AVD has a hw keyboard)
 gradle :app:connectedDebugAndroidTest > "$TMP/ui.log" 2>&1
 UICODE=$?
+cp "$TMP/ui.log" "$METRO_POCKET_ANDROID_BUILD/ui-test-gradle.log"   # kept for CI artifacts / review (no personal data)
 adb shell settings put secure show_ime_with_hard_keyboard "$IME0"
 check "emulator setting show_ime_with_hard_keyboard restored to $IME0" "[ \"\$(adb shell settings get secure show_ime_with_hard_keyboard | tr -d '\r')\" = '$IME0' ]"
 check "gradle :app:connectedDebugAndroidTest exit code 0" "[ $UICODE -eq 0 ]"
