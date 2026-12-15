@@ -37,6 +37,24 @@ final class MetroPocketiOSUITests: XCTestCase {
     }
 
     var locationSwitch: XCUIElement { app.descendants(matching: .any)["settings-location"].firstMatch }
+    /// Turns "use my location" off so the manual-station field appears.
+    /// CI (PR #52) showed the simulator dropping this tap while the keyboard was still closing: the switch stayed
+    /// at 1 and the field never came. A first fix re-tapped when the value had not changed within 3 s; on a slow
+    /// runner the first tap landed late, the second tap turned the switch back on and the field never appeared
+    /// (run 49540059774, testKeyboardDoesNotCoverTheField). So the switch is now tapped only while it still reads
+    /// "1" (on) and the field is absent, after waiting up to 10 s for the previous tap: never twice for one change.
+    /// Callers still assert that the manual field appears.
+    func turnLocationOff() {
+        let noKeyboard = NSPredicate(format: "count == 0")
+        _ = XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: noKeyboard, object: app.keyboards)], timeout: 10)
+        let manual = app.textFields["settings-manual"]
+        for attempt in 1...2 {
+            if manual.exists || (locationSwitch.value as? String) == "0" { break }
+            if attempt > 1 { print("location switch still on and no manual field after 10 s: tap not applied, tapping again") }
+            locationSwitch.tap()
+            if manual.waitForExistence(timeout: 10) { break }
+        }
+    }
 
     func bubble() -> String { app.staticTexts["mochi-bubble"].label }
 
@@ -146,7 +164,7 @@ final class MetroPocketiOSUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["settings-search-note"].label.contains("Saisis l’adresse à la main, puis enregistre."))
         addr.tap()
         addr.typeText("1 rue du Test, 75000 Paris\n")
-        locationSwitch.tap()
+        turnLocationOff()
         let manual = app.textFields["settings-manual"]
         XCTAssertTrue(manual.waitForExistence(timeout: 5))
         manual.tap()
@@ -193,6 +211,14 @@ final class MetroPocketiOSUITests: XCTestCase {
             XCTAssertEqual(XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: ready, object: icon)], timeout: 10),
                            .completed, "\(step): app icon not tappable")
             icon.tap()
+            // The CI simulator can drop the icon tap like the Home press (run 49540059774: re-entry 5, app alive in the
+            // background, state 3, 15 s after the tap). Only if the app is still alive in the background is the icon
+            // tapped once more; a crashed app (state 1) or one that never comes to the front still fails below.
+            if !app.wait(for: .runningForeground, timeout: 15)
+                && (app.state == .runningBackground || app.state == .runningBackgroundSuspended) && icon.isHittable {
+                print("\(step): icon tap not applied by the simulator (state \(app.state.rawValue)), tapping the icon again")
+                icon.tap()
+            }
             // Diagnostics only (TASK 015-F): on a CI failure, record the app state and the screen at that moment.
             if !app.wait(for: .runningForeground, timeout: 15) {
                 let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
@@ -235,7 +261,7 @@ final class MetroPocketiOSUITests: XCTestCase {
     func testKeyboardDoesNotCoverTheField() {
         launch(["--lang", "fr"])
         app.buttons["tab-settings"].tap()
-        locationSwitch.tap()      // shows the manual-station field (lower on screen)
+        turnLocationOff()         // shows the manual-station field (lower on screen)
         let manual = app.textFields["settings-manual"]
         XCTAssertTrue(manual.waitForExistence(timeout: 5))
         manual.tap()

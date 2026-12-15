@@ -82,14 +82,14 @@
 실제 API 실패 시 데모 시연은 가능하나 실제 데이터 기능은 미완료로 표시.
 시간 부족 시 추가 기능보다 핵심 UI, 검증 가능한 구현, 문서화 우선.
 
-현재 상태 (2026-12-15, FINAL CLOSEOUT 기준. 실제 API와 정식 배포는 미완료):
+현재 상태 (2026-12-15, TASK 015 기준. 실제 API와 정식 배포는 미완료):
 
 | OS | 구현 | 빌드 | 실행·자동 검사 | CI | 사용자 검수 | 실제 API |
 |---|---|---|---|---|---|---|
 | macOS | 구현 (DEMO) | `.app` 빌드 검증 | 실제 Mac 실행, `swift test` 79개 | `apple.yml` | 승인 | 미연결 |
 | iOS | 구현 (DEMO) | 시뮬레이터 빌드 검증 | 시뮬레이터 XCUITest 7개 | `apple.yml` | 승인 (실기기 미검증) | 미연결 |
-| Android | 구현 (DEMO) | 디버그 APK 빌드 검증 | core 66개(로컬·CI), 로컬 에뮬레이터 UI 테스트 9개·실행 검사 40항목 | `android.yml`: 빌드·APK 검사 9항목(에뮬레이터 제외) | 승인 (실기기 미검증) | 미연결 |
-| Linux | 구현 (DEMO) | Docker(Ubuntu 24.04) 빌드 검증 | 앱 검사 109개, ctest 56개 × 3개 시간대 | `linux.yml` | 승인 (실제 PC 미검증) | 미연결 |
+| Android | 구현 (DEMO) | 디버그 APK 빌드 검증 | core 66개, 에뮬레이터 UI 테스트 9개·실행 검사(CI 39, 로컬 40) | `ci.yml` → `android.yml`: APK 검사 + KVM 에뮬레이터 UI·실행 검사 | 승인 (실기기 미검증) | 미연결 |
+| Linux | 구현 (DEMO) | Docker(Ubuntu 24.04) 빌드 검증 | 앱 검사 109개(로컬·CI headless), ctest 56개 × 3개 시간대 | `ci.yml` → `linux.yml` | 승인 (실제 PC 미검증) | 미연결 |
 | Windows | 구현 (DEMO) | CI에서 x64 빌드·ZIP 검증 | CI runner GUI 검사 215개 × 3회, 공통 로직 78개 | `windows.yml` | AI 기반 자동 검증 승인. 실제 PC 검수는 PC가 없어 보류(#26) | 미연결 |
 
 ## 향후
@@ -208,5 +208,14 @@
   - PRIM 키 발급(#21) → 출처 표기(#23) → TASK 012-C(#22) → TASK 012-D
   - TASK 013·014-E(내용 미정의)
   - 정식 배포
-  - 시연 페이지 Android "CI 9/9" 표기 정정(페이지 재배포 필요)
+  - ~~시연 페이지 Android "CI 9/9" 표기 정정~~ → TASK 015-G 클라우드 주기에서 처리
 - **상태:** 추가 TASK 없이 대기
+
+## 2026-12-15 — TASK 015: Mac 없이 동작하는 CI/CD (Issue #34~#40)
+- [x] 015-B 클라우드 비밀정보 검사 오탐 수정 + 우회 방지(#34, PR #41)
+- [x] 015-C Android 에뮬레이터 CI: UI 9/9 + 실행 검사 39/39, 연속 3회, 의도적 실패 검출(#35, PR #44)
+- [x] 015-D Linux 109개 CI, 시연 페이지 76개 CI, Pages 경로·트리거, Android 의존성 제출(#36, PR #42·#43)
+- [x] 015-E 하나의 필수 검사 `quality gate` + main ruleset(직접 push·실패 PR 병합 차단 확인)(#37, PR #45)
+- [x] 015-F 5개 플랫폼 테스트 artifact + `ARTIFACT-INFO.txt`, main artifact SHA-256 5/5 일치(#38, PR #49)
+- [x] 015-G 클라우드 세션 전체 주기 + 휴대폰 병합(#39): App 연결 후 클라우드에서 push → PR #51 → 의도적 실패 차단 → 수정 → 재검사 → PO 휴대폰 Squash and merge(`4728723`). 병합 commit 5개 플랫폼 전체 검증 run 49530113694 통과
+- [x] 015-H 문서 정리: [CI_CD_GUIDE.md](CI_CD_GUIDE.md)(#40)

@@ -179,14 +179,16 @@ Mac에는 설치할 것이 없습니다. GitHub Actions(`windows.yml`)가 빌드
 | 공통 리소스 | 기준 sweep(3개 시간대), FR/EN 키 118개, 색 토큰, fixture 목록 | CI 통과 |
 | macOS | `swift test` 79개(sweep, Mochi 그림, 화면 스냅샷 포함) + `.app` 빌드 | 로컬·CI 통과 |
 | iOS | XCUITest 7개(실제 탭·입력, 접근성 이름 포함) | 로컬·CI 7/7 통과 |
-| Android | core 66개(로컬·CI). CI는 빌드·APK 검사 9항목(core 테스트, 디버그·테스트 APK, 권한, 공통 파일 일치 등)을 실행하고 UI 테스트는 컴파일만 합니다. 에뮬레이터 UI 테스트 9개와 실행 검사 40항목(입력 준비 확인 포함)은 로컬에서만 실행합니다 | CI 빌드·APK 검사 9/9. 로컬: UI 테스트 9/9, 실행 검사 40/40(콜드 부팅 직후부터 3회 연속) |
-| Linux | ctest 56개 × 3개 시간대, ASan·UBSan·Valgrind, sweep 음성 검사, 실제 GTK 4 앱 검사 109개(로컬, 접근성 이름·가짜 키 누출 검사 포함) | 로컬 109/109 (3회 연속), CI 통과 |
+| Android | core 66개 + 빌드·APK 검사 9항목. 에뮬레이터 UI 테스트 9개와 실행 검사(입력 준비 확인 포함)를 **CI(Ubuntu, KVM 에뮬레이터)와 로컬 모두**에서 실행합니다 | CI: APK 검사 9/9, UI 9/9, 실행 검사 39/39(연속 3회). 로컬: 40/40(사용자 설정 복원 1항목은 로컬 전용) |
+| Linux | ctest 56개 × 3개 시간대, ASan·UBSan·Valgrind, sweep 음성 검사, 실제 GTK 4 앱 검사 109개(접근성 이름·가짜 키 누출 검사 포함) | 로컬 109/109(3회 연속), CI(headless Xvfb) 109/109 |
 | Windows | 공통 로직 78개(Windows + Ubuntu 3개 시간대), 실제 앱 GUI 검사 215개 × 3회 연속 | CI 통과 |
 
-- **GitHub Actions workflow 7개:** `shared`, `apple`(macOS·iOS), `android`, `linux`, `windows`, `secrets`(비밀정보 검사), `pages`(시연 페이지 공개)
-  - 공개 저장소의 무료 표준 runner를 씁니다. 비밀정보는 쓰지 않습니다.
-  - Action은 commit SHA로 고정하고, 토큰 권한은 읽기 전용입니다.
-  - `shared/`가 바뀌면 5개 플랫폼 workflow가 모두 실행됩니다.
+- **하나의 필수 검사 `quality gate`(`ci.yml`):**
+  - 모든 PR과 main push에서 변경 파일을 보고 필요한 영역(`shared`, `apple`, `android`, `linux`, `windows`, `demo`)만 실행합니다. 비밀정보 검사는 항상 실행합니다.
+  - 필요한 영역이 하나라도 실패·취소되면 gate가 실패하고, main 보호 규칙(ruleset) 때문에 PR을 병합할 수 없습니다.
+  - 통과한 빌드는 5개 플랫폼 테스트 artifact(`ARTIFACT-INFO.txt` 포함)로 남습니다. 정식 서명·배포는 하지 않습니다.
+  - 공개 저장소의 무료 표준 runner를 씁니다. 저장소 비밀은 쓰지 않고, Action은 commit SHA로 고정하며, 토큰 권한은 읽기 전용입니다.
+  - 구조와 휴대폰 사용법은 [docs/CI_CD_GUIDE.md](docs/CI_CD_GUIDE.md)에 있습니다.
 - 상세 결과와 run 링크는 [docs/TEST_REPORT.md](docs/TEST_REPORT.md)에 있습니다. 실행하지 않은 테스트는 성공으로 기록하지 않습니다.
 - **아직 검증하지 않은 것:**
   - 실제 기기(iPhone, Android 폰, Linux PC, Windows PC)

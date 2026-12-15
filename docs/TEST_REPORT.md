@@ -1225,3 +1225,117 @@ commit `c94561b`. push 전 `sh scripts/secret-scan.sh` → `SECRET SCAN: CLEAN`,
   - 화면 낭독기 검증
   - TASK 012-C·012-D·013·014-E
 - **이번에 하지 않은 것:** 시연 페이지의 Android 표기 정정과 재배포(지시에 따라 보류).
+
+## 2026-12-15 — TASK 015: Mac 없이 동작하는 CI/CD (Issue #34~#40)
+
+모든 run은 공개 저장소의 무료 표준 GitHub-hosted runner에서 실행했다. 링크 형식: `https://github.com/JesuisJ/metro-pocket/actions/runs/<run>`.
+
+### 015-B 비밀정보 검사 — 클라우드 오탐과 우회 방지 (#34, PR #41)
+| 검사 | 환경 | 결과 |
+|---|---|---|
+| 이전 검사기 | 실제 클라우드 컨테이너(root, vm) | ❌ FAILED (일반 값 오탐) |
+| 새 검사기 | 실제 클라우드 컨테이너 | ✅ CLEAN |
+| self-test | Mac | ✅ 29/29 |
+| self-test | GitHub runner | ✅ 28 + SKIP 1(가짜 `GITHUB_ACTIONS` 사례는 실제 runner에서 해당 없음) |
+| `MP_SCAN_SELFTEST`를 실제 저장소에서 사용 | Mac | ✅ exit 3, `SECRET SCAN: FAILED` |
+| 클라우드 세션 쓰기 | 클라우드 | ❌ push·Issue 댓글 403 (Claude GitHub App 미연결, 우회하지 않음) |
+
+### 015-C Android 에뮬레이터 CI (#35, PR #44)
+| 검사 | run | 결과 |
+|---|---|---|
+| 의도적 실패(`task-015c-intentional-fail`, 병합 안 함) | 49469909523 | ✅ 실패 검출: `demoClockPauseResumeAndRestart` → `ANDROID TESTS: FAILED` |
+| 연속 3회(attempt 1·2·3) | 49476396003 | ✅ 3/3: UI 9/9, 실행 검사 39/39, 부팅 18~30초 |
+
+### 015-D Linux·시연 페이지·Pages·의존성 (#36, PR #42·#43)
+| 검사 | run | 결과 |
+|---|---|---|
+| Linux 전체 GUI(headless Xvfb) | 49466763927 | ✅ 109/109 |
+| 시연 페이지(Ubuntu Chrome) | `demo-page` | ✅ 76/76 |
+| Pages 트리거(스크린샷만 바뀐 시험 브랜치, 병합 안 함) | 49468526090 | ✅ 빌드 76/76, 배포는 환경 보호 규칙으로 거부(main만 허용) |
+| main Pages 배포 | 49476540051 | ✅ 76/76 → 배포 성공, 공개 URL 76/76 |
+| Android 의존성 제출(main) | 49475949316 | ✅ 패키지 182개 제출, Dependabot 경고 0건 |
+
+### 015-E quality gate와 main ruleset (#37, PR #45)
+| 검사 | PR / run | 결과 |
+|---|---|---|
+| Linux 이미지 경로를 깨뜨림 | #46 / 49482497735 | ✅ demo 실패 → gate FAILED |
+| 문서만 변경 | #47 / 49482505264 | ✅ 모든 영역 skipped → gate PASSED |
+| 실행 중 취소 | #48 / 49482516083 | ✅ demo cancelled → gate FAILED |
+| 전체 영역 실행 | #45 / 49486237063 | ✅ 13개 job 모두 success, gate success |
+| main 직접 push | — | ✅ 거부: `GH013 … Changes must be made through a pull request` |
+| 실패 PR 병합 시도 | #50 | ✅ `BLOCKED`, `the base branch policy prohibits the merge`, 우회 주체 0 |
+
+### 015-F 5개 플랫폼 테스트 artifact (#38, PR #49)
+| 검사 | run | 결과 |
+|---|---|---|
+| PR #49 최종 | 49502826480 | ✅ 모든 job success, artifact 5개(PR, 3일 보관) |
+| main(병합 commit `32dabb2`) | 49520283752 (attempt 2) | ✅ 14개 job 모두 success, gate success, artifact 5개 |
+
+main artifact를 내려받아 `ARTIFACT-INFO.txt`의 SHA-256과 실제 파일을 비교했다(Mac `shasum -a 256`).
+
+| 플랫폼 | 파일 | 크기 | SHA-256 일치 | 보관 |
+|---|---|---|---|---|
+| macOS | `MetroPocket-macos.zip` | 0.6 MiB | ✅ | 14일 |
+| iOS | `MetroPocketiOS-simulator.zip` (arm64 시뮬레이터) | 1.0 MiB | ✅ | 14일 |
+| Android | `MetroPocket-android-debug.apk` | 9.3 MiB | ✅ | 14일 |
+| Linux | `metro-pocket-linux-x86_64.tar.gz` | 0.2 MiB | ✅ | 14일 |
+| Windows | `MetroPocket-win-x64.zip` | 65.6 MiB | ✅ (`.sha256` 파일과도 일치) | 14일 |
+
+**CI에서 고친 문제(앱 결함 아님, 테스트 기준 유지):**
+- Maven Central HTTP 429 → 0개 테스트 실행(main run 49491583375): runner 전용 미러와 다운로드 재시도
+- 에뮬레이터 System UI ANR: 에뮬레이터 1회 재부팅
+- iOS 시뮬레이터 Home 입력 누락(state 4): Home 1회 재입력, 배경 검사 유지. 실패 시 `.xcresult` 보관
+- Windows `ARTIFACT-INFO.txt` 줄바꿈이 CRLF → LF로 통일(015-H)
+- iOS 위치 스위치 탭 누락(PR #52 run 49530297023): 실패 시점 UI 계층에서 스위치 값이 1로 남아 있었다(키보드가 닫히는 중 입력 유실). 키보드가 사라질 때까지 기다린 뒤 탭하고, 값이 바뀌지 않았을 때만 1회 재탭. 수동 입력란이 나타나야 한다는 검사는 유지. 로컬 시뮬레이터 7/7 통과
+
+- iOS 실패 시 첨부 파일 이름에 `"`가 있어(``Debug description for `"settings-manual" TextField`.txt``) 스크린샷 업로드 전체가 실패(PR #52 run 49530297023): `scripts/test-ios-ui.sh`가 내보낸 이름에서 `" : < > | * ? / \`와 줄바꿈을 `_`로 바꾸고, 같은 이름은 `-2`를 붙여 둘 다 보관. 금지 문자 7종·줄바꿈·충돌을 가짜 manifest로 시험해 금지 문자 0개 확인
+
+- PR #52 run 49540059774(`5a5b2af`): iOS 2개·Android 1개 실패. 앱 코드는 바뀌지 않았고, 원인은 시험 도구의 입력 처리였다. 판정 기준은 그대로 두었다.
+  - iOS `testKeyboardDoesNotCoverTheField`: `5a5b2af`의 재탭(3초 안에 값이 안 바뀌면 다시 탭)이 느린 runner에서 늦게 반영된 첫 탭 뒤에 스위치를 다시 켰다. → 스위치가 여전히 "1"(켜짐)이고 수동 입력칸이 10초 동안 없을 때만 다시 탭한다. 한 번의 변경에 두 번 탭하지 않는다.
+  - iOS 재진입 5: 아이콘을 탭한 뒤 15초 동안 앱이 살아 있는 배경 상태(state 3)였다. Home 입력 누락(015-F)과 같은 종류다. → 앱이 배경에서 살아 있을 때만 아이콘을 한 번 더 탭한다. 종료(state 1)되었거나 그래도 앞으로 오지 않으면 실패다.
+  - Android "입력한 글자가 모두 들어감": `adb input text` 키 이벤트 유실. → 10초 뒤에도 글자가 다 없으면 현재 값을 로그에 남기고, 칸을 지운 뒤 한 번 다시 입력한다. 이어지는 재실행 5회 실패는 주소가 저장되지 않아 생긴 연쇄 실패였다. 실패한 UI 테스트 이름도 이제 job 로그에 바로 나온다(이번에는 artifact에만 있어 클라우드에서 볼 수 없었다).
+
+**GitHub 측 장애(코드 변경 없음, 재실행으로 확인):**
+- main push run 49506801698: job 0개로 실패. 주석: `Internal server error` → 같은 commit을 `workflow_dispatch`로 다시 실행(49520283752)
+- 49520283752 iOS job: `The job was not acquired by Runner of type hosted even after multiple attempts`(macOS arm64 용량 부족) → 실패 job만 재실행
+
+### 015-G 클라우드 세션 전체 주기 (#39) — **완료**
+모든 단계를 Claude Code Cloud 세션(`anthropic_cloud`, Mac 미연결)에서 실행했다. 병합은 PO가 휴대폰 GitHub 앱에서 했다.
+
+| 기능 | 결과 | 근거 |
+|---|---|---|
+| Actions run·로그 읽기 | ✅ | 클라우드에서 `gh api` REST로 run·job·로그 조회 |
+| 비밀정보 검사(클라우드) | ✅ | push 전마다 `SECRET SCAN: CLEAN`, exit 0 |
+| `claude/*` push | 처음 ❌ → ✅ | 처음 2회 HTTP 403 `Claude doesn't have GitHub access to JesuisJ/metro-pocket`. PO가 App 연결 후 같은 명령이 `[new branch]` |
+| Issue 댓글 | 처음 ❌ → ✅ | 처음 403 `Resource not accessible by integration`, 연결 후 #39에 결과 댓글 |
+| PR 생성 | ✅ | PR #51 |
+| 실패 PR 병합 차단 | ✅ | 아래 run 49528833413, `mergeable_state` = `blocked` |
+| 수정·재검사 | ✅ | run 49529086769, `mergeable_state` = `clean` |
+| 휴대폰 병합 | ✅ | PO가 Squash and merge → main `4728723` (파일 1개 +1 −1) |
+
+- 403은 두 번 모두 우회하지 않았다(REST로 ref·파일을 만드는 등 다른 쓰기 경로 시도 없음).
+- **변경:** `docs/demo/index.html` Android 행 문구 6개를 015-C 이후 사실(CI 에뮬레이터 UI 9 + 검사 39, 로컬 40)로 정정. 태그·속성·디자인 변경 없음.
+- **의도적 실패(커밋 `1880111`):** KO "최근 결과" span 삭제 → run 49528833413: `demo / page` ❌, `quality gate` ❌
+  ```
+  FAIL every French text block has a Korean twin — fr=152 ko=151
+  PASS: 75  FAIL: 1
+  ```
+- **수정(커밋 `172ce69`):** KO span 복원. 클라우드 Chromium으로 `scripts/test-demo-page.sh` → PASS 76, FAIL 0 → run 49529086769 모든 실행 job success.
+- Squash 병합이라 의도적 실패 커밋은 main 이력에 없다.
+- **main 병합 후:** push ci 49529807160 success(문서 변경이라 플랫폼 영역 skipped). pages 49529807154: 빌드 사이트 73개 파일, 검사 PASS 76·FAIL 0 → 배포 success, 배포 기록 sha `4728723`.
+
+### 015-H 병합 commit `4728723` 5개 플랫폼 전체 검증
+- `ci` 수동 실행(workflow_dispatch) run 49530113694. 015-G 병합 run은 변경 범위 밖이라 플랫폼 job이 skipped였기 때문에 따로 실행했다.
+  - attempt 1: macOS job만 `cancelled`. 주석 `The job was not acquired by Runner of type hosted even after multiple attempts`(macOS arm64 용량 부족) → gate FAILED. 코드 문제가 아니라 실패 job만 재실행.
+  - attempt 2: 13개 job 모두 success, `QUALITY GATE: PASSED`(secrets·shared·apple·android·linux·windows·demo 모두 needed·success).
+
+| 플랫폼 | 회귀 테스트(같은 job 로그) | 파일 | SHA-256 (`ARTIFACT-INFO.txt`) |
+|---|---|---|---|
+| macOS | `swift test` 79개(12 suites), `.app` codesign 확인 | `MetroPocket-macos.zip` 616,725 B | `fdc222d58fa966fc6608b0b4c2a472d14423cb54d37ceca070864f4cd74d4724` |
+| iOS | XCUITest 7개 실패 0 (iPhone 16 Pro) | `MetroPocketiOS-simulator.zip` 1,029,303 B | `8a3d7eaeda97c75aecb64035bc5b4203e0c642e21dab2c7008d80811bb7a3eba` |
+| Android | core 66, UI 9/9, 실행 검사 39 PASS·0 FAIL | `MetroPocket-android-debug.apk` 10,131,914 B | `c882d8cf107eb14abe7b2987da0cbda7b7432b575c9dbeaf33c2f1e97e26d564` |
+| Linux | ctest 3개 시간대 100%, 앱 검사 109/109 | `metro-pocket-linux-x86_64.tar.gz` 219,492 B | `ac11a09b8721494bbe2575460e39fe2b1592e82d3fda2c6042fb65fe785bcf3d` |
+| Windows | 공통 로직 78/78, UI PROBE 215·실패 0, GUI 3/3 | `MetroPocket-win-x64.zip` 68,797,069 B | `142b5ac62c49c379bb874d24b0c0c0e93070a60ed338c63e87219e5cc5b798de` |
+
+- artifact 이름 `metro-pocket-<platform>-main-4728723c…`, 14일 보관.
+- 클라우드 세션은 네트워크 정책상 artifact 다운로드 호스트와 `jesuisj.github.io`에 접근하지 못했다(권한 확대 안 함). 그래서 이 표의 SHA-256은 빌드 job이 기록한 값이고, 파일을 받아 다시 계산하지는 않았다. 공개 페이지는 배포 기록과 배포 전 검사로 확인했다.
