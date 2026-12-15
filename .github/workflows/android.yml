@@ -21,7 +21,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     env:
-      GRADLE_OPTS: -Dorg.gradle.daemon=false
+      # Gradle's own retry of a failed download (HTTP 429/5xx, timeouts): 8 tries, backoff from 2 s.
+      GRADLE_OPTS: -Dorg.gradle.daemon=false -Dorg.gradle.internal.repository.max.retries=8 -Dorg.gradle.internal.repository.initial.backoff=2000
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -51,6 +52,11 @@ jobs:
             ~/.gradle/caches/modules-2
             ~/.gradle/wrapper/dists
           key: gradle-${{ runner.os }}-${{ hashFiles('apps/android/**/*.gradle.kts', 'apps/android/gradle/wrapper/gradle-wrapper.properties', 'apps/android/gradle/verification-metadata.xml', 'apps/android/gradle.properties') }}
+      - name: Gradle download settings for the runner (Maven Central mirror first, more network retries)
+        run: |
+          set -eu
+          mkdir -p ~/.gradle/init.d
+          cp scripts/ci-gradle-init.gradle ~/.gradle/init.d/metro-pocket-ci.gradle
       - name: Gradle warm-up (downloads only; network errors retried, tests never)
         run: sh scripts/ci-gradle-warmup.sh
       - name: Core tests, APKs, APK content
@@ -86,7 +92,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
-      GRADLE_OPTS: -Dorg.gradle.daemon=false
+      # Gradle's own retry of a failed download (HTTP 429/5xx, timeouts): 8 tries, backoff from 2 s.
+      GRADLE_OPTS: -Dorg.gradle.daemon=false -Dorg.gradle.internal.repository.max.retries=8 -Dorg.gradle.internal.repository.initial.backoff=2000
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -118,6 +125,11 @@ jobs:
             ~/.gradle/caches/modules-2
             ~/.gradle/wrapper/dists
           key: gradle-${{ runner.os }}-${{ hashFiles('apps/android/**/*.gradle.kts', 'apps/android/gradle/wrapper/gradle-wrapper.properties', 'apps/android/gradle/verification-metadata.xml', 'apps/android/gradle.properties') }}
+      - name: Gradle download settings for the runner (Maven Central mirror first, more network retries)
+        run: |
+          set -eu
+          mkdir -p ~/.gradle/init.d
+          cp scripts/ci-gradle-init.gradle ~/.gradle/init.d/metro-pocket-ci.gradle
       - name: Gradle warm-up (downloads only; network errors retried, tests never)
         run: sh scripts/ci-gradle-warmup.sh
       - name: Emulator, Compose UI tests and the full Android suite

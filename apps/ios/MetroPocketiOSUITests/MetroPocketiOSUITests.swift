@@ -209,6 +209,13 @@ final class MetroPocketiOSUITests: XCTestCase {
 
         for i in 1...5 {   // background → re-enter (same process)
             XCUIDevice.shared.press(.home)
+            // The CI simulator sometimes drops the Home press (TASK 015-F: once in 6 runs the app was still in the
+            // foreground, state 4, 10 s later). Only in that case the press is repeated once; the app must then be in
+            // the background, as before. An app that comes back on its own would still fail below.
+            if !app.wait(for: .runningBackgroundSuspended, timeout: 10) && app.state == .runningForeground {
+                print("re-entry \(i): Home press not applied by the simulator (state 4), pressing Home again")
+                XCUIDevice.shared.press(.home)
+            }
             XCTAssertTrue(app.wait(for: .runningBackgroundSuspended, timeout: 10) || app.state == .runningBackground,
                           "re-entry \(i): app should be in the background, state=\(app.state.rawValue)")
             if i == 1 { shot("11-iphone-home-screen") }

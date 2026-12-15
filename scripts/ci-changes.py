@@ -21,7 +21,7 @@ AREA_PATHS = {
     "apple": COMMON + ["apps/macos/**", "apps/ios/**", "design/assets/fonts/**", "scripts/build-macos-app.sh",
                        "scripts/test-ios-ui.sh", "scripts/sync-shared.sh", ".github/workflows/apple.yml"],
     "android": COMMON + ["apps/android/**", "design/assets/fonts/**", "scripts/ci-android.sh",
-                         "scripts/ci-android-emulator.sh", "scripts/ci-gradle-warmup.sh", "scripts/test-android.sh",
+                         "scripts/ci-android-emulator.sh", "scripts/ci-gradle-warmup.sh", "scripts/ci-gradle-init.gradle", "scripts/test-android.sh",
                          "scripts/android-env.sh", ".github/workflows/android.yml"],
     "linux": COMMON + ["tools/linux-env/**", "tools/linux-smoke/**", "apps/linux/**", "design/assets/fonts/**",
                        "apps/macos/Tests/MetroPocketUITests/Golden/mochi-v2-cells.json", "scripts/xwd2png.py",

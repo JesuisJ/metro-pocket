@@ -1,0 +1,14 @@
+// Gradle init script for GitHub-hosted runners only (TASK 015-F); never used on the Mac.
+// Maven Central answers GitHub runners with HTTP 429 "Too Many Requests" now and then (seen in CI: the Android UI
+// test task could not download kotlin-stdlib). Google's official Maven Central mirror is put first; Maven Central
+// itself stays as the fallback. Every download is still checked against apps/android/gradle/verification-metadata.xml
+// (SHA-256), so a mirror cannot change what is built.
+def mirror = "https://maven-central.storage-download.googleapis.com/maven2/"
+beforeSettings { settings ->
+    settings.pluginManagement.repositories {
+        maven { url = mirror; name = "MavenCentralMirrorGoogle" }
+    }
+    settings.dependencyResolutionManagement.repositories {
+        maven { url = mirror; name = "MavenCentralMirrorGoogle" }
+    }
+}
