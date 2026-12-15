@@ -11,7 +11,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 ENV="$ROOT/scripts/linux-env.sh"
 NAME=metro-pocket-linux
 EVID="$ROOT/docs/evidence/linux"
-LOG="$HOME/Library/Caches/metro-pocket/linux/test-linux-app.log"
+LOG="${METRO_POCKET_LINUX_STATE:-$HOME/Library/Caches/metro-pocket/linux}/test-linux-app.log"
 APP=/work/app/metro-pocket
 TLOG=/tmp/metro-pocket/mvp-test.log
 TSET=/tmp/metro-pocket/test-settings.ini
@@ -404,7 +404,8 @@ note "app binary: $(inside sh -c "du -h $APP | cut -f1"), build folder: $(inside
 echo "== 12. Leave the app running for VNC review (review settings, not the test file)"
 stop
 sh "$ENV" restart-app > "$TMP/final.txt" 2>&1
-check "Métro Pocket left running for review (vnc://localhost:5902)" "[ $? -eq 0 ]"
+RC=$?; if [ "${GITHUB_ACTIONS:-}" = true ] || [ "${MP_NO_VNC:-0}" = 1 ]; then WHERE="headless Xvfb, no VNC"; else WHERE="vnc://localhost:5902"; fi
+check "Métro Pocket left running for review ($WHERE)" "[ $RC -eq 0 ]"
 
 echo "log: $LOG"
 echo "$PASS passed, $FAIL failed"

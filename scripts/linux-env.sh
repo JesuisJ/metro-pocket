@@ -19,7 +19,10 @@ set -eu
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 IMAGE=metro-pocket-linux:24.04
 NAME=metro-pocket-linux
-STATE="$HOME/Library/Caches/metro-pocket/linux"     # outside iCloud and outside the repository
+STATE="${METRO_POCKET_LINUX_STATE:-$HOME/Library/Caches/metro-pocket/linux}"   # outside iCloud and outside the repository
+# Headless mode (TASK 015-D): MP_NO_VNC=1, set automatically on GitHub Actions. Same image, container limits, build
+# and app; the display is Xvfb only: no VNC server, no published port, no password.
+NO_VNC="${MP_NO_VNC:-0}"; [ "${GITHUB_ACTIONS:-}" = true ] && NO_VNC=1
 PASSFILE="$STATE/vnc-password"
 # 5900 on the Mac belongs to macOS Screen Sharing (when it is enabled). The Linux display uses 5902, the Mac Option
 # keyboard mode approved in the TASK 009-B review (see tools/linux-env/session.sh). The former 5901 is switched off.
@@ -59,22 +62,25 @@ ensure_image() {
   docker build -t "$IMAGE" "$ROOT/tools/linux-env"
 }
 
+cpus() { n=$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4); [ "$n" -gt 4 ] && n=4; echo "$n"; }   # max 4 (runner: 4)
 container_running() { [ "$(docker inspect -f '{{.State.Running}}' "$NAME" 2>/dev/null)" = true ]; }
 
 ensure_container() {
   if container_running; then return 0; fi
   docker rm "$NAME" >/dev/null 2>&1 || true   # only our own stopped container of the same name
-  [ -s "$PASSFILE" ] || make_password
+  if [ "$NO_VNC" = 1 ]; then PUBLISH=""; else PUBLISH="-p 127.0.0.1:${MAC_PORT}:5901"; [ -s "$PASSFILE" ] || make_password; fi
   echo "Starting container ${NAME}…"
-  docker run -d --rm --name "$NAME" \
-    --memory 3g --memory-swap 3g --cpus 4 --pids-limit 512 \
+  # shellcheck disable=SC2086
+  docker run -d --rm --name "$NAME" -e MP_NO_VNC="$NO_VNC" \
+    --memory 3g --memory-swap 3g --cpus "$(cpus)" --pids-limit 512 \
     --cap-drop ALL --security-opt no-new-privileges \
-    -p "127.0.0.1:${MAC_PORT}:5901" \
+    $PUBLISH \
     -v "$SRC:/src/linux-smoke:ro" \
     -v "$ROOT/apps/linux:/src/linux:ro" -v "$ROOT/shared:/src/shared:ro" \
     -v "$ROOT/design/assets/fonts:/src/fonts:ro" -v "$ROOT/$GOLDEN:/src/golden/mochi-v2-cells.json:ro" \
     "$IMAGE" >/dev/null
   wait_for 30 "virtual display :1" docker exec "$NAME" xdotool getdisplaygeometry
+  [ "$NO_VNC" = 1 ] && return 0
   install_password
   wait_for 30 "VNC server" sh -c "[ \$(docker exec $NAME pgrep -c -x x11vnc) -eq 1 ]"
   wait_for 30 "VNC port 127.0.0.1:${MAC_PORT} on this Mac" nc -z 127.0.0.1 "$MAC_PORT"
@@ -166,7 +172,7 @@ case "${1:-run}" in
     A=$(start_mvp "$@")
     T1=$(now)
     echo "OK: Métro Pocket window shown ($MODE start: $(python3 -c "print(f'{($T1-$T0):.1f}')") s total, app ${A} s)"
-    print_vnc ;;
+    [ "$NO_VNC" = 1 ] && echo "headless: no VNC (Xvfb only)" || print_vnc ;;
   restart-app) container_running || die "container not running (sh scripts/linux-env.sh run)"; shift
            stop_app; echo "OK: Métro Pocket window shown in $(start_mvp "$@") s" ;;
   smoke)   container_running || die "container not running (sh scripts/linux-env.sh run)"; build_app; stop_mvp

@@ -27,6 +27,10 @@ echo "keyboard map loaded"
 # Clipboard bridge (see tools/linux-env/clipbridge.c).
 metro-pocket-clipbridge &
 
+# Headless CI (TASK 015-D, MP_NO_VNC=1 from scripts/linux-env.sh on a GitHub runner): no VNC server at all, only
+# the virtual display, the keyboard map and the clipboard bridge; the tests drive the app with xdotool.
+if [ "${MP_NO_VNC:-0}" = 1 ]; then echo "vnc disabled (headless CI)"; wait $XPID; exit $?; fi
+
 i=0; until [ -s "$HOME/.vnc/passwd" ]; do i=$((i + 1)); [ $i -gt 240 ] && { echo "ERROR: no VNC password" >&2; exit 1; }; sleep 0.5; done
 # X11VNC_AVOID_WINDOWS=never: x11vnc 0.9.16 otherwise waits until a viewer has been connected 45 s before it
 # creates its clipboard window (a workaround for old login managers); until then copy/paste does nothing.
