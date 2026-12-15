@@ -218,6 +218,8 @@ class MetroPocketUiTest {
 
     @Test fun demoClockPauseResumeAndRestart() {
         launch("reset" to true, "pause" to true, "lang" to "en", "screen" to "settings")
+        // TASK 015-C INTENTIONAL FAILURE (test branch only, never merged): the clock must not read 99:99
+        tag("demo-clock").assertTextContains("99:99")
         tag("demo-clock-status").performScrollTo().assertTextContains("paused", substring = true)
         click("demo-pause")
         tag("demo-clock-status").assertTextContains("running", substring = true)
