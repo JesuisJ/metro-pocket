@@ -210,3 +210,5 @@
   - 정식 배포
   - 시연 페이지 Android "CI 9/9" 표기 정정(페이지 재배포 필요)
 - **상태:** 추가 TASK 없이 대기
+
+<!-- TASK 015-E gate test: docs-only change (never merged) -->
