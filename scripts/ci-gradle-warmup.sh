@@ -12,12 +12,16 @@ LOG="$(mktemp)"; trap 'rm -f "$LOG"' EXIT
 n=1
 while :; do
   # "help" configures both projects: Gradle distribution, settings and every build plugin are downloaded.
-  if "$P/gradlew" -p "$P" --console=plain --no-daemon help > "$LOG" 2>&1; then
+  # --info goes to the log only; on an error its download lines show which repository / URL / status failed.
+  # From the 2nd attempt on, --refresh-dependencies ignores a cached "not found" result of the previous attempt.
+  R=""; [ $n -gt 1 ] && R="--refresh-dependencies"
+  if "$P/gradlew" -p "$P" --console=plain --no-daemon --info $R help > "$LOG" 2>&1; then
     echo "Gradle warm-up: OK (attempt $n)"; exit 0
   fi
   if grep -qiE "could not resolve plugin artifact|Could not (GET|HEAD|resolve)|Connection (reset|refused)|timed out|Received status code (4(08|29)|5[0-9][0-9])|Premature end|Remote host terminated" "$LOG" \
      && ! grep -q "Dependency verification failed" "$LOG"; then
-    echo "Gradle warm-up: network/download error on attempt $n:"; grep -iE "could not|status code|timed out|wrong" "$LOG" | head -8 | sed 's/^/  /'
+    echo "Gradle warm-up: network/download error on attempt $n:"
+    grep -iE "could not|status code|timed out|wrong|HTTP/|handshake|SSL|Connect|refused|reset|Resource missing|Received" "$LOG" | grep -v "^Resource missing. \[HTTP GET: https://dl.google.com" | head -25 | cut -c1-300 | sed 's/^/  /'
     [ $n -ge 3 ] && { echo "Gradle warm-up: FAILED after 3 attempts"; exit 1; }
     sleep $((20 * n)); n=$((n + 1)); continue
   fi

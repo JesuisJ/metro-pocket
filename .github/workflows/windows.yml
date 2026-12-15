@@ -3,34 +3,16 @@
 # A green build is NOT reported as a GUI success: the UI probe checks the window, input and screenshots separately.
 name: windows
 
+# Called by .github/workflows/ci.yml (quality gate) when a change needs this area (scripts/ci-changes.py lists
+# the paths), or started by hand. No push / pull_request trigger of its own, so nothing runs twice (TASK 015-E).
 on:
-  push:
-    branches: [main, "task-*"]
-    paths:
-      - "apps/windows/**"
-      - "shared/**"
-      - ".gitattributes"
-      - "design/assets/fonts/**"
-      - "apps/macos/Tests/MetroPocketUITests/Golden/mochi-v2-cells.json"
-      - ".github/workflows/windows.yml"
-  pull_request:
-    paths:
-      - "apps/windows/**"
-      - "shared/**"
-      - ".gitattributes"
-      - "design/assets/fonts/**"
-      - "apps/macos/Tests/MetroPocketUITests/Golden/mochi-v2-cells.json"
-      - ".github/workflows/windows.yml"
+  workflow_call:
   workflow_dispatch:
 
-# Read-only token, no secrets used anywhere in this workflow.
 permissions:
   contents: read
 
 # A newer push on the same branch cancels the older run (no piling up of runs).
-concurrency:
-  group: windows-${{ github.ref }}
-  cancel-in-progress: true
 
 env:
   DOTNET_CLI_TELEMETRY_OPTOUT: "1"

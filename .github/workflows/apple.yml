@@ -5,38 +5,15 @@
 # the .app gets an ad-hoc signature and the iOS build runs only on the Simulator.
 name: apple
 
+# Called by .github/workflows/ci.yml (quality gate) when a change needs this area (scripts/ci-changes.py lists
+# the paths), or started by hand. No push / pull_request trigger of its own, so nothing runs twice (TASK 015-E).
 on:
-  push:
-    branches: [main, "task-*"]
-    paths:
-      - "apps/macos/**"
-      - "apps/ios/**"
-      - "shared/**"
-      - ".gitattributes"
-      - "design/assets/fonts/**"
-      - "scripts/build-macos-app.sh"
-      - "scripts/test-ios-ui.sh"
-      - "scripts/sync-shared.sh"
-      - ".github/workflows/apple.yml"
-  pull_request:
-    paths:
-      - "apps/macos/**"
-      - "apps/ios/**"
-      - "shared/**"
-      - ".gitattributes"
-      - "design/assets/fonts/**"
-      - "scripts/build-macos-app.sh"
-      - "scripts/test-ios-ui.sh"
-      - "scripts/sync-shared.sh"
-      - ".github/workflows/apple.yml"
+  workflow_call:
   workflow_dispatch:
 
 permissions:
   contents: read
 
-concurrency:
-  group: apple-${{ github.ref }}
-  cancel-in-progress: true
 
 jobs:
   macos:
