@@ -193,7 +193,12 @@ final class MetroPocketiOSUITests: XCTestCase {
             XCTAssertEqual(XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: ready, object: icon)], timeout: 10),
                            .completed, "\(step): app icon not tappable")
             icon.tap()
-            XCTAssertTrue(app.wait(for: .runningForeground, timeout: 15), "\(step): app did not come back")
+            // Diagnostics only (TASK 015-F): on a CI failure, record the app state and the screen at that moment.
+            if !app.wait(for: .runningForeground, timeout: 15) {
+                let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+                shot.name = "\(step)-not-foreground"; shot.lifetime = .keepAlways; add(shot)
+                XCTFail("\(step): app did not come back, state=\(app.state.rawValue) (1 notRunning, 2 bg suspended, 3 bg, 4 fg)")
+            }
             XCTAssertTrue(app.staticTexts["mochi-bubble"].waitForExistence(timeout: 10), "\(step): no Home content")
         }
         func assertAddressKept(_ step: String) {
