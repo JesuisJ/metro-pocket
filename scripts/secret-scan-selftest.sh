@@ -1,5 +1,6 @@
 #!/bin/sh
-# Self-test for scripts/secret-scan.sh (TASK 011-E). Proves the scan blocks a PRIM key before it can be pushed.
+# Self-test for scripts/secret-scan.sh (TASK 011-E, 015-B). Proves the scan blocks a PRIM key and personal identity
+# values before they can be pushed, and passes a normal cloud container (user root, host vm, noreply e-mails).
 #   sh scripts/secret-scan-selftest.sh      # exit 0 only if every case behaves as expected
 # Each case runs the real scanner in a throwaway Git repository under a temporary folder. The fake keys are
 # random values generated at run time (prefixed FAKE), so neither this file nor its output holds a key, and
@@ -71,6 +72,73 @@ repo history; echo "PRIM_API_KEY=$FAKE" > old.txt; commit; git rm -q old.txt; co
 expect "fake key committed then deleted (still in history) → blocked" 1 "credential pattern"
 repo identity; git -c user.email=someone@example.com commit -q --allow-empty -m personal
 expect "commit author is not a noreply address → blocked" 1 "commit identity is not a noreply address"
+
+# ---- Machine identity (TASK 015-B). The scanner normally reads the e-mail, user and host of the machine it runs on;
+# MP_SCAN_SELFTEST=1 lets these cases give test values instead (random, so no real name is written here).
+PUSER="u$(python3 -c 'import secrets; print(secrets.token_hex(4))')"     # a personal-looking user name
+PHOST="h$(python3 -c 'import secrets; print(secrets.token_hex(4))')-mbp" # a personal-looking host name
+PMAIL="$PUSER@example.org"                                              # a personal (non-noreply) e-mail
+# idexpect <label> <0|1> [HIT text] <email> <user> <host>: like expect, with machine identity values
+idexpect() {
+  out="$(MP_SCAN_SELFTEST=1 MP_SCAN_EMAIL="$4" MP_SCAN_USER="$5" MP_SCAN_HOST="$6" sh "$SCAN" 2>&1)"; code=$?
+  if [ "$2" = 0 ]; then
+    if [ $code -eq 0 ] && echo "$out" | grep -q '^SECRET SCAN: CLEAN$'; then ok "$1"; else ko "$1"; echo "$out" | grep '^HIT' | sed 's/^/      /'; fi
+  else
+    if [ $code -ne 0 ] && echo "$out" | grep -qF "HIT: $3"; then ok "$1"; else ko "$1 (exit $code)"; fi
+  fi
+  for v in "$PUSER" "$PHOST"; do echo "$out" | grep -qF "$v" && ko "$1: identity value printed by the scanner"; done
+  cd "$W" || exit 2
+}
+# a file that looks like a PNG and carries the given text (like a screenshot with a name in its metadata)
+png() { printf '\211PNG\r\n\032\n%s\000tEXt%s\000' "$2" "$2" > "$1"; }
+
+repo cloud
+cat > ci.sh <<'EOF'
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"   # the word root, and the letters vm as in "nvm", "jvm"
+# runs as root on a vm; Co-Authored-By: Claude <noreply@anthropic.com>
+EOF
+png shot.png "root vm runner"; commit
+git -c user.name=Claude -c user.email=noreply@anthropic.com commit -q --allow-empty -m "cloud commit"
+idexpect "cloud container (user root, host vm, git e-mail noreply@anthropic.com), words root/vm in files and images → CLEAN" 0 "" "noreply@anthropic.com" root vm
+repo runner; echo "runner ubuntu localhost" > notes.txt; commit
+idexpect "generic runner values (user runner, host localhost) → CLEAN" 0 "" "" runner localhost
+repo user-in-text; echo "see the log of $PUSER for details" > notes.md; commit
+idexpect "personal user name inside a committed file → blocked" 1 "local identity value" "" "$PUSER" "$PHOST"
+repo host-in-text; echo "built on $PHOST" > build.txt; commit
+idexpect "personal host name inside a committed file → blocked" 1 "local identity value" "" root "$PHOST"
+repo mail-in-text; echo "contact: $PMAIL" > README.txt; commit
+idexpect "personal git e-mail inside a committed file → blocked" 1 "local identity value" "$PMAIL" root vm
+repo user-in-image; png screen.png "$PUSER"; commit
+idexpect "personal user name inside a committed image → blocked" 1 "identity text inside" "" "$PUSER" vm
+repo path-in-text; echo "cd /Users/$PUSER/projects" > howto.md; commit
+idexpect "personal home path /Users/<name> inside a file → blocked (also in a cloud container)" 1 "local filesystem path" "noreply@anthropic.com" root vm
+repo home-path; echo "log: /home/$PUSER/app.log" > run.log; git add -f run.log; git -c user.email=0+test@users.noreply.github.com commit -qm case
+idexpect "Linux home path /home/<name> → blocked" 1 "local filesystem path" "" root vm
+repo key-in-cloud; echo "PRIM_API_KEY=$FAKE" > config.txt; commit
+idexpect "fake key committed from a cloud container → blocked" 1 "credential pattern" "noreply@anthropic.com" root vm
+repo web-merge
+GIT_COMMITTER_EMAIL=noreply@github.com GIT_COMMITTER_NAME=GitHub git -c user.email=0+test@users.noreply.github.com commit -q --allow-empty -m "Merge pull request #1"
+idexpect "merge committed by GitHub (committer noreply@github.com, pull-request test merge or web merge) → CLEAN" 0 "" "" root vm
+repo github-lookalike; git -c user.email=someone@github.com commit -q --allow-empty -m "not GitHub's noreply"
+idexpect "commit author someone@github.com (not the noreply address) → blocked" 1 "commit identity is not a noreply address" "" root vm
+repo root-mail; git -c user.email=root@vm commit -q --allow-empty -m "container default identity"
+idexpect "commit author root@vm (container default, not noreply) → blocked" 1 "commit identity is not a noreply address" "noreply@anthropic.com" root vm
+
+# ---- The test hooks cannot switch the real scan's personal-data checks off (TASK 015-B review)
+cd "$ROOT" || exit 2
+out="$(MP_SCAN_SELFTEST=1 MP_SCAN_EMAIL= MP_SCAN_USER= MP_SCAN_HOST= sh "$SCAN" 2>&1)"; code=$?
+if [ $code -ne 0 ] && echo "$out" | grep -q '^ERROR: MP_SCAN_SELFTEST is only for'; then ok "MP_SCAN_SELFTEST=1 on the project repository → refused, exit $code (no bypass)"; else ko "MP_SCAN_SELFTEST=1 on the project repository was not refused (exit $code)"; fi
+out="$(MP_SCAN_SELFTEST=0 sh "$SCAN" 2>&1)"; code=$?
+if [ $code -ne 0 ] && echo "$out" | grep -q '^ERROR: MP_SCAN_SELFTEST is only for'; then ok "MP_SCAN_SELFTEST set to any value on the project repository → refused"; else ko "MP_SCAN_SELFTEST=0 on the project repository was not refused (exit $code)"; fi
+cd "$W" || exit 2
+repo fake-actions; echo "see the log of $PUSER for details" > notes.md; commit
+if [ "$(id -un)" != runner ]; then
+  out="$(GITHUB_ACTIONS=true RUNNER_ENVIRONMENT=github-hosted MP_SCAN_SELFTEST=1 MP_SCAN_USER="$PUSER" MP_SCAN_HOST="$PHOST" sh "$SCAN" 2>&1)"; code=$?
+  if [ $code -ne 0 ] && echo "$out" | grep -qF "HIT: local identity value"; then ok "GITHUB_ACTIONS=true faked outside a GitHub runner → personal user name still blocked"; else ko "faked GITHUB_ACTIONS switched the identity check off (exit $code)"; fi
+else
+  echo "SKIP  faked-GITHUB_ACTIONS case: this is a real GitHub-hosted runner (identity checks are local-only here by design; not counted)"
+fi
+cd "$W" || exit 2
 
 echo "$PASS passed, $FAIL failed"
 [ $FAIL -eq 0 ]

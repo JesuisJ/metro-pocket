@@ -38,21 +38,48 @@ HITS=$(grep -noiE "[A-Za-z0-9._%+-]+@(gmail|icloud|naver|daum|hanmail|yahoo|hotm
 [ -n "$HITS" ] && report "personal e-mail address" "$HITS"
 # 5) This machine's identity (values not printed). On a CI runner these are the runner's own generic values
 #    ("runner", a random host name), which are not personal data, so checks 5 and 7 use them only locally.
-LOCAL_IDS=1; [ "${GITHUB_ACTIONS:-}" = true ] && LOCAL_IDS=0
-[ $LOCAL_IDS -eq 1 ] && for V in "$(git config --global user.email 2>/dev/null)" "$(id -un)" "$(scutil --get LocalHostName 2>/dev/null || hostname -s)"; do
-  [ -z "$V" ] && continue
-  # The GitHub noreply address is the required commit identity (check 6) and appears in every
-  # "Author:" line of the history, so it is not personal data here.
-  case "$V" in *@users.noreply.github.com) continue ;; esac
+#    Elsewhere (a Mac, a Claude Code cloud container) the values are collected at run time; generic environment
+#    values that identify nobody are skipped (TASK 015-B): the allowed commit identities of check 6 and a short
+#    exact list of shared account/host names ("root", "vm" in a cloud container). Any other user, host or e-mail
+#    value is still searched for.
+# noreply@github.com is GitHub's own committer for pull-request test merges and merges made on github.com.
+ALLOWED_EMAIL_RE='@users\.noreply\.github\.com$|^noreply@anthropic\.com$|^noreply@github\.com$'   # check 6 uses the same list
+GENERIC_IDS=" root runner ubuntu vm localhost "
+# Skipped only on a real GitHub-hosted runner (runner user "runner", RUNNER_ENVIRONMENT=github-hosted). Setting
+# GITHUB_ACTIONS=true on a Mac or in a cloud container does not switch the identity checks off.
+LOCAL_IDS=1
+[ "${GITHUB_ACTIONS:-}" = true ] && [ "${RUNNER_ENVIRONMENT:-}" = github-hosted ] && [ "$(id -un)" = runner ] && LOCAL_IDS=0
+# Self-test hook: scripts/secret-scan-selftest.sh replaces the machine values with test values (MP_SCAN_SELFTEST=1).
+# Fail closed: the hook works only in a throwaway repository, never in the repository that holds this scanner, so it
+# cannot be used to skip the personal-data checks of the real scan (the scan stops with an error instead).
+SCANNER_REPO=$(cd "$(dirname "$0")" && git rev-parse --show-toplevel 2>/dev/null)
+if [ -n "${MP_SCAN_SELFTEST:-}" ] && [ "$(pwd -P)" = "$(cd "$SCANNER_REPO" 2>/dev/null && pwd -P)" ]; then
+  echo "ERROR: MP_SCAN_SELFTEST is only for scripts/secret-scan-selftest.sh in a throwaway repository"
+  echo "SECRET SCAN: FAILED - do not push"; exit 3
+fi
+if [ "${MP_SCAN_SELFTEST:-}" = 1 ]; then
+  ID_EMAIL=${MP_SCAN_EMAIL:-}; ID_USER=${MP_SCAN_USER:-}; ID_HOST=${MP_SCAN_HOST:-}; LOCAL_IDS=1
+else
+  ID_EMAIL=$(git config --global user.email 2>/dev/null); ID_USER=$(id -un); ID_HOST=$(scutil --get LocalHostName 2>/dev/null || hostname -s)
+fi
+personal() { # personal <value>: true if the value could identify a person or a personal machine
+  [ -n "$1" ] || return 1
+  printf '%s\n' "$1" | grep -qE "$ALLOWED_EMAIL_RE" && return 1
+  case "$GENERIC_IDS" in *" $1 "*) return 1 ;; esac
+  return 0
+}
+[ $LOCAL_IDS -eq 1 ] && for V in "$ID_EMAIL" "$ID_USER" "$ID_HOST"; do
+  personal "$V" || continue
   HITS=$(grep -nF "$V" "$TMP")
   [ -n "$HITS" ] && report "local identity value" "$HITS"
 done
 # 6) Commit identities must be the GitHub noreply address
-BAD=$(git log --all --format="%ae%n%ce" | sort -u | grep -vE "@users\.noreply\.github\.com$|^noreply@anthropic\.com$")
+BAD=$(git log --all --format="%ae%n%ce" | sort -u | grep -vE "$ALLOWED_EMAIL_RE")
 [ -n "$BAD" ] && { echo "HIT: commit identity is not a noreply address"; FOUND=1; }
 # 7) Text embedded in committed images / binaries
 for f in $(git ls-files '*.png' '*.jpg' '*.jpeg' '*.pdf'); do
-  if [ $LOCAL_IDS -eq 1 ]; then IDS="$(id -un) $(scutil --get LocalHostName 2>/dev/null || hostname -s)"; else IDS=""; fi
+  IDS=""
+  if [ $LOCAL_IDS -eq 1 ]; then for V in "$ID_USER" "$ID_HOST"; do personal "$V" && IDS="$IDS $V"; done; fi
   for V in $IDS "/Users/"; do
     [ -n "$V" ] && strings "$f" | grep -qF "$V" && { echo "HIT: identity text inside $f"; FOUND=1; }
   done
