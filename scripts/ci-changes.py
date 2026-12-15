@@ -34,7 +34,7 @@ AREA_PATHS = {
              ".github/workflows/pages.yml"],
 }
 AREAS = list(AREA_PATHS)                                                   # gate order; secrets is always on
-EVERYTHING = ["shared/**", ".gitattributes", "scripts/ci-changes.py", ".github/workflows/ci.yml"]
+EVERYTHING = ["shared/**", ".gitattributes", "scripts/ci-changes.py", "scripts/ci-artifact-info.py", ".github/workflows/ci.yml"]
 
 
 def glob_re(pattern):

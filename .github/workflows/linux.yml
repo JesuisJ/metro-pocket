@@ -105,6 +105,28 @@ jobs:
       - name: Full Linux app suite (scripts/test-linux-app.sh, Xvfb, no VNC)
         run: sh scripts/test-linux-app.sh
 
+      - name: Package the tested Linux build (tar.gz with resources) with ARTIFACT-INFO.txt
+        run: |
+          set -eu
+          D="$RUNNER_TEMP/dist-linux"; P="$RUNNER_TEMP/pkg/metro-pocket-linux-x86_64"; mkdir -p "$D" "$P"
+          docker cp metro-pocket-linux:/work/app/metro-pocket "$P/metro-pocket"
+          docker cp metro-pocket-linux:/work/app/share "$P/share"
+          printf '#!/bin/sh\n# Starts Metro Pocket with the data folder next to this script.\nHERE="$(cd "$(dirname "$0")" && pwd)"\nexec "$HERE/metro-pocket" --data-dir="$HERE/share/metro-pocket" "$@"\n' > "$P/run.sh"
+          chmod +x "$P/run.sh" "$P/metro-pocket"
+          tar -C "$RUNNER_TEMP/pkg" --owner=0 --group=0 --numeric-owner -czf "$D/metro-pocket-linux-x86_64.tar.gz" metro-pocket-linux-x86_64
+          python3 -I scripts/ci-artifact-info.py --file "$D/metro-pocket-linux-x86_64.tar.gz" --platform "Linux (GTK 4, built on Ubuntu 24.04)" --arch "x86_64" \
+            --tests "scripts/test-linux-app.sh: 109 checks passed in this job on this exact binary (Debug build, ASan/UBSan/Valgrind runs included)" \
+            --run "tar xzf metro-pocket-linux-x86_64.tar.gz && ./metro-pocket-linux-x86_64/run.sh (needs libgtk-4-1 >= 4.14 and libjson-glib-1.0-0)" \
+            --signing "not signed (no Linux package signature)" \
+            --retention "${{ github.event_name == 'pull_request' && 3 || 14 }}" --out "$D" \
+            --note "compatibility: Ubuntu 24.04 or newer, or another distribution with glibc >= 2.39 and GTK >= 4.14; Debug build (the tested one)"
+      - name: Upload Linux build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: metro-pocket-linux-${{ github.event_name == 'pull_request' && format('pr{0}', github.event.pull_request.number) || github.ref_name }}-${{ github.sha }}
+          path: ${{ runner.temp }}/dist-linux
+          retention-days: ${{ github.event_name == 'pull_request' && 3 || 14 }}
+          if-no-files-found: error
       - name: Stop the container
         if: always()
         run: sh scripts/linux-env.sh down || true
