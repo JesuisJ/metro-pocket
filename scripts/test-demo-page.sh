@@ -8,8 +8,12 @@
 set -e
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 DEMO="$ROOT/docs/demo"
-CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
-[ -x "$CHROME" ] || { echo "Google Chrome not found at $CHROME"; exit 2; }
+# CHROME: path of the Chrome binary (TASK 015-D). Default: the Mac app; on a GitHub Ubuntu runner the workflow sets
+# CHROME to the preinstalled google-chrome. CHROME_FLAGS: extra flags (the runner needs --no-sandbox: Ubuntu 24.04
+# blocks the unprivileged user namespaces of Chrome's sandbox; the page is local and every network host stays blocked).
+CHROME="${CHROME:-/Applications/Google Chrome.app/Contents/MacOS/Google Chrome}"
+CHROME_FLAGS="${CHROME_FLAGS:-}"
+[ -x "$CHROME" ] || { echo "Google Chrome not found at $CHROME (set CHROME)"; exit 2; }
 PROFILE=$(mktemp -d)
 trap 'rm -rf "$PROFILE"' EXIT
 RULES="MAP * ~NOTFOUND"
@@ -31,7 +35,8 @@ case "$1" in
         CHECKER="http://127.0.0.1:$PORT/__test/demo-test.html"
         BASE="/" ;;
 esac
-run() { "$CHROME" --headless=new --host-resolver-rules="$RULES" --user-data-dir="$PROFILE" \
+# shellcheck disable=SC2086
+run() { "$CHROME" $CHROME_FLAGS --headless=new --host-resolver-rules="$RULES" --user-data-dir="$PROFILE" \
   --allow-file-access-from-files --disable-gpu --hide-scrollbars --no-first-run --lang=fr-FR "$@" 2>/dev/null; }
 enc() { python3 -I -c "import urllib.parse,sys;print(urllib.parse.quote(sys.argv[1],safe=''))" "$1"; }
 
