@@ -48,7 +48,7 @@ lines = [
 if a.note:
     lines.append(f"note:          {a.note}")
 os.makedirs(a.out, exist_ok=True)
-with open(os.path.join(a.out, "ARTIFACT-INFO.txt"), "w", encoding="utf-8") as f:
+with open(os.path.join(a.out, "ARTIFACT-INFO.txt"), "w", encoding="utf-8", newline="\n") as f:  # LF on every OS (the Windows runner wrote CRLF)
     f.write("\n".join(lines) + "\n")
 print("\n".join(lines))
 if "GITHUB_STEP_SUMMARY" in env:

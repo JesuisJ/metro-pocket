@@ -482,3 +482,11 @@ Claude Code: 파일 생성/수정, 실행, 테스트, Git 및 문서 관리.
   - 문서 정정 push(`5bbcb76`), #33 종료, #26 보류, Dependabot alerts 켜기를 끝냈다. 결과는 TEST_REPORT FINAL CLOSEOUT 절에 있다.
   - DEMO 버전 개발은 사용자 승인으로 일시 종료한다.
 - **배운 점 37:** 보안 도구를 켰다는 사실만으로 "취약점 0건"이라고 쓰지 않는다. 이번에도 Dependabot이 실제로 인식한 의존성 목록을 확인했고, 감시 범위 밖인 Android Gradle 의존성을 함께 적었다.
+
+## TASK 015 — Mac 없이 동작하는 CI/CD (2026-12-15, Issue #34~#40)
+- **목표:** 요청 → 코드 → push → PR → CI → 실패 로그 확인 → 수정 → 재검사 → (휴대폰) 병합 → artifact·배포를 Mac 없이 수행.
+- **진행 방식:** TASK별 브랜치·worktree로 병렬 진행(015-C·015-D·015-E·015-F·015-H). 서로 다른 파일을 맡겨 충돌을 피했다. 의도적 실패는 병합하지 않는 시험 브랜치/PR(#46·#47·#48·#50, `task-015c-intentional-fail`, `task-015d-pages-trigger-test`)에서만 만들었다.
+- **승인 정책:** PO의 Autonomous Execution Policy에 따라 일반 PR은 조건(필수 CI 통과, 비밀정보 검사 CLEAN, 자체 리뷰, main과 충돌 없음, 보안 약화 없음)을 만족하면 Claude가 병합했다. 비밀정보 검사기(#41)와 쓰기 권한(#42)은 PO 조건부 승인 후 병합했다.
+- **클라우드 세션:** 읽기(Actions 로그 조회)는 됐고, push·Issue 댓글은 Claude GitHub App이 없어 403이었다. 403은 우회하지 않았다. App 연결 후 015-G에서 다시 검증한다.
+- **CI에서 처음 드러난 문제:** 클라우드 컨테이너의 일반 값(root, vm) 오탐, GitHub 테스트 병합 commit의 `noreply@github.com`, Android 키보드 테스트의 창 포커스 경합, Maven Central HTTP 429·Kotlin plugin 다운로드 실패, 에뮬레이터 System UI ANR, iOS 시뮬레이터 Home 입력 누락. 각각 원인을 로그로 확인하고 고쳤다. 테스트 기준은 낮추지 않았다.
+- 결과와 run 링크: [TEST_REPORT.md](TEST_REPORT.md) TASK 015 절, 구조: [CI_CD_GUIDE.md](CI_CD_GUIDE.md)

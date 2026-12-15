@@ -1225,3 +1225,81 @@ commit `c94561b`. push 전 `sh scripts/secret-scan.sh` → `SECRET SCAN: CLEAN`,
   - 화면 낭독기 검증
   - TASK 012-C·012-D·013·014-E
 - **이번에 하지 않은 것:** 시연 페이지의 Android 표기 정정과 재배포(지시에 따라 보류).
+
+## 2026-12-15 — TASK 015: Mac 없이 동작하는 CI/CD (Issue #34~#40)
+
+모든 run은 공개 저장소의 무료 표준 GitHub-hosted runner에서 실행했다. 링크 형식: `https://github.com/JesuisJ/metro-pocket/actions/runs/<run>`.
+
+### 015-B 비밀정보 검사 — 클라우드 오탐과 우회 방지 (#34, PR #41)
+| 검사 | 환경 | 결과 |
+|---|---|---|
+| 이전 검사기 | 실제 클라우드 컨테이너(root, vm) | ❌ FAILED (일반 값 오탐) |
+| 새 검사기 | 실제 클라우드 컨테이너 | ✅ CLEAN |
+| self-test | Mac | ✅ 29/29 |
+| self-test | GitHub runner | ✅ 28 + SKIP 1(가짜 `GITHUB_ACTIONS` 사례는 실제 runner에서 해당 없음) |
+| `MP_SCAN_SELFTEST`를 실제 저장소에서 사용 | Mac | ✅ exit 3, `SECRET SCAN: FAILED` |
+| 클라우드 세션 쓰기 | 클라우드 | ❌ push·Issue 댓글 403 (Claude GitHub App 미연결, 우회하지 않음) |
+
+### 015-C Android 에뮬레이터 CI (#35, PR #44)
+| 검사 | run | 결과 |
+|---|---|---|
+| 의도적 실패(`task-015c-intentional-fail`, 병합 안 함) | 49469909523 | ✅ 실패 검출: `demoClockPauseResumeAndRestart` → `ANDROID TESTS: FAILED` |
+| 연속 3회(attempt 1·2·3) | 49476396003 | ✅ 3/3: UI 9/9, 실행 검사 39/39, 부팅 18~30초 |
+
+### 015-D Linux·시연 페이지·Pages·의존성 (#36, PR #42·#43)
+| 검사 | run | 결과 |
+|---|---|---|
+| Linux 전체 GUI(headless Xvfb) | 49466763927 | ✅ 109/109 |
+| 시연 페이지(Ubuntu Chrome) | `demo-page` | ✅ 76/76 |
+| Pages 트리거(스크린샷만 바뀐 시험 브랜치, 병합 안 함) | 49468526090 | ✅ 빌드 76/76, 배포는 환경 보호 규칙으로 거부(main만 허용) |
+| main Pages 배포 | 49476540051 | ✅ 76/76 → 배포 성공, 공개 URL 76/76 |
+| Android 의존성 제출(main) | 49475949316 | ✅ 패키지 182개 제출, Dependabot 경고 0건 |
+
+### 015-E quality gate와 main ruleset (#37, PR #45)
+| 검사 | PR / run | 결과 |
+|---|---|---|
+| Linux 이미지 경로를 깨뜨림 | #46 / 49482497735 | ✅ demo 실패 → gate FAILED |
+| 문서만 변경 | #47 / 49482505264 | ✅ 모든 영역 skipped → gate PASSED |
+| 실행 중 취소 | #48 / 49482516083 | ✅ demo cancelled → gate FAILED |
+| 전체 영역 실행 | #45 / 49486237063 | ✅ 13개 job 모두 success, gate success |
+| main 직접 push | — | ✅ 거부: `GH013 … Changes must be made through a pull request` |
+| 실패 PR 병합 시도 | #50 | ✅ `BLOCKED`, `the base branch policy prohibits the merge`, 우회 주체 0 |
+
+### 015-F 5개 플랫폼 테스트 artifact (#38, PR #49)
+| 검사 | run | 결과 |
+|---|---|---|
+| PR #49 최종 | 49502826480 | ✅ 모든 job success, artifact 5개(PR, 3일 보관) |
+| main(병합 commit `32dabb2`) | 49520283752 (attempt 2) | ✅ 14개 job 모두 success, gate success, artifact 5개 |
+
+main artifact를 내려받아 `ARTIFACT-INFO.txt`의 SHA-256과 실제 파일을 비교했다(Mac `shasum -a 256`).
+
+| 플랫폼 | 파일 | 크기 | SHA-256 일치 | 보관 |
+|---|---|---|---|---|
+| macOS | `MetroPocket-macos.zip` | 0.6 MiB | ✅ | 14일 |
+| iOS | `MetroPocketiOS-simulator.zip` (arm64 시뮬레이터) | 1.0 MiB | ✅ | 14일 |
+| Android | `MetroPocket-android-debug.apk` | 9.3 MiB | ✅ | 14일 |
+| Linux | `metro-pocket-linux-x86_64.tar.gz` | 0.2 MiB | ✅ | 14일 |
+| Windows | `MetroPocket-win-x64.zip` | 65.6 MiB | ✅ (`.sha256` 파일과도 일치) | 14일 |
+
+**CI에서 고친 문제(앱 결함 아님, 테스트 기준 유지):**
+- Maven Central HTTP 429 → 0개 테스트 실행(main run 49491583375): runner 전용 미러와 다운로드 재시도
+- 에뮬레이터 System UI ANR: 에뮬레이터 1회 재부팅
+- iOS 시뮬레이터 Home 입력 누락(state 4): Home 1회 재입력, 배경 검사 유지. 실패 시 `.xcresult` 보관
+- Windows `ARTIFACT-INFO.txt` 줄바꿈이 CRLF → LF로 통일(015-H)
+
+**GitHub 측 장애(코드 변경 없음, 재실행으로 확인):**
+- main push run 49506801698: job 0개로 실패. 주석: `Internal server error` → 같은 commit을 `workflow_dispatch`로 다시 실행(49520283752)
+- 49520283752 iOS job: `The job was not acquired by Runner of type hosted even after multiple attempts`(macOS arm64 용량 부족) → 실패 job만 재실행
+
+### 015-G 클라우드 세션 전체 주기 (#39) — **차단(Blocked)**
+| 기능 | 결과 | 근거 |
+|---|---|---|
+| Actions run·로그 읽기 | ✅ | 클라우드에서 `gh api actions/runs` 성공 |
+| 비밀정보 검사(클라우드) | ✅ | `root`@`vm`에서 `SECRET SCAN: CLEAN`, exit 0 |
+| `claude/*` push | ❌ | HTTP 403 `Claude doesn't have GitHub access to JesuisJ/metro-pocket` |
+| Issue 댓글 | ❌ | 403 `Resource not accessible by integration` |
+| PR 생성·실패·수정·재검사·휴대폰 병합 | ⏸ 미실행 | push 차단으로 진행 불가 |
+
+- 원인: Claude GitHub App이 이 저장소에 연결되지 않았다. 403은 우회하지 않았다.
+- 같은 주기 중 Mac 없이 가능한 부분은 이미 검증했다: 실패 PR 병합 차단(#50), 통과 PR 병합(#49), main CI·artifact.
+- **완료로 표시하지 않는다.** App 연결 후 다시 실행한다.

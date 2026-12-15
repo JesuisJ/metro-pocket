@@ -116,6 +116,20 @@ Europe/Paris 시간대와 자정 이후 서비스 날짜/DST 고려. 첫 열차�
   - 모든 job에 timeout이 있고, 같은 브랜치의 이전 실행은 concurrency로 취소한다.
 - `shared/**`와 `.gitattributes` 변경은 5개 플랫폼 workflow를 모두 실행한다.
 - **CI에서 못 하는 것:**
-  - Android 에뮬레이터 UI 테스트(`scripts/test-android.sh`, 로컬)
-  - Linux 전체 앱 검사 109개(`scripts/test-linux-app.sh`, 로컬. CI는 축약판 `ci-app-check.sh`)
   - 실제 기기와 화면 낭독기
+  - (TASK 015에서 Android 에뮬레이터 UI 테스트와 Linux 전체 앱 검사 109개를 CI로 옮겼다)
+
+## CI/CD (TASK 015)
+- **진입점은 `ci.yml` 하나다.** 모든 PR과 main push에서 실행된다.
+  - `changes` job이 `scripts/ci-changes.py`로 필요한 영역을 고른다. 이 스크립트의 self-test가 먼저 돈다.
+  - 영역 workflow(`shared`, `apple`, `android`, `linux`, `windows`, `demo-page`)는 `workflow_call`로 호출된다. 비밀정보 검사(`secrets.yml`)는 항상 호출된다.
+  - `quality gate` job(`if: always()`)은 필요한 영역이 모두 `success`이고 나머지가 `skipped`일 때만 통과한다.
+- **main ruleset:** PR 필수, 필수 검사 `quality gate`, 리뷰 0명, force push·삭제 금지, 우회 주체 없음.
+- **새 CI job:**
+  - `android / ui-emulator`: Ubuntu + KVM, `system-images;android-36;default;x86_64`(pixel_7, swiftshader). `scripts/ci-android-emulator.sh`가 부팅 후 기존 `scripts/test-android.sh`를 그대로 실행한다.
+  - `linux / full-gui`: Docker 안 Xvfb만 사용(`MP_NO_VNC=1`, VNC 서버·포트·비밀번호 없음), `scripts/test-linux-app.sh` 109개.
+  - `demo-page.yml`: 원본 페이지와 빌드된 Pages 사이트에 76개 검사.
+  - `android-deps.yml`: main에서만 `contents: write`로 Gradle 의존성 그래프 제출. PR·브랜치는 읽기 전용 생성만.
+- **테스트 artifact:** 검사를 통과한 빌드만 올린다(`scripts/ci-artifact-info.py`가 `ARTIFACT-INFO.txt` 작성). PR 3일, main 14일, 로그 7일.
+- **CI 안정화:** Gradle warm-up(다운로드만 재시도), runner 전용 Maven Central 미러(`scripts/ci-gradle-init.gradle`, SHA-256 검증 유지), System UI ANR 시 에뮬레이터 1회 재부팅, iOS 시뮬레이터 Home 입력 누락 시 1회 재입력. 테스트 자체는 다시 돌리지 않는다.
+- 자세한 사용법: [CI_CD_GUIDE.md](CI_CD_GUIDE.md)

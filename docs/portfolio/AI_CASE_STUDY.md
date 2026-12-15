@@ -225,3 +225,13 @@
   - 권고: 문서 정리 후 DEMO 버전 개발을 일시 종료.
 - 🤝 **마무리(FINAL CLOSEOUT):** 문서 정리, Issue·Project 정리, Dependabot 알림 설정을 했습니다. 결과는 TEST_REPORT의 FINAL CLOSEOUT 절에 있습니다.
 
+## 18. Mac에 묶이지 않는 CI/CD (TASK 015, 2026-12-15)
+- **왜:** 지금까지 Android 에뮬레이터 UI 테스트와 Linux 전체 GUI 검사는 PO의 Mac에서만 돌았다. Mac이 꺼져 있으면 검증도 멈췄다.
+- **한 일:**
+  - 두 검사를 무료 GitHub runner로 옮겼다(Android: Ubuntu + KVM 에뮬레이터, Linux: Docker 안 headless Xvfb). 로컬 스크립트를 그대로 재사용해 결과가 같다는 것을 확인했다(UI 9/9, Linux 109/109).
+  - 모든 검사를 하나의 필수 검사 `quality gate`로 묶고 main을 ruleset으로 보호했다. 실패한 PR은 실제로 병합이 거부됐다.
+  - 통과한 빌드를 5개 플랫폼 테스트 artifact로 남겼다.
+- **배운 점:**
+  - "통과"를 믿기 전에 "실패를 잡는지"부터 확인해야 한다. 의도적 실패 브랜치로 gate가 실패·취소를 모두 실패로 판정하는지 먼저 증명했다. Gradle은 UI 테스트가 실패해도 종료 코드 0을 낸 적이 있었고, 결과 XML 검사가 이를 잡았다.
+  - 클라우드에서 처음 돌린 검사는 Mac에서 보이지 않던 가정을 드러냈다(사용자 이름 root, 테스트 병합 commit의 작성자, 네트워크 429). 기준을 낮추지 않고 원인별로 고쳤다.
+  - 권한 문제(403)는 우회하지 않고 PO가 직접 연결할 항목으로 분리했다.
