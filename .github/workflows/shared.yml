@@ -3,34 +3,15 @@
 # The per-platform workflows also run on shared/** changes and compare their own core with shared/expected/sweep.txt.
 name: shared
 
+# Called by .github/workflows/ci.yml (quality gate) when a change needs this area (scripts/ci-changes.py lists
+# the paths), or started by hand. No push / pull_request trigger of its own, so nothing runs twice (TASK 015-E).
 on:
-  push:
-    branches: [main, "task-*"]
-    paths:
-      - "shared/**"
-      - ".gitattributes"
-      - "apps/**"
-      - "docs/DESIGN.md"
-      - "scripts/reference-sweep.py"
-      - "scripts/check-shared-resources.py"
-      - ".github/workflows/shared.yml"
-  pull_request:
-    paths:
-      - "shared/**"
-      - ".gitattributes"
-      - "apps/**"
-      - "docs/DESIGN.md"
-      - "scripts/reference-sweep.py"
-      - "scripts/check-shared-resources.py"
-      - ".github/workflows/shared.yml"
+  workflow_call:
   workflow_dispatch:
 
 permissions:
   contents: read
 
-concurrency:
-  group: shared-${{ github.ref }}
-  cancel-in-progress: true
 
 jobs:
   resources:

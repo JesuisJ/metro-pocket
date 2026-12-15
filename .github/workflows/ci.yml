@@ -1,0 +1,128 @@
+# Quality gate (TASK 015-E). The one required check for main: "quality gate".
+# - Runs on every pull request (each new commit: the run for the latest commit replaces older ones), on every push to
+#   main (after a merge) and by hand. No path filter on this workflow, so the gate always reports.
+# - job "changes" decides from the changed files which areas are needed (scripts/ci-changes.py); shared/, the gate
+#   itself and its script need every area. The secret scan is always needed.
+# - Each area is a reusable workflow (shared, apple, android, linux, windows, demo-page, secrets), called only if needed.
+# - job "quality gate" always runs last and fails unless every needed area succeeded. A needed area that failed, was
+#   cancelled, timed out or did not run fails the gate; an area that was not needed must show "skipped" (intentional).
+# Standard GitHub-hosted runners only, no secrets, read-only token.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  changes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      shared: ${{ steps.d.outputs.shared }}
+      apple: ${{ steps.d.outputs.apple }}
+      android: ${{ steps.d.outputs.android }}
+      linux: ${{ steps.d.outputs.linux }}
+      windows: ${{ steps.d.outputs.windows }}
+      demo: ${{ steps.d.outputs.demo }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Change detection self-test
+        run: python3 -I scripts/ci-changes.py --self-test
+      - id: d
+        name: Areas needed by this change
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          set -eu
+          case "$EVENT" in
+            pull_request) python3 -I scripts/ci-changes.py --base "$PR_BASE" --head "$PR_HEAD" > areas.txt ;;
+            push) if [ -n "$BEFORE" ] && [ "$BEFORE" != 0000000000000000000000000000000000000000 ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+                    python3 -I scripts/ci-changes.py --base "$BEFORE" --head "$AFTER" > areas.txt
+                  else python3 -I scripts/ci-changes.py --all > areas.txt; fi ;;
+            *) python3 -I scripts/ci-changes.py --all > areas.txt ;;
+          esac
+          cat areas.txt; cat areas.txt >> "$GITHUB_OUTPUT"
+          { echo "### Areas needed"; sed 's/^/- /' areas.txt; echo "- secrets=true (always)"; } >> "$GITHUB_STEP_SUMMARY"
+
+  secrets:
+    uses: ./.github/workflows/secrets.yml
+  shared:
+    needs: changes
+    if: needs.changes.outputs.shared == 'true'
+    uses: ./.github/workflows/shared.yml
+  apple:
+    needs: changes
+    if: needs.changes.outputs.apple == 'true'
+    uses: ./.github/workflows/apple.yml
+  android:
+    needs: changes
+    if: needs.changes.outputs.android == 'true'
+    uses: ./.github/workflows/android.yml
+  linux:
+    needs: changes
+    if: needs.changes.outputs.linux == 'true'
+    uses: ./.github/workflows/linux.yml
+  windows:
+    needs: changes
+    if: needs.changes.outputs.windows == 'true'
+    uses: ./.github/workflows/windows.yml
+  demo:
+    needs: changes
+    if: needs.changes.outputs.demo == 'true'
+    uses: ./.github/workflows/demo-page.yml
+
+  gate:
+    name: quality gate
+    needs: [changes, secrets, shared, apple, android, linux, windows, demo]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Every needed area succeeded
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          python3 -I - <<'PY'
+          import json, os, sys
+          needs = json.loads(os.environ["NEEDS"])
+          rows, bad = [], []
+          ch = needs["changes"]
+          if ch["result"] != "success":
+              bad.append(f"changes: {ch['result']} (the needed areas are unknown)")
+          out = ch.get("outputs", {})
+          for area in ["secrets", "shared", "apple", "android", "linux", "windows", "demo"]:
+              needed = area == "secrets" or out.get(area) == "true"
+              result = needs[area]["result"]
+              if needed:
+                  ok = result == "success"
+                  why = "" if ok else (" (did not run)" if result == "skipped" else f" ({result})")
+              else:
+                  ok = result == "skipped"
+                  why = " (not needed: skipped on purpose)" if ok else f" (not needed but {result})"
+              rows.append(f"| {area} | {'needed' if needed else 'not needed'} | {result} | {'OK' if ok else 'FAIL'}{why} |")
+              if not ok:
+                  bad.append(f"{area}: {result}{why}")
+          table = "| area | needed | result | gate |\n|---|---|---|---|\n" + "\n".join(rows)
+          print(table)
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+              f.write("### Quality gate\n" + table + "\n")
+          if bad:
+              print("QUALITY GATE: FAILED - " + "; ".join(bad)); sys.exit(1)
+          print("QUALITY GATE: PASSED")
+          PY

@@ -5,42 +5,15 @@
 # A green run is NOT a visual review by a person.
 name: linux
 
+# Called by .github/workflows/ci.yml (quality gate) when a change needs this area (scripts/ci-changes.py lists
+# the paths), or started by hand. No push / pull_request trigger of its own, so nothing runs twice (TASK 015-E).
 on:
-  push:
-    branches: [main, "task-*"]
-    paths:
-      - "tools/linux-env/**"
-      - "tools/linux-smoke/**"
-      - "apps/linux/**"
-      - "shared/**"
-      - ".gitattributes"
-      - "design/assets/fonts/**"
-      - "apps/macos/Tests/MetroPocketUITests/Golden/mochi-v2-cells.json"
-      - "scripts/xwd2png.py"
-      - "scripts/linux-env.sh"
-      - "scripts/test-linux-app.sh"
-      - ".github/workflows/linux.yml"
-  pull_request:
-    paths:
-      - "tools/linux-env/**"
-      - "tools/linux-smoke/**"
-      - "apps/linux/**"
-      - "shared/**"
-      - ".gitattributes"
-      - "design/assets/fonts/**"
-      - "apps/macos/Tests/MetroPocketUITests/Golden/mochi-v2-cells.json"
-      - "scripts/xwd2png.py"
-      - "scripts/linux-env.sh"
-      - "scripts/test-linux-app.sh"
-      - ".github/workflows/linux.yml"
+  workflow_call:
   workflow_dispatch:
 
 permissions:
   contents: read
 
-concurrency:
-  group: linux-${{ github.ref }}
-  cancel-in-progress: true
 
 jobs:
   gtk4-smoke:

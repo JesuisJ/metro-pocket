@@ -5,40 +5,15 @@
 # Android emulator (API 36 x86_64, KVM) on the standard Ubuntu runner.
 name: android
 
+# Called by .github/workflows/ci.yml (quality gate) when a change needs this area (scripts/ci-changes.py lists
+# the paths), or started by hand. No push / pull_request trigger of its own, so nothing runs twice (TASK 015-E).
 on:
-  push:
-    branches: [main, "task-*"]
-    paths:
-      - "apps/android/**"
-      - "shared/**"
-      - ".gitattributes"
-      - "design/assets/fonts/**"
-      - "scripts/ci-android.sh"
-      - "scripts/ci-android-emulator.sh"
-      - "scripts/ci-gradle-warmup.sh"
-      - "scripts/test-android.sh"
-      - "scripts/android-env.sh"
-      - ".github/workflows/android.yml"
-  pull_request:
-    paths:
-      - "apps/android/**"
-      - "shared/**"
-      - ".gitattributes"
-      - "design/assets/fonts/**"
-      - "scripts/ci-android.sh"
-      - "scripts/ci-android-emulator.sh"
-      - "scripts/ci-gradle-warmup.sh"
-      - "scripts/test-android.sh"
-      - "scripts/android-env.sh"
-      - ".github/workflows/android.yml"
+  workflow_call:
   workflow_dispatch:
 
 permissions:
   contents: read
 
-concurrency:
-  group: android-${{ github.ref }}
-  cancel-in-progress: true
 
 jobs:
   android:

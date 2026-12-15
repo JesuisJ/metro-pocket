@@ -4,42 +4,15 @@
 # allow-list (scripts/build-pages.py). Chrome reaches no network host. Free GitHub-hosted runner, no secrets.
 name: demo-page
 
+# Called by .github/workflows/ci.yml (quality gate) when a change needs this area (scripts/ci-changes.py lists
+# the paths), or started by hand. No push / pull_request trigger of its own, so nothing runs twice (TASK 015-E).
 on:
-  push:
-    branches: [main, "task-*", "claude/**"]
-    paths:
-      - "docs/demo/**"
-      - "docs/evidence/**"
-      - "docs/review/windows/screenshots/**"
-      - "docs/review/linux/screenshots/**"
-      - "apps/macos/snapshots/**"
-      - "apps/ios/screenshots/**"
-      - "design/screenshots/**"
-      - "design/assets/fonts/**"
-      - "scripts/build-pages.py"
-      - "scripts/test-demo-page.sh"
-      - ".github/workflows/demo-page.yml"
-  pull_request:
-    paths:
-      - "docs/demo/**"
-      - "docs/evidence/**"
-      - "docs/review/windows/screenshots/**"
-      - "docs/review/linux/screenshots/**"
-      - "apps/macos/snapshots/**"
-      - "apps/ios/screenshots/**"
-      - "design/screenshots/**"
-      - "design/assets/fonts/**"
-      - "scripts/build-pages.py"
-      - "scripts/test-demo-page.sh"
-      - ".github/workflows/demo-page.yml"
+  workflow_call:
   workflow_dispatch:
 
 permissions:
   contents: read
 
-concurrency:
-  group: demo-page-${{ github.ref }}
-  cancel-in-progress: true
 
 jobs:
   page:
