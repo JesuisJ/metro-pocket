@@ -15,6 +15,7 @@ on:
       - "design/assets/fonts/**"
       - "scripts/ci-android.sh"
       - "scripts/ci-android-emulator.sh"
+      - "scripts/ci-gradle-warmup.sh"
       - "scripts/test-android.sh"
       - "scripts/android-env.sh"
       - ".github/workflows/android.yml"
@@ -26,6 +27,7 @@ on:
       - "design/assets/fonts/**"
       - "scripts/ci-android.sh"
       - "scripts/ci-android-emulator.sh"
+      - "scripts/ci-gradle-warmup.sh"
       - "scripts/test-android.sh"
       - "scripts/android-env.sh"
       - ".github/workflows/android.yml"
@@ -67,6 +69,15 @@ jobs:
           ls "$ANDROID_HOME/platforms"
       - name: Gradle wrapper checksum (gradle-wrapper.properties distributionSha256Sum)
         run: grep -q '^distributionSha256Sum=' apps/android/gradle/wrapper/gradle-wrapper.properties
+      - name: Gradle cache (GitHub Actions cache, free; key = Gradle files and verification metadata)
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper/dists
+          key: gradle-${{ runner.os }}-${{ hashFiles('apps/android/**/*.gradle.kts', 'apps/android/gradle/wrapper/gradle-wrapper.properties', 'apps/android/gradle/verification-metadata.xml', 'apps/android/gradle.properties') }}
+      - name: Gradle warm-up (downloads only; network errors retried, tests never)
+        run: sh scripts/ci-gradle-warmup.sh
       - name: Core tests, APKs, APK content
         run: sh scripts/ci-android.sh
       - name: Upload debug APK and test results
@@ -110,6 +121,15 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
           ls -l /dev/kvm
+      - name: Gradle cache (GitHub Actions cache, free; key = Gradle files and verification metadata)
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper/dists
+          key: gradle-${{ runner.os }}-${{ hashFiles('apps/android/**/*.gradle.kts', 'apps/android/gradle/wrapper/gradle-wrapper.properties', 'apps/android/gradle/verification-metadata.xml', 'apps/android/gradle.properties') }}
+      - name: Gradle warm-up (downloads only; network errors retried, tests never)
+        run: sh scripts/ci-gradle-warmup.sh
       - name: Emulator, Compose UI tests and the full Android suite
         run: sh scripts/ci-android-emulator.sh
       - name: Upload test log, UI test results, screenshots and emulator logs
