@@ -231,7 +231,9 @@ class MetroPocketUiTest {
         launch("reset" to true, "pause" to true, "lang" to "fr", "screen" to "settings")
         tag("settings-address").performScrollTo().performClick()
         var imeBottom = 0
-        rule.waitUntil(5_000) {
+        // 15 s: the first keyboard of a cold CI emulator (software GPU) took longer than 5 s to appear (TASK 015-C).
+        // Only the waiting time changed; the keyboard must still really appear and must not cover the field.
+        rule.waitUntil(15_000) {
             scenario!!.onActivity { a ->
                 imeBottom = ViewCompat.getRootWindowInsets(a.window.decorView)?.getInsets(WindowInsetsCompat.Type.ime())?.bottom ?: 0
             }

@@ -25,8 +25,10 @@ SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
 echo no | avdmanager create avd -f -n "$AVD" -k "$IMG" -d pixel_7 > "$LOGS/avdmanager.txt" 2>&1 || { cat "$LOGS/avdmanager.txt"; die "avdmanager"; }
 CFG="$ANDROID_USER_HOME/avd/$AVD.avd/config.ini"
 [ -f "$CFG" ] || CFG="$HOME/.android/avd/$AVD.avd/config.ini"
-printf 'hw.keyboard=yes\nhw.ramSize=3072\nhw.gpu.enabled=yes\nhw.gpu.mode=swiftshader_indirect\n' >> "$CFG"
-grep -E '^(hw.keyboard|hw.ramSize|hw.gpu|hw.lcd.width|hw.lcd.height|image.sysdir)' "$CFG"
+# Replace (not append) the keys we set, so config.ini holds one value per key.
+sed -i -E '/^(hw\.keyboard|hw\.ramSize|hw\.gpu\.enabled|hw\.gpu\.mode|hw\.cpu\.ncore)=/d' "$CFG"
+printf 'hw.keyboard=yes\nhw.ramSize=3072\nhw.cpu.ncore=%s\nhw.gpu.enabled=yes\nhw.gpu.mode=swiftshader_indirect\n' "$(nproc)" >> "$CFG"
+grep -E '^(hw.keyboard|hw.ramSize|hw.cpu.ncore|hw.gpu|hw.lcd.width|hw.lcd.height|image.sysdir)' "$CFG"
 
 echo "== Boot (headless, no snapshot)"
 nohup emulator -avd "$AVD" -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -no-metrics \

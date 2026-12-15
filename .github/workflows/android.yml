@@ -119,6 +119,7 @@ jobs:
           name: android-emulator-results
           path: |
             ${{ env.METRO_POCKET_ANDROID_BUILD }}/test-android.log
+            ${{ env.METRO_POCKET_ANDROID_BUILD }}/ui-test-gradle.log
             ${{ env.METRO_POCKET_ANDROID_BUILD }}/diag-*.png
             ${{ env.METRO_POCKET_ANDROID_BUILD }}/emulator/
             ${{ env.METRO_POCKET_ANDROID_BUILD }}/metro-pocket/app/outputs/androidTest-results/
