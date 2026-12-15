@@ -50,7 +50,7 @@ Métro Pocket은 파리와 일드프랑스(Île-de-France)에서 **집에 갈 �
 | iOS | Swift · SwiftUI (macOS와 같은 Swift 패키지) | iOS 시뮬레이터 | 승인(2026-12-05), 실제 iPhone 미검증 |
 | Android | Kotlin · Jetpack Compose | 에뮬레이터(API 36) | 승인(2026-12-09), 실제 기기 미검증 |
 | Linux | C11 · GTK 4 · CMake | Docker의 Ubuntu 24.04 + VNC | 승인(2026-12-10, 12/12), 실제 Linux PC 미검증 |
-| Windows | C# · .NET 10 · WinUI 3 | GitHub Actions Windows runner | AI 기반 자동 검증으로 진행 승인(2026-12-12). 실제 PC·사용자 시각 검수 전 |
+| Windows | C# · .NET 10 · WinUI 3 | GitHub Actions Windows runner | AI 기반 자동 검증으로 진행 승인(2026-12-12). 실제 PC 검수는 PC가 없어 보류(#26) |
 
 ## 주요 기능
 

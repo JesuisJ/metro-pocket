@@ -1185,3 +1185,43 @@ commit `c94561b`. push 전 `sh scripts/secret-scan.sh` → `SECRET SCAN: CLEAN`,
 
   - 클라우드 보고의 74개는 12-12까지, 감사의 79개는 12-13까지 기준이라 숫자가 달랐다. merge 커밋은 없다.
   - 후속 절(17)을 추가했다: Pages 공개, 사용자 검수와 개선, Mochi Linux 누락 수정, 확대 보기 회귀 검사 개선, 최종 승인, 최종 감사.
+
+### 3. 비밀정보 검사와 push (Mac)
+- `sh scripts/secret-scan.sh` → `SECRET SCAN: CLEAN`, 종료 코드 0. 검사 규칙은 바꾸지 않았다.
+- 클라우드에서 보고된 오탐(root, vm, noreply@anthropic.com)은 Mac에서 나오지 않았다.
+  - 이 Mac 커밋의 작성자는 noreply 주소이고, `Co-Authored-By` 줄은 이전 커밋과 같은 형식이다.
+  - 클라우드 커밋의 작성자 정보는 확인할 수 없어 원인은 미확정이다.
+- push: `1587cf0..5bbcb76` → origin/main = `5bbcb76`. 문서 변경이라 `secrets` workflow만 실행됐다(run 49459017009 success). 플랫폼 CI와 pages는 실행되지 않았다.
+
+### 4. Issue·Project
+- **#33:** 사용자 최종 검수 3/3 PASS와 검증 증거를 댓글로 남기고 Closed. Project Done.
+- **#26:** 종료하지 않았다. 실제 Windows PC가 없어 `status: blocked` 라벨을 달고 Project Blocked로 바꿨다. AI 자동 검증 승인은 유지한다.
+  - 검수용 ZIP artifact 만료일(2026-12-15에 GitHub API로 확인):
+
+| 빌드 | 만료 |
+|---|---|
+| 검수 안내 기준 빌드 run 48691726706 | 2026-12-25 01:48 UTC |
+| 최신 빌드 run 49004255854 | 2026-12-26 17:43 UTC |
+
+  - ZIP은 재생성하지 않았다.
+- **#21·#22·#23:** Blocked 유지. #32 Done 유지.
+
+### 5. Dependabot
+- **Dependabot alerts를 켰다:** `PUT /repos/JesuisJ/metro-pocket/vulnerability-alerts` → 204, 확인 요청 → 204(켜짐).
+- **바꾸지 않은 것:** 자동 보안 업데이트(`dependabot_security_updates`)는 계속 disabled다. 버전 업데이트 설정 파일(`.github/dependabot.yml`)도 없다. 패키지 버전은 바꾸지 않았다.
+- **확인 시점의 경고: 0건.**
+- **감시 범위의 한계:** GitHub 의존성 그래프가 인식한 것은 7개다.
+  - 인식됨: GitHub Actions 5개(SHA 고정), Windows `Microsoft.WindowsAppSDK.WinUI 2.7.2`, 저장소 자체
+  - 인식되지 않음: Android Gradle 의존성(`activity-compose 1.13.0`, `compose-bom 2026.11.01`, 테스트 라이브러리). Gradle Kotlin DSL은 정적 분석 대상이 아니라 감시되지 않는다.
+  - 해당 없음: Swift 패키지(외부 의존성 없음), Linux(Ubuntu 시스템 패키지, 저장소 밖)
+  - 따라서 "경고 0건"은 인식된 의존성에 대해서만 뜻이 있다.
+
+### 6. 최종 상태
+- **DEMO 버전 개발을 일시 종료한다.** 사용자 최종 승인을 받았다(시연 페이지 3/3 PASS, 디자인과 FR/EN/KO).
+- **미완료로 유지하는 것:**
+  - 실제 교통 데이터(PRIM, #21·#22·#23)
+  - 정식 배포와 코드 서명
+  - 실제 기기 검수(macOS 외), Windows 실제 PC(#26)
+  - 화면 낭독기 검증
+  - TASK 012-C·012-D·013·014-E
+- **이번에 하지 않은 것:** 시연 페이지의 Android 표기 정정과 재배포(지시에 따라 보류).
