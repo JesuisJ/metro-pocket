@@ -1286,6 +1286,7 @@ main artifact를 내려받아 `ARTIFACT-INFO.txt`의 SHA-256과 실제 파일을
 - 에뮬레이터 System UI ANR: 에뮬레이터 1회 재부팅
 - iOS 시뮬레이터 Home 입력 누락(state 4): Home 1회 재입력, 배경 검사 유지. 실패 시 `.xcresult` 보관
 - Windows `ARTIFACT-INFO.txt` 줄바꿈이 CRLF → LF로 통일(015-H)
+- iOS 위치 스위치 탭 누락(PR #52 run 49530297023): 실패 시점 UI 계층에서 스위치 값이 1로 남아 있었다(키보드가 닫히는 중 입력 유실). 키보드가 사라질 때까지 기다린 뒤 탭하고, 값이 바뀌지 않았을 때만 1회 재탭. 수동 입력란이 나타나야 한다는 검사는 유지. 로컬 시뮬레이터 7/7 통과
 
 **GitHub 측 장애(코드 변경 없음, 재실행으로 확인):**
 - main push run 49506801698: job 0개로 실패. 주석: `Internal server error` → 같은 commit을 `workflow_dispatch`로 다시 실행(49520283752)

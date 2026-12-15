@@ -37,6 +37,22 @@ final class MetroPocketiOSUITests: XCTestCase {
     }
 
     var locationSwitch: XCUIElement { app.descendants(matching: .any)["settings-location"].firstMatch }
+    /// Turns "use my location" off so the manual-station field appears.
+    /// CI (PR #52) showed the simulator dropping this tap while the keyboard was still closing: the switch stayed
+    /// at 1 and the field never came. So: wait until no keyboard is shown, tap, and only if the switch value is
+    /// still unchanged after 3 s tap once more. Callers still assert that the manual field appears.
+    func turnLocationOff() {
+        let noKeyboard = NSPredicate(format: "count == 0")
+        _ = XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: noKeyboard, object: app.keyboards)], timeout: 5)
+        let before = locationSwitch.value as? String
+        locationSwitch.tap()
+        let changed = NSPredicate(format: "value != %@", before ?? "")
+        if before != nil,
+           XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: changed, object: locationSwitch)], timeout: 3) != .completed {
+            print("location switch tap not applied by the simulator (value still \(before!)), tapping again")
+            locationSwitch.tap()
+        }
+    }
 
     func bubble() -> String { app.staticTexts["mochi-bubble"].label }
 
@@ -146,7 +162,7 @@ final class MetroPocketiOSUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["settings-search-note"].label.contains("Saisis l’adresse à la main, puis enregistre."))
         addr.tap()
         addr.typeText("1 rue du Test, 75000 Paris\n")
-        locationSwitch.tap()
+        turnLocationOff()
         let manual = app.textFields["settings-manual"]
         XCTAssertTrue(manual.waitForExistence(timeout: 5))
         manual.tap()
@@ -235,7 +251,7 @@ final class MetroPocketiOSUITests: XCTestCase {
     func testKeyboardDoesNotCoverTheField() {
         launch(["--lang", "fr"])
         app.buttons["tab-settings"].tap()
-        locationSwitch.tap()      // shows the manual-station field (lower on screen)
+        turnLocationOff()         // shows the manual-station field (lower on screen)
         let manual = app.textFields["settings-manual"]
         XCTAssertTrue(manual.waitForExistence(timeout: 5))
         manual.tap()
