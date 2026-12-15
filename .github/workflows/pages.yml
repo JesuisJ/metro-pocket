@@ -7,7 +7,7 @@ name: pages
 
 on:
   push:
-    branches: [main]
+    branches: [main, task-015d-pages-trigger-test]   # TEST BRANCH ONLY: deploy is refused (github-pages allows main only)
     paths:
       - "docs/demo/index.html"
       - "docs/evidence/**"
