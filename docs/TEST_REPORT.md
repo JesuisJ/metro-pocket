@@ -1339,3 +1339,23 @@ main artifact를 내려받아 `ARTIFACT-INFO.txt`의 SHA-256과 실제 파일을
 
 - artifact 이름 `metro-pocket-<platform>-main-4728723c…`, 14일 보관.
 - 클라우드 세션은 네트워크 정책상 artifact 다운로드 호스트와 `jesuisj.github.io`에 접근하지 못했다(권한 확대 안 함). 그래서 이 표의 SHA-256은 빌드 job이 기록한 값이고, 파일을 받아 다시 계산하지는 않았다. 공개 페이지는 배포 기록과 배포 전 검사로 확인했다.
+
+### 015-H 최종: PR #52 병합과 main 검증 (2026-12-15)
+- **PR #52 마지막 검증:** run 49546273812(`ff550f6`)에서 iOS XCUITest 7/7(실패 0)이 통과했고, Android는 UI 9/9·`ANDROID TESTS: ALL PASSED`(입력 재시도 없이 첫 입력에 통과)였다. macOS job은 runner를 할당받지 못해 `cancelled`됐다(`not acquired by Runner`). 실패 job만 1회 재실행해 success, gate success, `mergeable_state` = `clean`이었다.
+- **병합:** PO 위임에 따라 Claude가 Squash and merge로 병합했다 → main `714733a`.
+- **main push CI:** run 49554643412. `ci-artifact-info.py`가 바뀌어 모든 영역이 실행됐다.
+  - attempt 1: iOS job만 runner 미할당으로 `cancelled`(step 0개 실행). 나머지 12개 job은 success였다.
+  - attempt 2: iOS 7/7 통과, `QUALITY GATE: PASSED`.
+- **Pages:** run 49554642311 success. 빌드 사이트 73개 파일을 검사해 PASS 76·FAIL 0이었고, 배포 기록 `714733a` 상태는 success다.
+
+| 플랫폼 | 파일 | 크기 | SHA-256 (`ARTIFACT-INFO.txt`) |
+|---|---|---|---|
+| macOS | `MetroPocket-macos.zip` | 616,725 B | `02f4ac1c378f0255d0dd0b3cfdc4f53668a72722c8c520ecfe0d75c7c3082b29` |
+| iOS 시뮬레이터 | `MetroPocketiOS-simulator.zip` | 1,029,303 B | `c6a6b1f53efe49a64aa4e593e80367adb17c3d204379f4416a3f2377fcfc9a0a` |
+| Android | `MetroPocket-android-debug.apk` | 10,131,914 B | `4366643cb9e06d0309721eae92ce83262f38f42116ed0447dfedb59f00ecb616` |
+| Linux | `metro-pocket-linux-x86_64.tar.gz` | 220,095 B | `96d928153a9967e2635bb87ea8f155b6de111f3fe6943316007f09e4c92ad195` |
+| Windows | `MetroPocket-win-x64.zip` | 68,797,059 B | `97196765d88829d07748a13da4c1cfb15bc6c4685e3dee1de09be601fe21e430` |
+
+- artifact 이름은 `metro-pocket-<platform>-main-714733a…`이고, 5개 모두 14일 보관(만료 2026-12-29)이다.
+- **runner 용량 문제:** 오늘 macOS arm64 runner 미할당이 4번 있었다(49530113694 macOS, 49546273812 macOS, 49554643412 iOS, 49520283752 iOS). 모두 코드와 무관했고, 실패 job 1회 재실행으로 통과했다.
+- **이 세션에서 확인하지 못한 것:** 클라우드 세션 네트워크가 artifact 다운로드와 공개 URL을 허용하지 않았다(권한 확대 안 함). 그래서 SHA-256은 빌드 job이 기록한 값이고, 파일을 받아 다시 계산하지 않았다. GitHub Project 상태도 바꾸지 못했다. 저장소 밖 API라 세션 정책상 거부되었다(HTTP 403).
