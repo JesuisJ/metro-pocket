@@ -54,7 +54,8 @@ jobs:
           D="$RUNNER_TEMP/dist-macos"; mkdir -p "$D"
           ditto -c -k --keepParent apps/macos/build/MetroPocket.app "$D/MetroPocket-macos.zip"
           ARCH=$(lipo -archs apps/macos/build/MetroPocket.app/Contents/MacOS/MetroPocket)
-          N=$(grep -Eo 'Executed [0-9]+ tests?, with 0 failures' "$RUNNER_TEMP/swift-test.txt" | tail -1 || true)
+          # swift-testing summary line, e.g. "Test run with 79 tests in 12 suites passed after 20.4 seconds."
+          N=$(grep -Eo 'Test run with [0-9]+ tests? in [0-9]+ suites? passed' "$RUNNER_TEMP/swift-test.txt" | tail -1 || true)
           python3 -I scripts/ci-artifact-info.py --file "$D/MetroPocket-macos.zip" --platform "macOS 14+ (.app)" --arch "$ARCH" \
             --tests "swift test passed in this job (${N:-see log}); .app built and codesign-verified" \
             --run "unzip, then right-click MetroPocket.app > Open (first start only; it is not notarized)" \
