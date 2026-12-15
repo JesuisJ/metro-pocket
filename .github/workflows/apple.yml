@@ -48,13 +48,34 @@ jobs:
           sh scripts/build-macos-app.sh
           codesign --verify --verbose=2 apps/macos/build/MetroPocket.app
           plutil -p apps/macos/build/MetroPocket.app/Contents/Info.plist | grep -E 'CFBundleIdentifier|CFBundleShortVersionString'
+      - name: Package MetroPocket.app (ZIP) with ARTIFACT-INFO.txt
+        run: |
+          set -eu
+          D="$RUNNER_TEMP/dist-macos"; mkdir -p "$D"
+          ditto -c -k --keepParent apps/macos/build/MetroPocket.app "$D/MetroPocket-macos.zip"
+          ARCH=$(lipo -archs apps/macos/build/MetroPocket.app/Contents/MacOS/MetroPocket)
+          # swift-testing summary line, e.g. "Test run with 79 tests in 12 suites passed after 20.4 seconds."
+          N=$(grep -Eo 'Test run with [0-9]+ tests? in [0-9]+ suites? passed' "$RUNNER_TEMP/swift-test.txt" | tail -1 || true)
+          python3 -I scripts/ci-artifact-info.py --file "$D/MetroPocket-macos.zip" --platform "macOS 14+ (.app)" --arch "$ARCH" \
+            --tests "swift test passed in this job (${N:-see log}); .app built and codesign-verified" \
+            --run "unzip, then right-click MetroPocket.app > Open (first start only; it is not notarized)" \
+            --signing "ad-hoc signature only (codesign -s -). No Developer ID, not notarized, not for distribution" \
+            --retention "${{ github.event_name == 'pull_request' && 3 || 14 }}" --out "$D" \
+            --note "built on an Apple silicon runner: $ARCH only, no Intel slice"
+      - name: Upload macOS app
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: metro-pocket-macos-${{ github.event_name == 'pull_request' && format('pr{0}', github.event.pull_request.number) || github.ref_name }}-${{ github.sha }}
+          path: ${{ runner.temp }}/dist-macos
+          retention-days: ${{ github.event_name == 'pull_request' && 3 || 14 }}
+          if-no-files-found: error
       - name: Upload test log
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: macos-swift-test
           path: ${{ runner.temp }}/swift-test.txt
-          retention-days: 30
+          retention-days: 7
 
   ios:
     name: iOS (XCUITest on the Simulator)
@@ -83,6 +104,34 @@ jobs:
           grep -E "Executed [0-9]+ tests?, with 0 failures" "$RUNNER_TEMP/ios-test.txt" | tail -1
           exit $CODE
         shell: bash
+      - name: Upload the XCTest result bundle when a test failed (failure screenshots)
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-xcresult-on-failure
+          path: ${{ runner.temp }}/metro-pocket-ios-uitests.xcresult
+          retention-days: 7
+          if-no-files-found: warn
+      - name: Package the tested iOS Simulator app with ARTIFACT-INFO.txt
+        run: |
+          set -eu
+          APP=$(find "$HOME/Library/Developer/Xcode/DerivedData" -type d -path '*/Build/Products/Debug-iphonesimulator/MetroPocketiOS.app' | head -1)
+          [ -n "$APP" ] || { echo "simulator app not found"; exit 1; }
+          D="$RUNNER_TEMP/dist-ios"; mkdir -p "$D"
+          ditto -c -k --keepParent "$APP" "$D/MetroPocketiOS-simulator.zip"
+          ARCH=$(lipo -archs "$APP/MetroPocketiOS")
+          python3 -I scripts/ci-artifact-info.py --file "$D/MetroPocketiOS-simulator.zip" --platform "iOS Simulator only (Debug-iphonesimulator)" --arch "$ARCH (simulator)" \
+            --tests "7 XCUITests passed in this job on $IOS_DEVICE" \
+            --run "on a Mac with Xcode: unzip, boot a simulator, then: xcrun simctl install booted MetroPocketiOS.app" \
+            --signing "simulator build: no device signature. It CANNOT be installed on a real iPhone or iPad" \
+            --retention "${{ github.event_name == 'pull_request' && 3 || 14 }}" --out "$D"
+      - name: Upload iOS simulator app
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: metro-pocket-ios-simulator-${{ github.event_name == 'pull_request' && format('pr{0}', github.event.pull_request.number) || github.ref_name }}-${{ github.sha }}
+          path: ${{ runner.temp }}/dist-ios
+          retention-days: ${{ github.event_name == 'pull_request' && 3 || 14 }}
+          if-no-files-found: error
       - name: Upload screenshots and log
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -92,5 +141,5 @@ jobs:
             ${{ runner.temp }}/ios-screenshots
             ${{ runner.temp }}/ios-test.txt
             ${{ runner.temp }}/metro-pocket-ios-uitests.log
-          retention-days: 30
+          retention-days: 7
           if-no-files-found: warn

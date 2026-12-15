@@ -161,17 +161,25 @@ jobs:
           name: windows-ui-probe
           path: ${{ runner.temp }}/ui-probe
           if-no-files-found: warn
-          retention-days: 30
+          retention-days: 7
 
-      - name: Upload app ZIP
-        if: always()
+      - name: ARTIFACT-INFO.txt for the app ZIP
+        shell: bash
+        run: |
+          set -eu
+          D="$RUNNER_TEMP/dist"
+          python -I "$GITHUB_WORKSPACE/scripts/ci-artifact-info.py" --file "$D/MetroPocket-win-x64.zip" --platform "Windows 10/11 (WinUI 3, unpackaged, self-contained .NET)" --arch "x64" \
+            --tests "core tests (3 time zones) and the UI Automation run from this exact ZIP (3 consecutive passes) succeeded in this job" \
+            --run "unzip anywhere, run MetroPocket.exe (no installer, no admin rights; SmartScreen may warn: unsigned)" \
+            --signing "not code-signed (no Authenticode certificate), not in the Microsoft Store" \
+            --retention "${{ github.event_name == 'pull_request' && 3 || 14 }}" --out "$D"
+      - name: Upload Windows app ZIP
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: MetroPocket-win-x64
+          name: metro-pocket-windows-${{ github.event_name == 'pull_request' && format('pr{0}', github.event.pull_request.number) || github.ref_name }}-${{ github.sha }}
           path: ${{ runner.temp }}/dist
-          if-no-files-found: warn
-          retention-days: 14
-
+          retention-days: ${{ github.event_name == 'pull_request' && 3 || 14 }}
+          if-no-files-found: error
       - name: Upload NuGet lock files and Windows sweep
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -181,4 +189,4 @@ jobs:
             ${{ runner.temp }}/locks
             ${{ runner.temp }}/sweep-windows.txt
           if-no-files-found: warn
-          retention-days: 14
+          retention-days: 7

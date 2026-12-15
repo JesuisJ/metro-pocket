@@ -193,7 +193,12 @@ final class MetroPocketiOSUITests: XCTestCase {
             XCTAssertEqual(XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: ready, object: icon)], timeout: 10),
                            .completed, "\(step): app icon not tappable")
             icon.tap()
-            XCTAssertTrue(app.wait(for: .runningForeground, timeout: 15), "\(step): app did not come back")
+            // Diagnostics only (TASK 015-F): on a CI failure, record the app state and the screen at that moment.
+            if !app.wait(for: .runningForeground, timeout: 15) {
+                let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+                shot.name = "\(step)-not-foreground"; shot.lifetime = .keepAlways; add(shot)
+                XCTFail("\(step): app did not come back, state=\(app.state.rawValue) (1 notRunning, 2 bg suspended, 3 bg, 4 fg)")
+            }
             XCTAssertTrue(app.staticTexts["mochi-bubble"].waitForExistence(timeout: 10), "\(step): no Home content")
         }
         func assertAddressKept(_ step: String) {
@@ -204,6 +209,13 @@ final class MetroPocketiOSUITests: XCTestCase {
 
         for i in 1...5 {   // background → re-enter (same process)
             XCUIDevice.shared.press(.home)
+            // The CI simulator sometimes drops the Home press (TASK 015-F: once in 6 runs the app was still in the
+            // foreground, state 4, 10 s later). Only in that case the press is repeated once; the app must then be in
+            // the background, as before. An app that comes back on its own would still fail below.
+            if !app.wait(for: .runningBackgroundSuspended, timeout: 10) && app.state == .runningForeground {
+                print("re-entry \(i): Home press not applied by the simulator (state 4), pressing Home again")
+                XCUIDevice.shared.press(.home)
+            }
             XCTAssertTrue(app.wait(for: .runningBackgroundSuspended, timeout: 10) || app.state == .runningBackground,
                           "re-entry \(i): app should be in the background, state=\(app.state.rawValue)")
             if i == 1 { shot("11-iphone-home-screen") }
