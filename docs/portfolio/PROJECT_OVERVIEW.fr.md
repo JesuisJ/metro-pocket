@@ -69,7 +69,7 @@ Chaque application suit les mêmes couches : **UI native → logique métier →
 | Ressources communes | Balayage de référence (3 fuseaux), clés FR/EN, couleurs, scénarios | CI réussie |
 | macOS | `swift test` 79 + build `.app` | Local et CI réussis |
 | iOS | XCUITest 7 (vrais appuis et saisies, noms accessibles) | 7/7 |
-| Android | Core 66, contenu de l’APK ; 9 tests UI sur émulateur + 40 vérifications en local | CI 9/9, local 40/40 trois fois de suite |
+| Android | Core 66 (local et CI). La CI exécute 9 contrôles de build et d’APK (tests core, APK debug et de test, permissions, fichiers communs) et compile seulement les tests UI. Les 9 tests UI sur émulateur et les 40 vérifications d’exécution sont locaux | CI build/APK 9/9. Local : tests UI 9/9, vérifications 40/40 trois fois de suite |
 | Linux | ctest 56 × 3 fuseaux, ASan/UBSan/Valgrind, contrôle négatif, 109 vérifications de l’app GTK | Local 109/109 trois fois de suite, CI réussie |
 | Windows | Core 78 (Windows + Ubuntu, 3 fuseaux), contrôle négatif, 215 vérifications GUI | CI 215/215 sur 3 passes consécutives |
 

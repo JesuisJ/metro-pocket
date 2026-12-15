@@ -43,7 +43,7 @@
 - [x] TASK 010-B: Windows CI 환경 검증(최소 WinUI 3 창, GUI 자동화 43/43, 스크린샷) + C# 공통 로직 77개 테스트 (#18, [WINDOWS_ENV.md](WINDOWS_ENV.md))
 - [x] TASK 010-C: Windows 네이티브 MVP (C# + WinUI 3) — 구현 완료, GUI 자동 검사 200개 × 3회 연속 통과(run 48689572339). 자동 검증으로 승인(2026-12-12, #18 Done). 실제 PC 검수는 #26. 실제 Windows PC·HiDPI·IME·Narrator 미검증, PRIM·GPS·주소 검색·Compact Mode·코드 서명 미구현. [WINDOWS_MVP.md](WINDOWS_MVP.md)
 - [x] TASK 010-C 자동 검증 결과 승인 (2026-12-12). 실제 Windows PC 사용자 검수는 아직 승인 전
-- [x] TASK 010-D: Windows 사용자 검수 준비 — 검수 HTML 페이지(`docs/review/windows/index.html`), ZIP 다운로드·SHA-256·재생성 안내 완료. **사용자 검수 결과 대기** (#18 In Progress). [WINDOWS_REVIEW.md](WINDOWS_REVIEW.md)
+- [x] TASK 010-D: Windows 사용자 검수 준비 — 검수 HTML 페이지(`docs/review/windows/index.html`), ZIP 다운로드·SHA-256·재생성 안내 완료. 당시 사용자 검수 결과 대기(#18 In Progress). 이후 TASK 010-E 자동 검증 승인으로 #18 Done, 실제 PC 검수는 #26으로 분리. [WINDOWS_REVIEW.md](WINDOWS_REVIEW.md)
 - [x] TASK 010-E: Windows AI 기반 최종 검증 — GUI 204/204 × 3(run 48923870587, 복사·붙여넣기 추가), 항목별 상태표 [WINDOWS_VERIFICATION.md](WINDOWS_VERIFICATION.md). 실제 Windows PC 검수 미실행, 사용자 시각 검수 대기(후속 항목)
 - [x] TASK 011-A: 5개 플랫폼 통합 품질 조사 — P0·P1 0건, P2 6건, P3 7건, 미구현 1건 [TASK011_QUALITY_AUDIT.md](TASK011_QUALITY_AUDIT.md)
 - [x] TASK 011-B: 4개 Core sweep 독립 기준 비교, 접근성 이름 검사(iOS·Android·Windows), 번역·리소스 검사, Windows 설정 ACL, Linux 클립보드
@@ -51,44 +51,46 @@
 - [x] TASK 011-D: README·ARCHITECTURE·플랫폼 문서 통합
 - [x] TASK 012-A: PRIM 접근 문제 조사 — 사이트 쪽 새로고침 반복 재현, 토큰 절차·쿼터·지원 연락처 정리, 문의 초안(미발송) [PRIM_ACCESS.md](PRIM_ACCESS.md)
 - [x] TASK 012-B: 실제 데이터 연동 설계 — 기능별 API, 아키텍처(공급자 인터페이스 + 사용자 본인 토큰), 오류·캐시·보안, 검증 계획 [REALTIME_DATA_DESIGN.md](REALTIME_DATA_DESIGN.md)
-- [ ] ⛔ TASK 012-C: PRIM 첫 실제 요청과 공통 변환 — 토큰(#21)과 사용자 승인 필요
-- [ ] TASK 012-D: 5개 플랫폼 PRIM 공급자 구현
+- [ ] ⛔ TASK 012-C: PRIM 첫 실제 요청과 공통 변환 — PRIM 응답을 공통 스키마(`shared/api-contracts`)로 바꾸고 첫 요청을 검증한다(#22). 토큰(#21)과 사용자 승인 필요. 보류
+- [ ] ⛔ TASK 012-D: 5개 플랫폼 PRIM 공급자 구현 — 012-C 이후 각 앱의 PRIM stub을 실제 공급자로 바꾸고 출처 표기(#23)를 적용한다. 보류
 - [x] TASK 011-E: 테스트 안정성(#28) — Linux 클릭 유실 원인 확인·수정, Android 입력 준비 확인, C·C# sweep 음성 검사, Linux 접근성 이름 자동 검사, 비밀정보 검사 강화와 자체 검사·CI
 - [x] TASK 014-A: GitHub 포트폴리오 — README 보강(문제, 공통 규칙, 플랫폼별 구조, 개인정보, 향후 계획), 영어·프랑스어 소개 문서 (#29)
 - [x] TASK 014-B: 통합 시연 페이지 `docs/demo/index.html` — 실제 앱 스크린샷, FR/EN, 플랫폼 전환, 확대 보기, 오프라인, 자동 검사 40개 (#30)
 - [x] TASK 014-C: AI 활용 개발 Case Study, 취업용 소개 문구 초안 (#31)
 - [x] TASK 014-D: 시연 페이지 GitHub Pages 공개 — <https://jesuisj.github.io/metro-pocket/> (allow-list 배포, 공개 URL 검사 41/41) (#32)
-- [ ] TASK 014-D-2: 시연 페이지 UI/UX 개선(한국어, GitHub 링크, 모바일 비교표, Mochi·Concept D 정렬) — 구현·자동 검증·공개 배포 완료, **PO 최종 디자인 승인 대기** (#33)
-- [ ] TASK 013 · TASK 014-E: 별도 승인 전 시작하지 않음
+- [x] TASK 014-D-2: 시연 페이지 UI/UX 개선(한국어, GitHub 링크, 모바일 비교표, Mochi·Concept D 정렬, Mochi Linux 추가) — 공개 URL 자동 검사 76/76. **사용자 최종 검수 3/3 PASS, 최종 디자인과 FR/EN/KO 승인** (#33)
+- [x] FINAL PROJECT AUDIT(2026-12-13): P0·P1 0건, 문서 정리(P2-1) 후 종료 권고. 결과는 FINAL CLOSEOUT 기록 참고
+- [ ] TASK 013 · TASK 014-E: **내용 미정의.** 저장소와 작업 기록에 이름만 있고 정의가 없음(FINAL PROJECT AUDIT 확인). 사용자가 내용을 정할 때까지 보류
 - [x] iOS 구현 및 시뮬레이터 빌드/실행 (TASK 007)
-- [ ] Git commit, 승인된 공개 push
+- [x] Git commit, 승인된 공개 push (TASK 003부터. 모든 push 전 `sh scripts/secret-scan.sh` CLEAN 확인)
 
 ## 11/28 토 19:00–22:00 — 확장 (3h)
-- [ ] Android, Linux, Windows 네이티브 구현
-- [ ] GitHub Actions 플랫폼별 빌드 구성
-- [ ] 공통 fixture 테스트, 디자인 일관성, 오류 수정
-- [ ] 가능한 실제 실행 검증 및 증거 기록
+일정은 계획보다 늦어졌고, 아래 항목은 2026-12-08~12에 끝냈다.
+- [x] Android, Linux, Windows 네이티브 구현 (TASK 008·009·010, #16·#25·#18 Done)
+- [x] GitHub Actions 플랫폼별 빌드 구성 (`shared`·`apple`·`android`·`linux`·`windows`, TASK 009-B·010·011-C, #19 Done)
+- [x] 공통 fixture 테스트, 디자인 일관성, 오류 수정 (TASK 011-A~E, 독립 기준 sweep 1,359줄). Linux·Windows 디자인 차이 Q-03~05는 미결정
+- [x] 가능한 실제 실행 검증 및 증거 기록 (TEST_REPORT). 실제 기기는 macOS만, 나머지는 시뮬레이터·에뮬레이터·Docker·Windows CI
 
 ## 11/29 일 12:00–14:00 — 검수 (2h)
-- [ ] 실제 API/DEMO 구분 및 5개 플랫폼 상태 점검
-- [ ] README, 실행 방법, 스크린샷/시연 영상, TEST_REPORT
-- [ ] 비밀/개인정보/라이선스 검사 및 공개 상태 확인
-- [ ] AI 활용 사례, 미완성 기능, 후속 계획 정리
+- [x] 실제 API/DEMO 구분 및 5개 플랫폼 상태 점검 (TASK 011-A, FINAL PROJECT AUDIT). 실제 API는 미연결
+- [x] README, 실행 방법, 스크린샷, TEST_REPORT (TASK 011-D·014-A). 시연 영상은 만들지 않았고 공개 시연 페이지로 대신함
+- [x] 비밀/개인정보/라이선스 검사 및 공개 상태 확인 (`secret-scan.sh`와 `secrets` CI, Pages allow-list)
+- [x] AI 활용 사례, 미완성 기능, 후속 계획 정리 (AI_CASE_STUDY, PROJECT_OVERVIEW, README 한계와 향후 계획)
 
 ## 완료 기준
 최종 목표: 5개 네이티브 앱 모두 실제 실행 검증. 1차 컨펌 최소 목표(추천안): macOS 작동 프로토타입, 기획 문서, 공개 저장소, AI 작업 기록 및 나머지 플랫폼의 정확한 진행 상태. 최소 목표는 최종 숙제 조건을 대체하지 않는다.
 실제 API 실패 시 데모 시연은 가능하나 실제 데이터 기능은 미완료로 표시.
 시간 부족 시 추가 기능보다 핵심 UI, 검증 가능한 구현, 문서화 우선.
 
-현재 상태 (2026-12-12, TASK 011-D 기준):
+현재 상태 (2026-12-15, FINAL CLOSEOUT 기준. 실제 API와 정식 배포는 미완료):
 
 | OS | 구현 | 빌드 | 실행·자동 검사 | CI | 사용자 검수 | 실제 API |
 |---|---|---|---|---|---|---|
 | macOS | 구현 (DEMO) | `.app` 빌드 검증 | 실제 Mac 실행, `swift test` 79개 | `apple.yml` | 승인 | 미연결 |
 | iOS | 구현 (DEMO) | 시뮬레이터 빌드 검증 | 시뮬레이터 XCUITest 7개 | `apple.yml` | 승인 (실기기 미검증) | 미연결 |
-| Android | 구현 (DEMO) | 디버그 APK 빌드 검증 | 에뮬레이터 전체 검증 39항목(UI 테스트 9개), core 66개 | `android.yml`(에뮬레이터 제외) | 승인 (실기기 미검증) | 미연결 |
+| Android | 구현 (DEMO) | 디버그 APK 빌드 검증 | core 66개(로컬·CI), 로컬 에뮬레이터 UI 테스트 9개·실행 검사 40항목 | `android.yml`: 빌드·APK 검사 9항목(에뮬레이터 제외) | 승인 (실기기 미검증) | 미연결 |
 | Linux | 구현 (DEMO) | Docker(Ubuntu 24.04) 빌드 검증 | 앱 검사 109개, ctest 56개 × 3개 시간대 | `linux.yml` | 승인 (실제 PC 미검증) | 미연결 |
-| Windows | 구현 (DEMO) | CI에서 x64 빌드·ZIP 검증 | CI runner GUI 검사 215개 × 3회, 공통 로직 78개 | `windows.yml` | AI 기반 자동 검증 승인, 실제 PC·시각 검수 대기(#26) | 미연결 |
+| Windows | 구현 (DEMO) | CI에서 x64 빌드·ZIP 검증 | CI runner GUI 검사 215개 × 3회, 공통 로직 78개 | `windows.yml` | AI 기반 자동 검증 승인. 실제 PC 검수는 PC가 없어 보류(#26) | 미연결 |
 
 ## 향후
 앱 데이터 계약 안정화 → 마이크로컨트롤러/OLED 또는 LCD → 통신 프로토콜 → 배터리/버튼 → 3D 프린팅 케이스. 이번에는 하드웨어 구매/구현 없음.

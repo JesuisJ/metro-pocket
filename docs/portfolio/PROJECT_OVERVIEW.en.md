@@ -69,7 +69,7 @@ Each app follows the same layers: **native UI → domain logic → `TransitDataP
 | Shared resources | Reference sweep (3 time zones), FR/EN keys, colours, fixtures | CI passed |
 | macOS | `swift test` 79 + `.app` build | Local and CI passed |
 | iOS | XCUITest 7 (real taps and typing, accessibility names) | 7/7 |
-| Android | Core 66, APK content; 9 emulator UI tests + 40-item local run | CI 9/9, local 40/40 three times in a row |
+| Android | Core 66 (local and CI). CI runs 9 build/APK checks (core tests, debug and test APKs, permissions, shared files) and only compiles the UI tests. The 9 emulator UI tests and the 40-item run check are local only | CI build/APK checks 9/9. Local: UI tests 9/9, run check 40/40 three times in a row |
 | Linux | ctest 56 × 3 time zones, ASan/UBSan/Valgrind, negative check, 109 GTK app checks | Local 109/109 three times in a row, CI passed |
 | Windows | Core 78 (Windows + Ubuntu, 3 time zones), negative check, 215 GUI checks | CI 215/215 in 3 consecutive passes |
 
