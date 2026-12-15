@@ -229,6 +229,9 @@ class MetroPocketUiTest {
 
     @Test fun keyboardDoesNotCoverTheFieldAndHidesTheTabs() {
         launch("reset" to true, "pause" to true, "lang" to "fr", "screen" to "settings")
+        // The keyboard is shown only for a window that has the input focus. On a loaded CI emulator the activity
+        // window got the focus after the first frame, so a tap right after launch could be ignored (TASK 015-C).
+        rule.waitUntil(15_000) { var f = false; scenario!!.onActivity { a -> f = a.hasWindowFocus() }; f }
         tag("settings-address").performScrollTo().performClick()
         var imeBottom = 0
         // 15 s: the first keyboard of a cold CI emulator (software GPU) took longer than 5 s to appear (TASK 015-C).
