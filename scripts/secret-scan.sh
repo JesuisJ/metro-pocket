@@ -42,7 +42,8 @@ HITS=$(grep -noiE "[A-Za-z0-9._%+-]+@(gmail|icloud|naver|daum|hanmail|yahoo|hotm
 #    values that identify nobody are skipped (TASK 015-B): the allowed commit identities of check 6 and a short
 #    exact list of shared account/host names ("root", "vm" in a cloud container). Any other user, host or e-mail
 #    value is still searched for.
-ALLOWED_EMAIL_RE='@users\.noreply\.github\.com$|^noreply@anthropic\.com$'   # check 6 uses the same list
+# noreply@github.com is GitHub's own committer for pull-request test merges and merges made on github.com.
+ALLOWED_EMAIL_RE='@users\.noreply\.github\.com$|^noreply@anthropic\.com$|^noreply@github\.com$'   # check 6 uses the same list
 GENERIC_IDS=" root runner ubuntu vm localhost "
 LOCAL_IDS=1; [ "${GITHUB_ACTIONS:-}" = true ] && LOCAL_IDS=0
 # Self-test hook: scripts/secret-scan-selftest.sh replaces the machine values with test values. Honoured only with

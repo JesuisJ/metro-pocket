@@ -116,6 +116,11 @@ repo home-path; echo "log: /home/$PUSER/app.log" > run.log; git add -f run.log; 
 idexpect "Linux home path /home/<name> → blocked" 1 "local filesystem path" "" root vm
 repo key-in-cloud; echo "PRIM_API_KEY=$FAKE" > config.txt; commit
 idexpect "fake key committed from a cloud container → blocked" 1 "credential pattern" "noreply@anthropic.com" root vm
+repo web-merge
+GIT_COMMITTER_EMAIL=noreply@github.com GIT_COMMITTER_NAME=GitHub git -c user.email=0+test@users.noreply.github.com commit -q --allow-empty -m "Merge pull request #1"
+idexpect "merge committed by GitHub (committer noreply@github.com, pull-request test merge or web merge) → CLEAN" 0 "" "" root vm
+repo github-lookalike; git -c user.email=someone@github.com commit -q --allow-empty -m "not GitHub's noreply"
+idexpect "commit author someone@github.com (not the noreply address) → blocked" 1 "commit identity is not a noreply address" "" root vm
 repo root-mail; git -c user.email=root@vm commit -q --allow-empty -m "container default identity"
 idexpect "commit author root@vm (container default, not noreply) → blocked" 1 "commit identity is not a noreply address" "noreply@anthropic.com" root vm
 
