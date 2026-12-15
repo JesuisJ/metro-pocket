@@ -99,23 +99,29 @@ Europe/Paris 시간대와 자정 이후 서비스 날짜/DST 고려. 첫 열차�
 | 설정 저장 | UserDefaults | SharedPreferences (MODE_PRIVATE) | `~/.config/metro-pocket/settings.ini` (0600, 폴더 0700) | `%LOCALAPPDATA%\MetroPocket\settings.json` (사용자·SYSTEM·Administrators만 허용, CI 검사) |
 | 로그 | 주소·역을 쓰지 않음 | 〃 | 〃(검사) | 〃(GUI 검사 `logs_have_no_places`) |
 
-## CI (TASK 011-C)
+## CI (TASK 011-C → TASK 015 통합)
+`ci.yml`이 유일한 진입점이고 필수 검사는 `quality gate` 하나다(TASK 015-E). 영역별 workflow는 `workflow_call`로 불린다.
+운영 방법과 휴대폰 사용 순서는 [CI_CD.md](CI_CD.md)에 있다.
+
 | workflow | runner | 내용 |
 |---|---|---|
+| `ci.yml` | ubuntu-24.04 | PR·main push·수동 실행. `changes`(`scripts/ci-changes.py`) → 필요한 영역 호출 → `quality gate` |
 | `shared.yml` | ubuntu-24.04 | 기준 sweep(UTC·Seoul·New York), 번역·토큰·fixture 검사 |
-| `apple.yml` | macos-15 | macOS `swift test` + `.app` 빌드, iOS 시뮬레이터 XCUITest |
-| `android.yml` | ubuntu-24.04 | core 테스트, 디버그·테스트 APK, APK 내용. Gradle 의존성 SHA-256 검증 |
-| `linux.yml` | ubuntu-24.04 | Docker(Ubuntu 24.04, digest 고정) 안에서 빌드, ctest, sanitizer, Valgrind, sweep 음성 검사, GTK 4 앱 |
-| `windows.yml` | windows-2025 + ubuntu-24.04 | 공통 로직, sweep 음성 검사(Ubuntu), WinUI 3 빌드, ZIP, 실제 앱 GUI 검사 3회 |
-| `secrets.yml` | ubuntu-24.04 | 모든 push·PR: 비밀정보 검사(전체 이력) + 가짜 키 자체 검사 (TASK 011-E) |
-| `pages.yml` | ubuntu-24.04 | 시연 페이지·스크린샷 변경 시 main에서만: allow-list 사이트 빌드·공개 범위 검사(`scripts/build-pages.py`) → GitHub Pages 배포. 배포 job만 `pages: write`, `id-token: write` (TASK 014-D) |
+| `apple.yml` | macos-15 | macOS `swift test` + `.app` ZIP, iOS 시뮬레이터 XCUITest + 시뮬레이터 앱 |
+| `android.yml` | ubuntu-24.04 | core 테스트, APK 내용, 디버그 APK. KVM 에뮬레이터에서 UI 테스트 9개 + 실행 검사 39개(TASK 015-C) |
+| `linux.yml` | ubuntu-24.04 | Docker(Ubuntu 24.04, digest 고정): gtk4-smoke, mvp, 전체 GUI 검사, tar.gz |
+| `windows.yml` | windows-2025 + ubuntu-24.04 | 공통 로직(Ubuntu 3개 시간대), WinUI 3 빌드·창 검사, ZIP |
+| `demo-page.yml` | ubuntu-24.04 | 시연 페이지 headless Chrome 검사 76개(원본 + 빌드 사이트) (TASK 015-D) |
+| `secrets.yml` | ubuntu-24.04 | 비밀정보 검사(전체 이력) + 가짜 키 자체 검사. `ci.yml`에서 항상, main 외 브랜치 push에서도 실행 |
+| `pages.yml` | ubuntu-24.04 | 시연 페이지 관련 파일이 바뀐 main push: allow-list 사이트 빌드 → 페이지 검사 → GitHub Pages 배포. 배포 job만 `pages: write`, `id-token: write` |
+| `android-deps.yml` | ubuntu-24.04 | Android Gradle 의존성 그래프 제출(`contents: write`, TASK 015-D) |
 
 - **공통 원칙:**
-  - 토큰 권한은 `contents: read`이고, secrets는 쓰지 않는다.
-  - Action은 GitHub 공식 Action만 쓰고 commit SHA로 고정한다.
-  - 모든 job에 timeout이 있고, 같은 브랜치의 이전 실행은 concurrency로 취소한다.
-- `shared/**`와 `.gitattributes` 변경은 5개 플랫폼 workflow를 모두 실행한다.
+  - 기본 토큰 권한은 `contents: read`이고, secrets는 쓰지 않는다.
+  - Action은 commit SHA로 고정한다. GitHub 공식 `actions/*` 외에는 `android-deps.yml`의 `gradle/actions/dependency-submission`만 쓴다.
+  - 모든 job에 timeout이 있다. PR은 새 커밋이 오면 이전 실행을 취소하고, main은 순서대로 실행한다.
+- **빌드 결과물(TASK 015-F):** 각 플랫폼 job이 시험용 빌드와 `ARTIFACT-INFO.txt`(SHA-256, 커밋, run, 실행 방법)를 올린다. 서명·정식 배포는 하지 않는다.
+- `shared/**`, 공통 디자인 자산, 게이트 자체가 바뀌면 모든 영역을 실행한다.
 - **CI에서 못 하는 것:**
-  - Android 에뮬레이터 UI 테스트(`scripts/test-android.sh`, 로컬)
-  - Linux 전체 앱 검사 109개(`scripts/test-linux-app.sh`, 로컬. CI는 축약판 `ci-app-check.sh`)
+  - Android 실행 검사 중 PO 앱 설정 복원 1항목(로컬 전용)
   - 실제 기기와 화면 낭독기
