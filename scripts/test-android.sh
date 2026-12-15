@@ -157,7 +157,7 @@ PY
 read UT UF UE US < "$TMP/uit.txt"
 check "UI tests: $UT run, $UF failures, $UE errors, $US skipped" "[ $UT -ge 8 ] && [ $UF -eq 0 ] && [ $UE -eq 0 ] && [ $US -eq 0 ]"
 check "test APK not left installed" "! adb shell pm list packages | grep -q '$PKG.test'"
-grep -E "FAILED|AssertionError" "$TMP/ui.log" | head -20 >> "$LOG"
+grep -E "FAILED|AssertionError" "$TMP/ui.log" | head -20 | tee -a "$LOG"   # also in the CI job log (TASK 015-H)
 
 echo "== 4. Real app: install, launcher start, process kill, background"
 adb install -r "$APK" > /dev/null
@@ -166,7 +166,16 @@ adb logcat -c
 adb shell am start -W -n "$PKG/.MainActivity" --ez reset true --es lang fr --es screen settings --ez pause true > /dev/null; sleep 3
 tap settings-address
 adb shell input text "12%srue%sExemple%s94300%sVincennes"      # fictional address (adb input: %s = space)
-for _ in 1 2 3 4 5 6 7 8 9 10; do dump; node settings-address all-text | grep -q '12 rue Exemple 94300 Vincennes' && break; sleep 1; done
+typed() { for _ in 1 2 3 4 5 6 7 8 9 10; do dump; node settings-address all-text | grep -q '12 rue Exemple 94300 Vincennes' && return 0; sleep 1; done; return 1; }
+# adb text injection itself can lose key events on a loaded CI emulator (PR #52 run 49540059774). That is the test
+# tool, not the app: only then is the field cleared and the text typed once more. The check below is unchanged.
+if ! typed; then
+  echo "  field after 10 s: '$(node settings-address all-text)' — adb input incomplete, typing once more" | tee -a "$LOG"
+  tap settings-address; adb shell input keyevent KEYCODE_MOVE_END
+  for _ in $(seq 40); do adb shell input keyevent KEYCODE_DEL; done
+  adb shell input text "12%srue%sExemple%s94300%sVincennes"
+  typed || echo "  field after the second try: '$(node settings-address all-text)'" | tee -a "$LOG"
+fi
 check "typed text fully arrived in the field before closing the keyboard" "node settings-address all-text | grep -q '12 rue Exemple 94300 Vincennes'"
 close_keyboard                                                   # like the user: Back (ESC does not close the on-screen keyboard)
 tap settings-save

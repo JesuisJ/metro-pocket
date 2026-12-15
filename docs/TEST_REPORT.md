@@ -1290,6 +1290,11 @@ main artifact를 내려받아 `ARTIFACT-INFO.txt`의 SHA-256과 실제 파일을
 
 - iOS 실패 시 첨부 파일 이름에 `"`가 있어(``Debug description for `"settings-manual" TextField`.txt``) 스크린샷 업로드 전체가 실패(PR #52 run 49530297023): `scripts/test-ios-ui.sh`가 내보낸 이름에서 `" : < > | * ? / \`와 줄바꿈을 `_`로 바꾸고, 같은 이름은 `-2`를 붙여 둘 다 보관. 금지 문자 7종·줄바꿈·충돌을 가짜 manifest로 시험해 금지 문자 0개 확인
 
+- PR #52 run 49540059774(`5a5b2af`): iOS 2개·Android 1개 실패. 앱 코드는 바뀌지 않았고, 원인은 시험 도구의 입력 처리였다. 판정 기준은 그대로 두었다.
+  - iOS `testKeyboardDoesNotCoverTheField`: `5a5b2af`의 재탭(3초 안에 값이 안 바뀌면 다시 탭)이 느린 runner에서 늦게 반영된 첫 탭 뒤에 스위치를 다시 켰다. → 스위치가 여전히 "1"(켜짐)이고 수동 입력칸이 10초 동안 없을 때만 다시 탭한다. 한 번의 변경에 두 번 탭하지 않는다.
+  - iOS 재진입 5: 아이콘을 탭한 뒤 15초 동안 앱이 살아 있는 배경 상태(state 3)였다. Home 입력 누락(015-F)과 같은 종류다. → 앱이 배경에서 살아 있을 때만 아이콘을 한 번 더 탭한다. 종료(state 1)되었거나 그래도 앞으로 오지 않으면 실패다.
+  - Android "입력한 글자가 모두 들어감": `adb input text` 키 이벤트 유실. → 10초 뒤에도 글자가 다 없으면 현재 값을 로그에 남기고, 칸을 지운 뒤 한 번 다시 입력한다. 이어지는 재실행 5회 실패는 주소가 저장되지 않아 생긴 연쇄 실패였다. 실패한 UI 테스트 이름도 이제 job 로그에 바로 나온다(이번에는 artifact에만 있어 클라우드에서 볼 수 없었다).
+
 **GitHub 측 장애(코드 변경 없음, 재실행으로 확인):**
 - main push run 49506801698: job 0개로 실패. 주석: `Internal server error` → 같은 commit을 `workflow_dispatch`로 다시 실행(49520283752)
 - 49520283752 iOS job: `The job was not acquired by Runner of type hosted even after multiple attempts`(macOS arm64 용량 부족) → 실패 job만 재실행
