@@ -45,9 +45,18 @@ HITS=$(grep -noiE "[A-Za-z0-9._%+-]+@(gmail|icloud|naver|daum|hanmail|yahoo|hotm
 # noreply@github.com is GitHub's own committer for pull-request test merges and merges made on github.com.
 ALLOWED_EMAIL_RE='@users\.noreply\.github\.com$|^noreply@anthropic\.com$|^noreply@github\.com$'   # check 6 uses the same list
 GENERIC_IDS=" root runner ubuntu vm localhost "
-LOCAL_IDS=1; [ "${GITHUB_ACTIONS:-}" = true ] && LOCAL_IDS=0
-# Self-test hook: scripts/secret-scan-selftest.sh replaces the machine values with test values. Honoured only with
-# MP_SCAN_SELFTEST=1, which the self-test sets inside throwaway repositories; the real scan never sets it.
+# Skipped only on a real GitHub-hosted runner (runner user "runner", RUNNER_ENVIRONMENT=github-hosted). Setting
+# GITHUB_ACTIONS=true on a Mac or in a cloud container does not switch the identity checks off.
+LOCAL_IDS=1
+[ "${GITHUB_ACTIONS:-}" = true ] && [ "${RUNNER_ENVIRONMENT:-}" = github-hosted ] && [ "$(id -un)" = runner ] && LOCAL_IDS=0
+# Self-test hook: scripts/secret-scan-selftest.sh replaces the machine values with test values (MP_SCAN_SELFTEST=1).
+# Fail closed: the hook works only in a throwaway repository, never in the repository that holds this scanner, so it
+# cannot be used to skip the personal-data checks of the real scan (the scan stops with an error instead).
+SCANNER_REPO=$(cd "$(dirname "$0")" && git rev-parse --show-toplevel 2>/dev/null)
+if [ -n "${MP_SCAN_SELFTEST:-}" ] && [ "$(pwd -P)" = "$(cd "$SCANNER_REPO" 2>/dev/null && pwd -P)" ]; then
+  echo "ERROR: MP_SCAN_SELFTEST is only for scripts/secret-scan-selftest.sh in a throwaway repository"
+  echo "SECRET SCAN: FAILED - do not push"; exit 3
+fi
 if [ "${MP_SCAN_SELFTEST:-}" = 1 ]; then
   ID_EMAIL=${MP_SCAN_EMAIL:-}; ID_USER=${MP_SCAN_USER:-}; ID_HOST=${MP_SCAN_HOST:-}; LOCAL_IDS=1
 else

@@ -124,5 +124,21 @@ idexpect "commit author someone@github.com (not the noreply address) → blocked
 repo root-mail; git -c user.email=root@vm commit -q --allow-empty -m "container default identity"
 idexpect "commit author root@vm (container default, not noreply) → blocked" 1 "commit identity is not a noreply address" "noreply@anthropic.com" root vm
 
+# ---- The test hooks cannot switch the real scan's personal-data checks off (TASK 015-B review)
+cd "$ROOT" || exit 2
+out="$(MP_SCAN_SELFTEST=1 MP_SCAN_EMAIL= MP_SCAN_USER= MP_SCAN_HOST= sh "$SCAN" 2>&1)"; code=$?
+if [ $code -ne 0 ] && echo "$out" | grep -q '^ERROR: MP_SCAN_SELFTEST is only for'; then ok "MP_SCAN_SELFTEST=1 on the project repository → refused, exit $code (no bypass)"; else ko "MP_SCAN_SELFTEST=1 on the project repository was not refused (exit $code)"; fi
+out="$(MP_SCAN_SELFTEST=0 sh "$SCAN" 2>&1)"; code=$?
+if [ $code -ne 0 ] && echo "$out" | grep -q '^ERROR: MP_SCAN_SELFTEST is only for'; then ok "MP_SCAN_SELFTEST set to any value on the project repository → refused"; else ko "MP_SCAN_SELFTEST=0 on the project repository was not refused (exit $code)"; fi
+cd "$W" || exit 2
+repo fake-actions; echo "see the log of $PUSER for details" > notes.md; commit
+if [ "$(id -un)" != runner ]; then
+  out="$(GITHUB_ACTIONS=true RUNNER_ENVIRONMENT=github-hosted MP_SCAN_SELFTEST=1 MP_SCAN_USER="$PUSER" MP_SCAN_HOST="$PHOST" sh "$SCAN" 2>&1)"; code=$?
+  if [ $code -ne 0 ] && echo "$out" | grep -qF "HIT: local identity value"; then ok "GITHUB_ACTIONS=true faked outside a GitHub runner → personal user name still blocked"; else ko "faked GITHUB_ACTIONS switched the identity check off (exit $code)"; fi
+else
+  echo "SKIP  faked-GITHUB_ACTIONS case: this is a real GitHub-hosted runner (identity checks are local-only here by design; not counted)"
+fi
+cd "$W" || exit 2
+
 echo "$PASS passed, $FAIL failed"
 [ $FAIL -eq 0 ]
