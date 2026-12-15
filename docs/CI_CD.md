@@ -72,6 +72,8 @@
 - 해결: https://claude.ai/connect-github 에서 GitHub를 다시 연결하고, Claude GitHub App 설치 대상에 `JesuisJ/metro-pocket`을 포함합니다.
 - Claude는 403을 다른 쓰기 경로로 우회하지 않고 오류 원문을 보고합니다.
 
+- macOS job이 `cancelled`이고 주석에 "not acquired by Runner"가 있으면 GitHub의 macOS runner 용량 부족입니다(TASK 015-H에서 실제로 발생). 코드 문제가 아니므로 run 페이지에서 **Re-run failed jobs**를 한 번 실행합니다.
+
 ## 7. 아직 CI로 검증하지 않는 것
 
 - 실제 기기(iPhone, Android 폰, Linux PC, Windows PC)와 화면 낭독기

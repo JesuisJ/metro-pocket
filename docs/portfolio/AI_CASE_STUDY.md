@@ -225,3 +225,14 @@
   - 권고: 문서 정리 후 DEMO 버전 개발을 일시 종료.
 - 🤝 **마무리(FINAL CLOSEOUT):** 문서 정리, Issue·Project 정리, Dependabot 알림 설정을 했습니다. 결과는 TEST_REPORT의 FINAL CLOSEOUT 절에 있습니다.
 
+
+## 18. Mac 없이 휴대폰으로 개발하기: CI/CD (TASK 015, 2026-12-15)
+
+> 근거: Issue #34~#40, PR #41~#51, [TEST_REPORT](../TEST_REPORT.md) TASK 015-G·015-H 절, 안내 문서 [CI_CD.md](../CI_CD.md).
+
+- 🤝 **목표:** PO의 Mac이 없어도 개발, 테스트, 오류 수정, 빌드, 배포가 되게 합니다.
+- 🤖 **품질 게이트:** 모든 PR과 main push에서 `ci.yml`이 바뀐 영역만 골라 검사하고, 필수 검사 `quality gate` 하나로 병합을 막습니다. main은 PR 없이 바꿀 수 없습니다.
+- 🤖 **빌드 결과물:** 5개 플랫폼 시험용 빌드(macOS `.app` ZIP, iOS 시뮬레이터 앱, Android 디버그 APK, Linux tar.gz, Windows ZIP)를 SHA-256·커밋·실행 방법과 함께 Actions Artifact로 올립니다. 정식 배포는 아닙니다.
+- 👤 **휴대폰 실전 검증(015-G):** PO가 아이폰에서 지시했습니다. 처음에는 클라우드 세션의 push가 HTTP 403이었고, 🤖 우회하지 않고 원인과 조치를 보고했습니다. 👤 PO가 Claude GitHub App을 연결한 뒤에는 push → PR #51 → 의도적 실패로 병합 차단 확인 → 로그 분석·수정 → 재검사 통과까지 클라우드에서 끝났고, PO가 휴대폰에서 Squash and merge로 병합했습니다.
+- 🤖 **전체 검증(015-H):** 병합 후 5개 플랫폼 전체 실행에서 macOS job이 runner 용량 부족으로 할당되지 않았습니다. 원인을 확인하고 한 번 재실행해 13개 job 모두 통과했습니다. Pages 배포도 확인했습니다.
+- **한계:** 서명·스토어 배포, 실제 기기 검수, 실제 교통 데이터는 여전히 범위 밖입니다.

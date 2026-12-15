@@ -1225,3 +1225,59 @@ commit `c94561b`. push 전 `sh scripts/secret-scan.sh` → `SECRET SCAN: CLEAN`,
   - 화면 낭독기 검증
   - TASK 012-C·012-D·013·014-E
 - **이번에 하지 않은 것:** 시연 페이지의 Android 표기 정정과 재배포(지시에 따라 보류).
+
+## 2026-12-15 — TASK 015-G · 015-H: Mac 없이 클라우드·휴대폰으로 전체 CI/CD 검증 (Issue #39·#40)
+
+**구분:** 모든 작업은 Claude Code Cloud 세션(`anthropic_cloud`, Mac 미연결)에서 했고, 병합은 PO가 휴대폰 GitHub 앱에서 했다. 앱 코드와 디자인은 바꾸지 않았다. PRIM 작업 없음.
+
+### 1. 클라우드 GitHub 권한 (015-G)
+| 기능 | 결과 | 근거 |
+|---|---|---|
+| 저장소·Actions·로그 읽기 | ✅ | `gh api`(REST)로 run, job, 로그 조회 |
+| `claude/*` 브랜치 push | 처음 ❌ → App 연결 후 ✅ | 처음 2회: `remote: Claude doesn't have GitHub access ... HTTP 403`. PO가 Claude GitHub App을 저장소에 연결한 뒤 `[new branch]` |
+| Issue 댓글 | 처음 ❌ → ✅ | 처음: `Resource not accessible by integration (HTTP 403)`. 연결 후 #39 댓글 작성 |
+| PR 생성 | ✅ | [#51](https://github.com/JesuisJ/metro-pocket/pull/51) |
+| 병합 | Claude는 하지 않음 | PO가 휴대폰에서 Squash and merge |
+
+- 403은 다른 쓰기 경로로 우회하지 않았다.
+- 세션 네트워크는 `jesuisj.github.io`와 Artifact 다운로드 호스트(`*.blob.core.windows.net`)를 허용하지 않는다. 권한을 넓히지 않고 배포 기록·job 로그·Artifact API digest로 확인했다.
+
+### 2. 의도적 실패 → 수정 → 재검사 (PR #51)
+- 변경: `docs/demo/index.html` Android 행 문구 6개(TASK 015-C 이후 CI 사실 반영). 태그·속성·디자인 변경 없음.
+- 커밋 A `1880111`: 문구 5개 + KO "최근 결과" span 삭제(의도적 실패). `sh scripts/secret-scan.sh` → `SECRET SCAN: CLEAN`, exit 0.
+- run [49528833413](https://github.com/JesuisJ/metro-pocket/actions/runs/49528833413): `demo / page` ❌, `quality gate` ❌, PR `mergeable_state` = `blocked`.
+  ```
+  FAIL every French text block has a Korean twin — fr=152 ko=151
+  PASS: 75  FAIL: 1
+  ```
+- 원인: FR 블록에 짝이 되는 KO 블록 하나가 없어 FR/KO 개수가 달라졌다.
+- 커밋 B `172ce69`: KO span 복원. 클라우드 Chromium으로 `scripts/test-demo-page.sh` → PASS 76, FAIL 0. 비밀 검사 CLEAN, exit 0.
+- run [49529086769](https://github.com/JesuisJ/metro-pocket/actions/runs/49529086769): 실행된 job 모두 success, `mergeable_state` = `clean`. 플랫폼 영역은 변경 범위 밖이라 skipped.
+- PO 병합: squash 커밋 `4728723`(파일 1개, +1 −1). 의도적 실패 커밋은 main 이력에 없다.
+
+### 3. main CD
+- push run [49529807160](https://github.com/JesuisJ/metro-pocket/actions/runs/49529807160): changes·secrets·demo·gate success, 플랫폼 skipped(변경 범위 밖).
+- pages run [49529807154](https://github.com/JesuisJ/metro-pocket/actions/runs/49529807154): build(73개 파일, 빌드 사이트 검사 PASS 76·FAIL 0) → deploy success. 배포 기록 `github-pages` sha `4728723`, 상태 success.
+
+### 4. 5개 플랫폼 전체 검증 (workflow_dispatch, `4728723`)
+run [49530113694](https://github.com/JesuisJ/metro-pocket/actions/runs/49530113694)
+- **1차 시도:** macOS job만 `cancelled`, gate failure. 주석: "The job was not acquired by Runner of type hosted even after multiple attempts" / "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times". 코드가 아니라 GitHub runner 용량 문제라 실패 job만 1회 재실행했다.
+- **2차 시도:** 13개 job 모두 success, `QUALITY GATE: PASSED`(secrets·shared·apple·android·linux·windows·demo 모두 needed·success).
+
+| 플랫폼 | 회귀 테스트(로그) | Artifact 파일 | 파일 SHA-256 (ARTIFACT-INFO) |
+|---|---|---|---|
+| macOS | `swift test` 79개(12 suites) 통과, `.app` codesign 확인 | `MetroPocket-macos.zip` 616,725 B | `fdc222d58fa966fc6608b0b4c2a472d14423cb54d37ceca070864f4cd74d4724` |
+| iOS 시뮬레이터 | XCUITest 7개, 실패 0 (iPhone 16 Pro) | `MetroPocketiOS-simulator.zip` 1,029,303 B | `8a3d7eaeda97c75aecb64035bc5b4203e0c642e21dab2c7008d80811bb7a3eba` |
+| Android | core 66개, UI 테스트 9/9, 에뮬레이터 검사 PASS 39·FAIL 0 (`ANDROID TESTS: ALL PASSED`) | `MetroPocket-android-debug.apk` 10,131,914 B | `c882d8cf107eb14abe7b2987da0cbda7b7432b575c9dbeaf33c2f1e97e26d564` |
+| Linux | ctest 3개 시간대 100%, 앱 검사 109 passed·0 failed, gtk4-smoke·mvp GUI 통과 | `metro-pocket-linux-x86_64.tar.gz` 219,492 B | `ac11a09b8721494bbe2575460e39fe2b1592e82d3fda2c6042fb65fe785bcf3d` |
+| Windows | 공통 로직 78/78(Windows·Ubuntu), UI PROBE 215개·실패 0, GUI 3/3회 | `MetroPocket-win-x64.zip` 68,797,069 B | `142b5ac62c49c379bb874d24b0c0c0e93070a60ed338c63e87219e5cc5b798de` |
+
+- 공통 리소스 `SHARED RESOURCES: OK`, 시연 페이지 PASS 76·FAIL 0, 비밀 검사 success.
+- Artifact 이름은 `metro-pocket-<platform>-main-4728723c…`, 보관 14일(만료 2026-12-29). Artifact ZIP의 digest(API): macOS `a5785493…`, iOS `61d35c4d…`, Android `f4a25f9c…`, Linux `a1a2dfa6…`, Windows `942e14c7…`.
+- 서명: macOS ad-hoc, iOS 시뮬레이터 전용, Android 디버그 키, Windows·Linux 서명 없음. 모두 시험용이며 정식 배포가 아니다.
+- 같은 날 이전 main push run 49506801698(`32dabb2`)은 job 0개로 failure였다. 원인은 API로 확인되지 않았다. 같은 커밋의 수동 전체 실행 49520283752는 모든 job success였다.
+
+### 5. 검증하지 못한 것
+- 공개 페이지를 이 세션에서 직접 열어 보는 것(네트워크 미허용). 배포 기록과 배포 전 검사로 대신했다.
+- Artifact 파일을 내려받아 SHA-256을 다시 계산하는 것(다운로드 호스트 미허용). 빌드 job이 기록한 값을 근거로 했다.
+- 실제 기기, 화면 낭독기, 실제 교통 데이터는 이전과 같이 미검증.

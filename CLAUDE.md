@@ -39,6 +39,12 @@ README.md는 한국어를 기본 언어로 유지한다. 기술 명칭, 프레�
 - 외부 요인으로 막힌 업무에는 `status: blocked` 라벨을 붙이고 Project 상태를 Blocked로 바꾼다. 차단 원인을 Issue에 적는다.
 - 라벨: `priority: P0/P1/P2`, `platform: macos/ios/android/linux/windows/shared`, `type: design/infra/docs/api/user-action`.
 
+## CI/CD와 병합 (TASK 015)
+- main은 보호된다: PR 필수, 필수 검사 `quality gate`(`ci.yml`). main 직접 push·force-push·우회 금지.
+- 병합은 PO가 한다. 시험용 실패 커밋이 있는 PR은 Squash and merge를 안내한다.
+- 변경 범위 밖의 플랫폼 job은 skipped다. 5개 플랫폼 검증이 필요하면 `ci` 수동 실행(workflow_dispatch)으로 확인한다.
+- 운영 방법과 휴대폰 사용 순서: `docs/CI_CD.md`.
+
 ## Push 전 비밀정보 검사 (필수)
 - 모든 push 전에 `sh scripts/secret-scan.sh`를 실행하고, 출력이 `SECRET SCAN: CLEAN`이고 종료 코드가 0인지 확인한 뒤에만 push한다.
 - 검사를 실행하지 않았거나, 결과를 확인하지 않았거나, `HIT`가 하나라도 나오면 **push를 중단**한다. 원인을 고치고 다시 검사한다. 오탐이면 근거를 보고서에 적는다.

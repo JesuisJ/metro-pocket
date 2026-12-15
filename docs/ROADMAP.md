@@ -208,5 +208,11 @@
   - PRIM 키 발급(#21) → 출처 표기(#23) → TASK 012-C(#22) → TASK 012-D
   - TASK 013·014-E(내용 미정의)
   - 정식 배포
-  - 시연 페이지 Android "CI 9/9" 표기 정정(페이지 재배포 필요)
+  - ~~시연 페이지 Android "CI 9/9" 표기 정정(페이지 재배포 필요)~~ → TASK 015-G에서 정정·재배포 완료
 - **상태:** 추가 TASK 없이 대기
+
+## 2026-12-15 — TASK 015: Mac 없이 개발하는 CI/CD (Issue #34~#40)
+- **015-B~F (PR #41~#45·#49 병합, #46~#48·#50은 게이트 시험용으로 병합 없이 닫음):** 비밀 검사 오탐 해결, Android 에뮬레이터 UI 테스트 CI, Linux 109개 검사·시연 페이지 검사 CI, 통합 품질 게이트(`ci.yml`, main 보호 규칙: PR 필수 + `quality gate`), 5개 플랫폼 시험용 빌드 결과물(SHA-256 포함).
+- **015-G (#39):** 클라우드 세션에서 push → PR #51 → 의도적 실패(gate 차단) → 로그 분석 → 수정 → 재검사 통과 → PO가 휴대폰에서 Squash and merge. 처음엔 push·Issue 댓글이 HTTP 403이었고, PO가 Claude GitHub App을 연결한 뒤 해결.
+- **015-H (#40):** main 전체 검증 run 49530113694 통과(macOS runner 용량 부족으로 1회 재실행), 5개 플랫폼 Artifact·SHA-256, Pages 배포 확인. 안내 문서 [CI_CD.md](CI_CD.md). 결과는 TEST_REPORT TASK 015-G·015-H 절.
+- **범위 밖:** 서명·스토어 배포·정식 릴리스, 실제 기기 검수, PRIM.
