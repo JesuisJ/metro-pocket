@@ -217,5 +217,5 @@
 - [x] 015-D Linux 109개 CI, 시연 페이지 76개 CI, Pages 경로·트리거, Android 의존성 제출(#36, PR #42·#43)
 - [x] 015-E 하나의 필수 검사 `quality gate` + main ruleset(직접 push·실패 PR 병합 차단 확인)(#37, PR #45)
 - [x] 015-F 5개 플랫폼 테스트 artifact + `ARTIFACT-INFO.txt`, main artifact SHA-256 5/5 일치(#38, PR #49)
-- [ ] 015-G 클라우드 세션 전체 주기 + 휴대폰 병합(#39) — **Blocked**: 클라우드 push·댓글 403, PO의 Claude GitHub App 연결 필요
+- [x] 015-G 클라우드 세션 전체 주기 + 휴대폰 병합(#39): App 연결 후 클라우드에서 push → PR #51 → 의도적 실패 차단 → 수정 → 재검사 → PO 휴대폰 Squash and merge(`4728723`). 병합 commit 5개 플랫폼 전체 검증 run 49530113694 통과
 - [x] 015-H 문서 정리: [CI_CD_GUIDE.md](CI_CD_GUIDE.md)(#40)

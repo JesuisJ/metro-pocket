@@ -123,6 +123,7 @@ PR과 main의 플랫폼 검사 job은 **검사를 통과한 바로 그 빌드**�
   - 연결: https://claude.ai/connect-github
   - 저장소 범위는 이 저장소 하나로 제한합니다.
 - App이 없으면 읽기(CI 결과·로그 조회)만 되고 쓰기는 403으로 막힙니다. 이 403은 우회하지 않습니다.
+- 2026-12-15 연결 후 클라우드 세션에서 push·PR·Issue 댓글이 실제로 동작하는 것을 확인했습니다(TASK 015-G, PR #51).
 
 ### 3) 작업 지시 방법
 - 한 번에 하나의 목적을 한국어로 적습니다. 예: "Settings 화면 FR 문구 'Enregistrer'를 'Sauvegarder'로 바꾸고 PR을 만들어 줘."
@@ -164,6 +165,8 @@ PR과 main의 플랫폼 검사 job은 **검사를 통과한 바로 그 빌드**�
 | Issue 댓글이 403 `Resource not accessible by integration` | App 권한 부족 | App 설정에서 Issues 쓰기 권한 확인 |
 | `quality gate`가 계속 대기 | gate run이 시작되지 않음 | Actions에서 `ci` run 확인, 필요하면 수동 재실행 |
 | PR 병합 버튼 비활성 | gate 실패 또는 진행 중 | 실패 로그로 수정 요청 |
+| macOS job이 `cancelled`, 주석 `not acquired by Runner` | GitHub macOS runner 용량 부족(코드 문제 아님, 015-H에서 실제 발생) | run 페이지에서 **Re-run failed jobs** 한 번 |
+| main 병합 run에서 플랫폼 job이 skipped | 변경 범위 밖이라 의도적으로 생략 | 5개 플랫폼 검증·artifact가 필요하면 Actions → `ci` → **Run workflow**(main). 이미 대기 중인 `ci` run이 있으면 그것이 시작된 뒤 실행(대기 run이 취소될 수 있음) |
 
 ### 11) 프로젝트 재개
 - 새 클라우드 세션에서 "CLAUDE.md와 docs/ROADMAP.md, docs/TEST_REPORT.md를 읽고 현재 상태를 요약해 줘"라고 적으면 문서와 Git 상태로 맥락을 복구합니다.
